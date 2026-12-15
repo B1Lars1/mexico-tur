@@ -201,10 +201,11 @@
   function dayEntries(d) {
     const list = [];
     state.items.forEach((it) => {
-      if (it.date === d) list.push({ kind: 'item', it, time: it.time });
-      else if (it.date && it.end === d && it.date < d) list.push({ kind: 'end', it, time: it.endTime });
+      // Hotellinnsjekk uten klokkeslett sorteres sist på dagen
+      if (it.date === d) list.push({ kind: 'item', it, time: it.time, sort: it.time || (it.type === 'hotell' ? '99' : '') });
+      else if (it.date && it.end === d && it.date < d) list.push({ kind: 'end', it, time: it.endTime, sort: it.endTime });
     });
-    list.sort((a, b) => (a.time || '').localeCompare(b.time || '') || (a.kind === 'end' ? -1 : 0) - (b.kind === 'end' ? -1 : 0) || a.it.title.localeCompare(b.it.title, 'nb'));
+    list.sort((a, b) => a.sort.localeCompare(b.sort) || (a.kind === 'end' ? -1 : 0) - (b.kind === 'end' ? -1 : 0) || a.it.title.localeCompare(b.it.title, 'nb'));
     return list;
   }
 

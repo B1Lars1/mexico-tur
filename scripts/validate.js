@@ -148,7 +148,7 @@ if (!Array.isArray(items)) {
           err(where, `koordinatene (${it.lat}, ${it.lng}) ligger utenfor Mexico.${hint}`);
         }
       }
-    } else if (it.type !== 'annet') {
+    } else if (it.type !== 'annet' && it.type !== 'fly') {
       warn(where, 'mangler koordinater, så den vises ikke på kartet');
     }
 
