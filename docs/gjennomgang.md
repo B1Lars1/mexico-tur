@@ -137,3 +137,86 @@ Det la jeg merke til, men endret ikke:
 - **Norsk tid** i tidskolonnen blir tre linjer («03:15 / +1 / NO»), som er trangt.
 - **Dagvelgeren** nederst på kartet overlapper kartinnholdet. Ved rask rulling så den ut til å tegne chipsene oppå hverandre (sett i ett skjermbilde).
 - **Utvidet hotellkort:** gateadressen står to ganger (kort sted og full adresse).
+
+## 9. Mobil og idéliste (15.12.2026)
+
+### Mobil
+
+Punktene fra del 8 er gått gjennom på iPhone 13 (390 px), lyst og mørkt tema:
+
+- **Topp-panelet** er omtrent en tredjedel lavere:
+  - tittel, datoer og klokker står på to linjer;
+  - nedtellingen er én linje;
+  - «Neste» er et kompakt kort.
+- **Kartet** er beholdt og har fått litt mer plass:
+  - dagvelgeren ligger nå i en egen stripe under kartet, ikke oppå det;
+  - knappen nede til høyre gjør kartet større (64 % av skjermen) eller mindre, og valget huskes på telefonen.
+- **Zoom- og kompassknappene** er borte på mobil, der man kniper for å zoome. På PC er de der fortsatt.
+- **Kildehenvisningen** starter sammenslått (i-knappen).
+- **Typefilteret** brytes over to linjer, så alle typene synes.
+- **Norsk tid** står på én linje under klokkeslettet («NO 03:15+1»).
+- **Utvidet kort:** gateadressen står én gang. Den korte adressen byttes med hele adressen når kortet åpnes.
+- **Fanelinja** har seks faner med den nye «Idéer». Alle trykkflater er minst 44 px høye.
+
+PC (1280 px): som før, men dagvelgeren er en stripe øverst på kartet, og skjemaene åpnes som en dialog midt på skjermen.
+
+### Idéliste i appen
+
+- **Ny fane «Idéer»** med kartet øverst (mobil) eller ved siden av (PC).
+  - Idéene er gruppert etter byen på turen de er nærmest, med avstand til hotellet der.
+  - Man kan også sortere etter «Nærmest meg».
+  - Kartet følger lista når man blar, og idéene er hule punkter.
+  - Nederst står det som er lagt i tidslinjen fra idélista.
+- **Ny idé:** man skriver et navn og velger byen det er nær.
+  - Appen søker i OpenStreetMap Nominatim, begrenset til Mexico og helst nær den byen.
+  - Valgt treff fyller inn navn, adresse, koordinater, type, lenke (`website`/`url` i OSM, alltid https) og åpningstider.
+  - Har stedet Wikidata eller Wikipedia, hentes en kort beskrivelse på én til to setninger. Kallene er tidsbegrenset og feiler stille.
+  - Telefonnumre fra OSM tas aldri med.
+  - Alt kan rettes. Man kan også fylle ut selv uten søk.
+- **Legg i tidslinjen:** man velger dag (bare dagene i turen), klokkeslett og eventuelt sluttid. Status blir `planlagt` (se CLAUDE.md).
+  - Det skilles fra `booket` fordi ingenting er bestilt.
+  - Det skilles fra `ide` fordi tiden er bestemt.
+  - Planlagte avtaler regnes med i etapper, «Dra senest», konfliktsjekk og kalenderen.
+- **Endre, tilbake til idélista og slette** ligger på kortet. Bookinger kan ikke endres fra appen.
+- **Lagring:** appen skriver til `data/plan.json` på `main` via GitHub sitt REST API (contents-endepunktet).
+  - Den henter siste versjon med sha og gjør endringen på den.
+  - Ved konflikt prøver den igjen opptil fire ganger, så endringer fra Gmail-sjekken eller andre ikke overskrives.
+  - Før lagring sjekker appen strengere enn `validate.js`:
+    - feltrekkefølge og id;
+    - datoer i turen og sluttid etter starttid;
+    - koordinater i Mexico og bare https-lenker;
+    - ingen telefonnumre eller e-post.
+  - Formatet er det samme som `format.js` lager.
+- **Etter lagring:**
+  - Det nye kortet vises med en gang.
+  - En melding sier at det tar 1–2 minutter før alle ser det.
+  - Telefonen bruker sin egen lagrede versjon i 20 minutter, så den ikke viser en eldre plan fra GitHub Pages.
+  - Med nøkkel leser appen også planen rett fra GitHub når den åpnes, så den er ferskere enn Pages.
+- **Nøkkelen:** fine-grained, bare `B1Lars1/mexico-tur`, bare «Contents: Read and write».
+  - Den legges inn under Nyttig og lagres i localStorage.
+  - Den sendes bare til api.github.com i Authorization-headeren (`credentials: 'omit'`, `referrerPolicy: 'no-referrer'`).
+  - Den står aldri i URL-er eller meldinger. Service workeren rører ikke slike kall.
+  - Veiledning i README.
+- **GitHub Action:** commits fra appen endrer `data/plan.json`, så Action validerer og lager ruter, klima og kalender som før. Testene i `scripts/test.js` lager planer slik appen gjør og kjører `validate.js` på dem.
+
+### Testet
+
+- `node scripts/validate.js` og `node scripts/test.js`, med seks nye tester for idé-logikken og lagringen.
+- Playwright (Chromium) på iPhone 13 og PC (1280 px), med falsk GitHub API og falskt stedsøk. Testen gikk gjennom:
+  - ny idé fra søk;
+  - én konflikt underveis;
+  - legg i tidslinjen og endre;
+  - telefonnummer avvist;
+  - tilbake til idélista og slett;
+  - feil nøkkel.
+
+  Hver lagrede plan er kjørt gjennom `validate.js`. Nøkkelen sto aldri i en URL eller i konsollen.
+- Uten nett:
+  - tidslinjen og idélista virker;
+  - søk og lagring gir en tydelig melding.
+- Ingen konsollfeil.
+
+**Ikke testet:**
+- Ekte kall til Wikipedia/Wikidata. De er ikke tilgjengelige fra testmiljøet, så de er testet med falske svar.
+- Ekte lagring til GitHub. Det skal ikke lages ekte commits fra testene.
+- Safari/WebKit.

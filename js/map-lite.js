@@ -25,6 +25,7 @@
     dark(o.dark);
 
     function setData(model, routes) {
+      st.lastKey = ''; // ny plan: tegn visningen på nytt neste gang
       st.model = model;
       st.routes = routes || {};
       st.arcs.clear();
@@ -79,7 +80,7 @@
           add(it.id, it, `mk-stop t-${it.type}`, String(++n), `${n}. ${it.title}`, 2);
         });
       });
-      model.items.forEach((it) => { if (!it.date && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
+      model.items.forEach((it) => { if (it.status === 'ide' && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
     }
 
     function setActive(ids) {
@@ -92,7 +93,7 @@
 
     function pad() {
       const small = el.getBoundingClientRect().width < 640;
-      return { paddingTopLeft: [30, small ? 84 : 80], paddingBottomRight: [80, small ? 112 : 96] };
+      return { paddingTopLeft: [small ? 24 : 30, small ? 70 : 40], paddingBottomRight: [small ? 24 : 80, small ? 26 : 80] };
     }
     function fit(latlngs, maxZoom) {
       if (!latlngs.length) return;
@@ -156,7 +157,15 @@
           if (ap) fit([ll(ap)], 11);
           break;
         }
+        case 'ideas': {
+          const ids = view.ids || model.items.filter((x) => x.status === 'ide' && !x.date && x.hasPos).map((x) => x.id);
+          setActive(ids);
+          const pts = ids.map((i) => model.byId.get(i)).filter((x) => x && x.hasPos).map(ll);
+          fit(pts.length ? pts : model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll), pts.length ? 14 : 7);
+          break;
+        }
         case 'stop': case 'hotel': case 'point': {
+          if (!it) break;
           const leg = view.leg ? model.legFor(view.leg) : null;
           drawLeg(leg);
           setActive([it.id]);
@@ -165,6 +174,7 @@
           break;
         }
         case 'checkout': case 'night': {
+          if (!it) break;
           setActive([it.id]);
           if (it.hasPos) fit([ll(it)], 14);
           break;

@@ -15,9 +15,55 @@ Da åpnes den som en vanlig app, og planen virker også uten dekning.
 
 **Kart uten nett:** gå til **Nyttig → Uten nett** og trykk **Last ned kartet** (ca. 30 MB, gjør det på wifi). Da virker kartet for stedene i planen også uten dekning. Kommer det nye steder i planen, last ned kartet på nytt.
 
+## Idéer rett i appen
+
+Under fanen **Idéer** samler dere steder og ting dere har lyst til, uten booking og uten fast tid.
+
+1. Trykk **Ny idé** og skriv navnet, f.eks. «Hierve el Agua» eller «Museo Frida Kahlo». Velg byen det er nær, og trykk **Søk**.
+2. Velg riktig treff. Appen fyller inn adresse, kartpunkt, lenke og en kort beskrivelse (fra OpenStreetMap og Wikipedia). Rett det som er feil, velg type og skriv gjerne et eget notat.
+3. Trykk **Lagre idé**. Idéen vises med en gang på telefonen din, i lista og som et hult punkt på kartet. Det tar 1–2 minutter før de andre ser den.
+4. Når dere bestemmer dere: trykk **Legg i tidslinjen** på idékortet og velg dag og klokkeslett. Da står den i tidslinjen som «Planlagt».
+5. Åpne kortet for å **endre**, flytte det **tilbake til idélista** eller **slette** det.
+
+Appen kan bare endre idéer og planlagte ting. Bookinger (fly, hotell, bestilte bord) endres ikke fra appen.
+
+For å lagre trenger hver telefon en GitHub-nøkkel (se under). Uten nøkkel kan du se alt, men ikke legge inn noe.
+
+## Idéer fra appen (GitHub-nøkkel)
+
+Appen lagrer idéene i planen på GitHub. Da trenger den en nøkkel som bare har lov til å endre filene i dette repoet. Ben lager nøkkelen én gang, og den legges inn på hver telefon.
+
+### Lag nøkkelen (Ben, på github.com)
+
+1. Logg inn på github.com og gå til **Settings → Developer settings → Personal access tokens → Fine-grained tokens** (direkte: https://github.com/settings/personal-access-tokens/new).
+2. Trykk **Generate new token**.
+3. **Token name:** `mexico-tur-app`.
+4. **Expiration:** velg **Custom** og sett **1. april 2027** (etter turen).
+5. **Resource owner:** din bruker (B1Lars1).
+6. **Repository access:** velg **Only select repositories** og velg **B1Lars1/mexico-tur**. Ikke velg «All repositories».
+7. **Permissions → Repository permissions:** sett **Contents** til **Read and write**. La alt annet stå som det er («Metadata: Read-only» kommer automatisk).
+8. Trykk **Generate token** og kopier nøkkelen (starter med `github_pat_`). Den vises bare én gang.
+
+Del nøkkelen med Mari på en trygg måte (f.eks. AirDrop eller en passordbehandler), ikke i en e-post eller chat som lagres. Ikke lim den inn i repoet, i en sak på GitHub eller til Claude.
+
+### Legg nøkkelen inn på telefonen
+
+1. Åpne appen **fra hjemskjermen** og gå til **Nyttig → Idéer fra appen**. (På iPhone har hjemskjerm-appen og Safari hvert sitt lager. Legg nøkkelen inn der du bruker appen.)
+2. Lim inn nøkkelen og trykk **Lagre nøkkelen**. Appen sjekker at den virker.
+3. Gjør det samme på den andre telefonen. Nøkkelen lagres bare på telefonen (i nettleserens lager for appen). Legger du appen på hjemskjermen på nytt, må den inn igjen.
+
+### Hvis en telefon blir borte
+
+1. Gå til https://github.com/settings/personal-access-tokens, finn **mexico-tur-app** og trykk **Revoke** (trekk tilbake). Da virker den ikke lenger noe sted.
+2. Lag en ny nøkkel (se over) og legg den inn på telefonen(e) dere fortsatt har.
+
+På en telefon du har, kan du også trykke **Fjern fra telefonen** under Nyttig. Det sletter bare nøkkelen fra den telefonen.
+
+Nøkkelen sendes bare til api.github.com. Med den kan man endre filer i dette repoet (ikke andre repoer, ikke kontoen). Alt i repoet er offentlig fra før, og alle endringer kan ses og rulles tilbake i historikken på GitHub.
+
 ## Legge inn bookinger
 
-Du trenger ikke gjøre noe i selve appen. Planen oppdateres på en av to måter:
+Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
 
 **1. Videresend bekreftelsen til Bens Gmail**
 - En automatisk sjekk går hver time og legger bookingen inn.
@@ -35,7 +81,8 @@ Du trenger ikke gjøre noe i selve appen. Planen oppdateres på en av to måter:
 
 Fanene nederst:
 
-- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med nedtelling og neste avtale. Her finner du også vær, soloppgang og solnedgang, klokka hjemme, og «I nærheten» med idéer sortert etter avstand.
+- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med nedtelling og neste avtale. Her finner du også vær, soloppgang og solnedgang og klokka hjemme («NO»). Knappen nede til høyre på kartet gjør kartet større eller mindre.
+- **Idéer:** idélista med kart, gruppert etter by eller sortert etter hvor du er. Se «Idéer rett i appen».
 - **Huskeliste:** frister, f.eks. gratis avbestilling og å si fra om sen ankomst. Blir oransje og så rød når fristen nærmer seg. Avkryssing lagres bare på din telefon.
 - **Pakking:** pakkeliste fra bookingene (antrekk, bagasje), været og en standardliste.
 - **Budsjett:** alle priser omregnet til kroner, med betalt og gjenstående.
@@ -68,6 +115,7 @@ Kartet trenger WebGL, som alle nyere telefoner har. Uten kart vises tidslinjen l
 ## For de som vil se under panseret
 
 - Ren HTML, CSS og JavaScript uten byggesteg. All data ligger i `data/plan.json`.
+- Idéer fra appen lagres med GitHub sitt REST API (contents-endepunktet, med sha så ingen endringer overskrives). Stedsøk: OpenStreetMap Nominatim. Beskrivelser: Wikipedia/Wikidata.
 - Claude følger instruksene i [CLAUDE.md](CLAUDE.md) når den legger inn bookinger (felter, regler, koordinater).
 - Publiseres med GitHub Pages fra `main`. En GitHub Action validerer planen og lager ruter, klimadata og kalender på nytt.
 - Test lokalt: `python3 -m http.server 8000`, åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var den dagen.

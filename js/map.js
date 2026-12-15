@@ -132,10 +132,13 @@
       if (st.view) apply(st.view, true);
     }
     map.on('load', addOverlay);
+    // Kildehenvisningen starter sammenslått (i-knappen), så den ikke dekker kartet
+    map.once('load', () => { const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
     map.on('style.load', () => { if (st.ready) addOverlay(); });
 
     // ---------- Data ----------
     function setData(model, routes) {
+      st.lastKey = ''; // ny plan: tegn visningen på nytt neste gang
       st.model = model;
       st.routes = routes || {};
       // Flybuer og reiser (sammenhengende flyetapper med under 12 timer mellom)
@@ -211,6 +214,7 @@
       });
       // Idéer uten dato
       model.items.forEach((it) => { if (!it.date && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
+      if (st.ready) queueDeclutter();
     }
 
     // Skjul markører som ville ligget oppå en viktigere markør (f.eks. KRS/AMS/LHR sett fra langt unna).
@@ -249,11 +253,11 @@
     function pad() {
       const r = el.getBoundingClientRect();
       const small = r.width < 640;
-      // Mobil: tekstboksen ligger øverst og dagvelgeren nederst. PC: dagvelgeren øverst, tekstboksen nederst.
-      const top = small ? 84 : 80, bottom = small ? 112 : 96;
-      const side = Math.min(60, Math.max(24, r.width * 0.08));
-      // Zoomknappene ligger oppe til høyre; hold ruten og flyplassene unna dem.
-      return { top, bottom, left: side, right: side + 40 };
+      // Dagvelgeren ligger utenfor kartet. Mobil: tekstboksen øverst, ingen zoomknapper.
+      // PC: tekstboksen nederst til venstre og zoomknappene oppe til høyre.
+      const top = small ? 70 : 40, bottom = small ? 26 : 80;
+      const side = Math.min(60, Math.max(22, r.width * 0.07));
+      return { top, bottom, left: side, right: small ? side : side + 40 };
     }
     function camera(coords, opt) {
       const p = opt || {};
@@ -388,7 +392,18 @@
           if (ap) camera([ll(ap)], { zoom: 10.5, ...inst });
           break;
         }
+        case 'ideas': {
+          // Idélista: alle idéene (eller en gruppe), med hotellene som holdepunkt
+          drawArcs([]); showLeg(null);
+          const ids = view.ids || model.items.filter((x) => x.status === 'ide' && !x.date && x.hasPos).map((x) => x.id);
+          const pts = ids.map((i) => model.byId.get(i)).filter((x) => x && x.hasPos).map(ll);
+          setActiveMarkers(ids, null);
+          if (pts.length) camera(pts, { maxZoom: 14, ...inst });
+          else camera(mexicoPts(), { maxZoom: 7, ...inst });
+          break;
+        }
         case 'stop': case 'hotel': case 'point': {
+          if (!it) break;
           drawArcs([]);
           const leg = view.leg ? model.legFor(view.leg) : null;
           showLeg(leg);
@@ -400,6 +415,7 @@
           break;
         }
         case 'checkout': case 'night': {
+          if (!it) break;
           drawArcs([]); showLeg(null);
           setActiveMarkers([it.id], view.day);
           if (it.hasPos) camera([ll(it)], { zoom: 14.2, pitch: view.type === 'night' ? 30 : 0, ...inst });

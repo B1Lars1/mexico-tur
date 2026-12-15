@@ -129,7 +129,7 @@ if (!Array.isArray(items)) {
 
     // type, status, tittel
     if (!TYPES.includes(it.type)) err(where, `«type» må være én av ${TYPES.join(', ')}, fikk ${JSON.stringify(it.type)}`);
-    const statuses = it.type === 'oppgave' ? ['aktiv', 'gjort'] : ['booket', 'ide'];
+    const statuses = it.type === 'oppgave' ? ['aktiv', 'gjort'] : ['booket', 'planlagt', 'ide'];
     if (!statuses.includes(it.status)) err(where, `«status» må være ${statuses.map((s) => `«${s}»`).join(' eller ')} for ${it.type === 'oppgave' ? 'oppgaver' : 'denne typen'}, fikk ${JSON.stringify(it.status)}`);
     if (empty(it.title) || typeof it.title !== 'string') err(where, '«title» mangler');
 
@@ -192,6 +192,7 @@ if (!Array.isArray(items)) {
       if (empty(it.date) && (!empty(it.time) || !empty(it.end))) warn(where, 'har klokkeslett eller sluttdato, men ingen «date». Den havner på ønskelista');
       if (it.type === 'hotell' && !empty(it.date) && empty(it.end)) warn(where, 'hotell uten utsjekksdato («end»). Appen regner med én natt');
       if (it.status === 'booket' && empty(it.date)) warn(where, 'er booket, men mangler dato');
+      if (it.status === 'planlagt' && empty(it.date)) err(where, '«planlagt» krever «date». Uten dato skal status være «ide»');
     }
 
     // fly: flyplasskoder

@@ -147,10 +147,10 @@
       about: str(raw.about),
       pack: Array.isArray(raw.pack) ? raw.pack.map(str).filter(Boolean) : [],
     };
-    if (it.type === 'oppgave') { if (it.status !== 'gjort') it.status = 'aktiv'; } else if (it.status !== 'ide') it.status = 'booket';
+    if (it.type === 'oppgave') { if (it.status !== 'gjort') it.status = 'aktiv'; } else if (it.status !== 'ide' && it.status !== 'planlagt') it.status = 'booket';
     it.hasPos = it.lat !== null && it.lng !== null && Math.abs(it.lat) <= 90 && Math.abs(it.lng) <= 180 && !(it.lat === 0 && it.lng === 0);
     if (it.end && it.date && it.end < it.date) it.end = '';
-    it.search = fold([it.title, it.place, it.note, it.ref, TYPES[it.type], it.status === 'ide' ? 'idé' : '', it.pack.join(' ')].join(' '));
+    it.search = fold([it.title, it.place, it.note, it.ref, TYPES[it.type], it.status === 'ide' ? 'idé' : it.status === 'planlagt' ? 'planlagt' : '', it.pack.join(' ')].join(' '));
     return it;
   }
 
@@ -217,8 +217,8 @@
     });
 
     const flights = items.filter((it) => it.type === 'fly' && it.date).sort((a, b) => a.startAt - b.startAt);
-    const hotels = items.filter((it) => it.type === 'hotell' && it.date && it.status === 'booket');
-    const ideaHotels = items.filter((it) => it.type === 'hotell' && it.date && it.status !== 'booket');
+    const hotels = items.filter((it) => it.type === 'hotell' && it.date && isPlanned(it));
+    const ideaHotels = items.filter((it) => it.type === 'hotell' && it.date && !isPlanned(it));
     model.flights = flights;
     model.hotels = hotels;
 
@@ -332,7 +332,7 @@
           }
           return; // utsjekk flytter ikke en
         }
-        if (e.kind === 'item' && it.hasPos && it.status === 'booket') {
+        if (e.kind === 'item' && it.hasPos && isPlanned(it)) {
           push(pt(it), it.id, 'auto', it.time ? { time: fromMin(toMin(it.time) - BUFFER.stop), buffer: BUFFER.stop, what: 'start' } : null);
           cur = pt(it);
         }
@@ -459,7 +459,7 @@
     const minutes = (ms) => Math.round(ms / 60000);
     const span = (it) => {
       if (!it.date || isNaN(it.startAt) || !it.time) return null;
-      if (it.type === 'hotell' || it.type === 'oppgave' || it.status !== 'booket') return null;
+      if (it.type === 'hotell' || it.type === 'oppgave' || !isPlanned(it)) return null;
       let end = it.endAt;
       if (isNaN(end) || it.type !== 'fly' && !it.endTime) {
         const dur = { restaurant: 120, aktivitet: 120, transport: 60, annet: 60, fly: 60 }[it.type] || 60;
@@ -497,10 +497,233 @@
     return out;
   }
 
+  // ---------- Idéer som legges inn og endres fra appen ----------
+  // Appen skriver bare idéer og planlagte avtaler (status «ide» eller «planlagt») av typene under.
+  // Bookinger (fly, hotell, «booket») endres aldri fra appen.
+  const ITEM_FIELDS = ['id', 'type', 'status', 'title', 'date', 'time', 'end', 'endTime', 'place', 'lat', 'lng', 'ref', 'url', 'cost', 'note', 'about', 'pack'];
+  const APP_TYPES = ['restaurant', 'aktivitet', 'annet'];
+  const APP_STATUSES = ['ide', 'planlagt'];
+  const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/;
+  const PHONE_RE = /(\+\d{1,3}[\s-]?)?\(?\d{2,4}\)?[\s-]\d{3,4}[\s-]\d{3,4}\b|\+\d{8,}/;
+  const LIMITS = { title: 120, place: 200, note: 1500, url: 500 };
+  const isPlanned = (it) => it.status === 'booket' || it.status === 'planlagt';
+  const isAppEditable = (it) => !!it && APP_TYPES.includes(it.type) && APP_STATUSES.includes(it.status);
+
+  function slug(s) {
+    return fold(s).replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  }
+  // Stabil id: ide-<navn>, med -2, -3 … hvis den finnes fra før. Endres aldri etterpå.
+  function newId(title, plan) {
+    const used = new Set(((plan && plan.items) || []).map((x) => x && x.id));
+    const base = `ide-${slug(title) || 'sted'}`;
+    let id = base, n = 2;
+    while (used.has(id)) id = `${base}-${n++}`;
+    return id;
+  }
+  const round5 = (v) => Math.round(v * 1e5) / 1e5;
+
+  // Lager et element i riktig feltrekkefølge, med tomme felt der vi ikke vet noe.
+  function makeAppItem(f) {
+    const lat = num(f.lat), lng = num(f.lng);
+    const pos = lat !== null && lng !== null;
+    const date = str(f.date);
+    return {
+      id: str(f.id),
+      type: str(f.type),
+      status: date ? 'planlagt' : 'ide',
+      title: str(f.title).replace(/\s+/g, ' '),
+      date,
+      time: date ? str(f.time) : '',
+      end: date && str(f.end) && str(f.end) !== date ? str(f.end) : '',
+      endTime: date ? str(f.endTime) : '',
+      place: str(f.place).replace(/\s+/g, ' '),
+      lat: pos ? round5(lat) : null,
+      lng: pos ? round5(lng) : null,
+      ref: str(f.ref),
+      url: str(f.url),
+      cost: f.cost && typeof f.cost === 'object' ? f.cost : '',
+      note: String(f.note == null ? '' : f.note).replace(/\r\n?/g, '\n').trim(),
+    };
+  }
+
+  // Streng sjekk før appen lagrer. Strengere enn validate.js (telefonnummer og datoer utenfor turen er feil her),
+  // så en lagring fra appen aldri gjør planen ugyldig. Gir en liste med feil på norsk (tom = ok).
+  function checkAppItem(it, plan) {
+    const e = [];
+    const trip = (plan && plan.trip) || {};
+    if (!it || typeof it !== 'object') return ['Mangler data.'];
+    const keys = Object.keys(it);
+    keys.forEach((k) => { if (!ITEM_FIELDS.includes(k)) e.push(`Ukjent felt «${k}».`); });
+    if (keys.join(',') !== ITEM_FIELDS.filter((k) => keys.includes(k)).join(',')) e.push('Feltene står i feil rekkefølge.');
+    if (typeof it.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(it.id)) e.push('Ugyldig id.');
+    if (!APP_TYPES.includes(it.type)) e.push('Velg type: restaurant, aktivitet eller annet.');
+    if (!APP_STATUSES.includes(it.status)) e.push('Ugyldig status.');
+    if (typeof it.title !== 'string' || !it.title.trim()) e.push('Skriv et navn.');
+    else if (it.title.length > LIMITS.title) e.push(`Navnet er for langt (maks ${LIMITS.title} tegn).`);
+    ['place', 'ref', 'note', 'url'].forEach((k) => { if (typeof it[k] !== 'string') e.push(`«${k}» skal være tekst.`); });
+    if (typeof it.place === 'string' && it.place.length > LIMITS.place) e.push(`Adressen er for lang (maks ${LIMITS.place} tegn).`);
+    if (typeof it.note === 'string' && it.note.length > LIMITS.note) e.push(`Notatet er for langt (maks ${LIMITS.note} tegn).`);
+    if (it.url) {
+      if (!/^https:\/\/[^\s"<>]+$/i.test(it.url)) e.push('Lenken må starte med https:// og ikke ha mellomrom.');
+      else if (it.url.length > LIMITS.url) e.push('Lenken er for lang.');
+    }
+    ['title', 'place', 'note', 'url'].forEach((k) => {
+      if (typeof it[k] !== 'string') return;
+      if (k === 'url') return;
+      if (EMAIL_RE.test(it[k])) e.push('Ta bort e-postadressen. Repoet er offentlig.');
+      if (PHONE_RE.test(it[k])) e.push('Ta bort telefonnummeret. Repoet er offentlig.');
+    });
+    if (!(it.cost === '' || (it.cost && typeof it.cost === 'object'))) e.push('Ugyldig pris.');
+    // Koordinater
+    const hasLat = it.lat !== null && it.lat !== undefined, hasLng = it.lng !== null && it.lng !== undefined;
+    if (hasLat !== hasLng) e.push('Koordinatene er ufullstendige.');
+    if (hasLat && hasLng) {
+      if (typeof it.lat !== 'number' || typeof it.lng !== 'number' || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) e.push('Koordinatene skal være tall.');
+      else if (!inMexico(it)) e.push('Stedet ligger utenfor Mexico. Søk på nytt eller ta bort koordinatene.');
+    }
+    // Dato og tid
+    if (it.status === 'ide') {
+      if (it.date || it.time || it.end || it.endTime) e.push('En idé har ikke dato eller tid.');
+    } else if (it.status === 'planlagt') {
+      if (!isDate(it.date)) e.push('Velg en dato.');
+      else if (isDate(trip.start) && isDate(trip.end) && (it.date < trip.start || it.date > trip.end)) e.push(`Datoen må være i turen (${trip.start} – ${trip.end}).`);
+      if (it.time && !isTime(it.time)) e.push('Klokkeslettet skal være på formen TT:MM.');
+      if (it.endTime && !isTime(it.endTime)) e.push('Sluttiden skal være på formen TT:MM.');
+      if (it.endTime && !it.time) e.push('Sett starttid når du har sluttid.');
+      if (it.end) {
+        if (!isDate(it.end) || it.end < it.date) e.push('Sluttdatoen må være samme dag eller senere.');
+        else if (isDate(trip.end) && it.end > trip.end) e.push('Sluttdatoen må være i turen.');
+      } else if (it.time && it.endTime && it.endTime <= it.time) e.push('Sluttiden må være etter starttiden.');
+    }
+    return [...new Set(e)];
+  }
+
+  // Endringer appen kan gjøre på planen. Brukes på siste versjon fra GitHub, så andres endringer beholdes.
+  // op: { kind: 'upsert', item } | { kind: 'delete', id }
+  function applyOp(plan, op) {
+    if (!plan || !Array.isArray(plan.items)) throw new Error('Planen mangler «items».');
+    const out = JSON.parse(JSON.stringify(plan));
+    const i = out.items.findIndex((x) => x && x.id === (op.kind === 'delete' ? op.id : op.item.id));
+    const cur = i >= 0 ? out.items[i] : null;
+    if (cur && !isAppEditable(cur)) throw new Error('Denne avtalen er en booking og kan ikke endres fra appen.');
+    if (op.kind === 'delete') {
+      if (!cur) return out; // allerede borte
+      const ref = out.items.find((x) => x && x.about === op.id);
+      if (ref) throw new Error(`«${ref.title}» på huskelista gjelder denne. Den må fjernes først (be Claude om det).`);
+      out.items.splice(i, 1);
+      return out;
+    }
+    if (op.kind !== 'upsert') throw new Error('Ukjent endring.');
+    const errs = checkAppItem(op.item, out);
+    if (errs.length) throw new Error(errs.join(' '));
+    if (cur) out.items[i] = op.item;
+    else {
+      // Idéer uten dato sist; planlagte inn omtrent kronologisk
+      if (!op.item.date) out.items.push(op.item);
+      else {
+        const k = out.items.findIndex((x) => x && x.type !== 'oppgave' && isDate(x.date) && (x.date > op.item.date || (x.date === op.item.date && (x.time || '99') > (op.item.time || '99'))));
+        const firstUndated = out.items.findIndex((x) => x && !x.date && x.type !== 'oppgave');
+        const at = k >= 0 ? k : firstUndated >= 0 ? firstUndated : out.items.length;
+        out.items.splice(at, 0, op.item);
+      }
+    }
+    return out;
+  }
+  const planText = (plan) => JSON.stringify(plan, null, 2) + '\n';
+
+  // ---------- Fra et søketreff i OpenStreetMap (Nominatim) ----------
+  const OSM_KIND = {
+    museum: 'Museum', gallery: 'Galleri', attraction: 'Severdighet', viewpoint: 'Utsiktspunkt', artwork: 'Kunstverk',
+    zoo: 'Dyrepark', theme_park: 'Fornøyelsespark', aquarium: 'Akvarium', beach: 'Strand', park: 'Park', garden: 'Hage',
+    nature_reserve: 'Naturreservat', archaeological_site: 'Arkeologisk område', ruins: 'Ruiner', monument: 'Monument',
+    memorial: 'Minnesmerke', castle: 'Slott', church: 'Kirke', cathedral: 'Katedral', place_of_worship: 'Kirke',
+    marketplace: 'Marked', market: 'Marked', restaurant: 'Restaurant', cafe: 'Kafé', bar: 'Bar', pub: 'Pub',
+    fast_food: 'Gatekjøkken', ice_cream: 'Iskrem', bakery: 'Bakeri', theatre: 'Teater', cinema: 'Kino',
+    arts_centre: 'Kultursenter', waterfall: 'Foss', peak: 'Fjelltopp', spring: 'Kilde', hot_spring: 'Varm kilde',
+    cave_entrance: 'Grotte', square: 'Torg', hotel: 'Hotell', hostel: 'Hostel', spa: 'Spa', golf_course: 'Golfbane',
+    sports_centre: 'Idrettssenter', stadium: 'Stadion', mall: 'Kjøpesenter', supermarket: 'Supermarked', library: 'Bibliotek',
+  };
+  const FOOD = ['restaurant', 'cafe', 'bar', 'pub', 'fast_food', 'ice_cream', 'bakery', 'food_court', 'biergarten'];
+  function osmKind(r) { return OSM_KIND[r && r.type] || ''; }
+  function typeFromOsm(r) {
+    if (!r) return 'annet';
+    if (FOOD.includes(r.type)) return 'restaurant';
+    if (['tourism', 'historic', 'leisure', 'natural'].includes(r.category)) return 'aktivitet';
+    if (['theatre', 'cinema', 'arts_centre', 'marketplace', 'place_of_worship'].includes(r.type)) return 'aktivitet';
+    return 'annet';
+  }
+  // Treff som ikke er selve stedet (parkering, busstopp, veier) havner nederst.
+  function osmRank(r) {
+    if (!r) return 9;
+    if (['parking', 'parking_entrance', 'bus_stop', 'bus_station', 'taxi', 'fuel'].includes(r.type) || r.category === 'highway') return 3;
+    if (['boundary', 'place'].includes(r.category)) return 2;
+    return ['tourism', 'historic', 'leisure', 'natural'].includes(r.category) || FOOD.includes(r.type) ? 0 : 1;
+  }
+  function osmName(r) {
+    const a = (r && r.address) || {};
+    return str((r && r.name) || a[r && r.addresstype] || a[r && r.category] || ((r && r.display_name) || '').split(',')[0]);
+  }
+  function osmCity(r) {
+    const a = (r && r.address) || {};
+    return str(a.city || a.town || a.village || a.municipality || a.county || a.state);
+  }
+  // Adresse som i resten av planen: «Gate 12, Bydel, 06170 By»
+  function osmPlace(r) {
+    const a = (r && r.address) || {};
+    const street = [a.road || a.pedestrian || a.footway || a.square, a.house_number].filter(Boolean).join(' ');
+    const area = a.neighbourhood || a.suburb || a.quarter || a.hamlet || '';
+    const city = osmCity(r);
+    const parts = [street, area && area !== city ? area : '', [a.postcode, city].filter(Boolean).join(' ')].filter(Boolean);
+    if (parts.length) return parts.join(', ');
+    return ((r && r.display_name) || '').split(',').map((s) => s.trim()).filter((s, i, l) => s && i > 0 && s !== 'México' && i < l.length - 1).join(', ');
+  }
+  const DAY_NO = { Mo: 'man', Tu: 'tir', We: 'ons', Th: 'tor', Fr: 'fre', Sa: 'lør', Su: 'søn', PH: 'helligdager' };
+  function openingHoursNo(s) {
+    if (!s || s.length > 120) return '';
+    return s.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (d) => DAY_NO[d]).replace(/\boff\b/g, 'stengt').replace(/24\/7/, 'døgnåpent').replace(/;\s*/g, '; ').replace(/-/g, '–');
+  }
+  function httpsUrl(u) {
+    const s = str(u);
+    if (!/^https?:\/\/\S+$/i.test(s) || s.length > LIMITS.url) return '';
+    return s.replace(/^http:/i, 'https:');
+  }
+  // Fyller ut feltene fra et søketreff. Ingenting fra OSM-taggene om telefon eller e-post tas med.
+  function ideaFromOsm(r) {
+    const t = (r && r.extratags) || {};
+    const kind = osmKind(r);
+    const hours = openingHoursNo(t.opening_hours);
+    const note = [kind && `${kind}.`, hours && `Åpent: ${hours}.`].filter(Boolean).join(' ');
+    return {
+      title: osmName(r),
+      type: typeFromOsm(r),
+      place: osmPlace(r),
+      lat: num(r && r.lat),
+      lng: num(r && r.lon),
+      url: httpsUrl(t.website || t['contact:website'] || t.url),
+      note,
+      city: osmCity(r),
+      wikipedia: str(t.wikipedia),
+      wikidata: /^Q\d+$/.test(str(t.wikidata)) ? str(t.wikidata) : '',
+    };
+  }
+  // Kort beskrivelse fra Wikipedia: første setning eller to, maks ca. 280 tegn, uten telefonnumre.
+  function shortExtract(s) {
+    const t = str(s).replace(/\s+/g, ' ');
+    if (!t) return '';
+    const sentences = t.match(/[^.!?]+[.!?]+(\s|$)/g) || [t];
+    let out = '';
+    for (const x of sentences) { if ((out + x).length > 280) break; out += x; }
+    out = (out || t.slice(0, 277) + '…').trim();
+    return PHONE_RE.test(out) || EMAIL_RE.test(out) ? '' : out;
+  }
+
   return {
     TYPES, TYPE_KEYS, MX_TZ, HOME_TZ, WALK_MAX_KM, CAR_FACTOR, BUFFER,
     utc, isDate, isTime, addDays, diffDays, pad, toMin, fromMin, wall, tzOffset, zoned,
     km, inMexico, tzForPoint, fold, normalize, normalizeCost, fmtMoney, parseFlight,
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,
+    ITEM_FIELDS, APP_TYPES, APP_STATUSES, EMAIL_RE, PHONE_RE, isPlanned, isAppEditable, slug, newId, makeAppItem, checkAppItem,
+    applyOp, planText, osmKind, typeFromOsm, osmRank, osmName, osmCity, osmPlace, openingHoursNo, httpsUrl, ideaFromOsm, shortExtract,
   };
 });

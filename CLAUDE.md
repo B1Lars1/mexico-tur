@@ -14,17 +14,20 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `data/plan.json` | **All data.** Turen, valutakurser, alle reservasjoner og huskelista. Det er bare denne du vanligvis endrer. |
 | `data/airports.json` | Flyplassene på turen (IATA-kode, navn, koordinater, tidssone). Legg til en flyplass her hvis et nytt fly bruker en som mangler. |
 | `data/routes.json`, `data/klima.json`, `kalender.ics` | **Genereres** av `node scripts/oppdater.js` (ruter mellom stedene, klimanormaler, kalender). Ikke rediger for hånd. |
-| `index.html`, `css/style.css`, `js/core.js`, `js/map.js`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. `core.js` er logikken (tidssoner, netter, etapper, konflikter) og brukes også av skriptene. |
+| `index.html`, `css/style.css`, `js/core.js`, `js/map.js`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. `core.js` er logikken (tidssoner, netter, etapper, konflikter, og sjekken av idéer fra appen) og brukes også av skriptene. `map-lite.js` er reservekartet uten WebGL. |
+| `js/github.js` | Lagring fra appen: leser og skriver `data/plan.json` på `main` via GitHub sitt REST API. |
 | `vendor/maplibre-gl-5.24.2/` | Kartmotoren MapLibre GL JS, lagret i repoet. Kartfliser fra OpenFreeMap. |
-| `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Når appen endres: bump `APP`-navnet her og `?v=` på css/js i `index.html` (og `ASSET_V` i `js/app.js`). |
+| `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Når appen endres: bump `APP`-navnet her og `?v=` på css/js i `index.html` (og `ASSET_V` i `js/app.js`). Nye js-filer må også inn i `SHELL`. |
 | `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
 | `scripts/oppdater.js` | Validerer og lager `routes.json`, `klima.json` og `kalender.ics` på nytt. |
 | `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |
-| `scripts/test.js` | Tester for valideringen og prislogikken. Kjør etter endringer i `validate.js` eller `core.js`. |
+| `scripts/test.js` | Tester for valideringen, prislogikken og idéene fra appen (inkludert lagring mot en falsk GitHub). Kjør etter endringer i `validate.js`, `core.js` eller `github.js`. |
 | `scripts/format.js` | Skriver `plan.json` på nytt med standard formatering. |
 | `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene. |
 
-Ingen database, ingen innlogging, ingen skjema i appen. Repoet er offentlig, og brukeren har sagt at ingenting i planen er hemmelig.
+Ingen database og ingen innlogging. Repoet er offentlig, og brukeren har sagt at ingenting i planen er hemmelig.
+
+**Appen kan skrive til planen.** Under fanen «Idéer» kan Ben og Mari legge inn, endre, planlegge og slette idéer. Appen lagrer rett i `data/plan.json` på `main` med en finkornet GitHub-nøkkel (bare «Contents: Read and write» på dette repoet) som ligger i localStorage på telefonen. Se «Idéer fra appen» under. Commits fra appen har meldinger som «Idé: legg til «Hierve el Agua»». Regn derfor med at `main` kan ha endret seg: hent alltid før du endrer planen (`git pull --rebase`).
 
 ## Hovedoppgaven: legge inn eller endre en reservasjon
 
@@ -75,7 +78,7 @@ Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskort
 | --- | --- | --- |
 | `id` | tekst | Unik. Små bokstaver, tall og bindestrek. Lag den beskrivende og stabil, f.eks. `hotell-casa-luciana`, `fly-am1048`, `middag-pujol-0226`. Endre aldri id på en eksisterende avtale. |
 | `type` | `fly` \| `hotell` \| `restaurant` \| `aktivitet` \| `transport` \| `annet` \| `oppgave` | `oppgave` = noe på huskelista, se under. |
-| `status` | `booket` \| `ide` (oppgave: `aktiv` \| `gjort`) | `ide` = ikke bestilt ennå. Uten dato havner den på ønskelista. |
+| `status` | `booket` \| `planlagt` \| `ide` (oppgave: `aktiv` \| `gjort`) | `booket` = bestilt/bekreftet. `planlagt` = bestemt dag og tid, men ingen booking (lagt i tidslinjen fra idélista); krever `date`. `ide` = ikke bestemt; uten dato havner den i idélista. |
 | `title` | tekst | Kort og lesbar: «Middag på Pujol», «AM 1048 Mexico by – Oaxaca», «Casa Luciana Condesa». |
 | `date` | `YYYY-MM-DD` | Startdato. Hotell: innsjekksdato. Fly: avgangsdato. Tom = ønskeliste. |
 | `time` | `HH:MM` | Starttid. Hotell: innsjekk. Fly: avgang. |
@@ -103,13 +106,23 @@ Gammel fritekst i `cost` (`"US$ 425,50, betalt"`) godtas: valideringen advarer, 
 - **Hotell:** ett element per opphold. `date`/`time` = innsjekk, `end`/`endTime` = utsjekk. Appen regner ut «Sover på …» for hver natt og viser en utsjekk-linje på utsjekksdagen.
 - **Restaurant / aktivitet:** `date`, `time`, gjerne `endTime` hvis kjent.
 - **Transport:** leiebil, buss, transfer. Bruk `end`/`endTime` for retur hvis det går over flere dager.
-- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises under «I nærheten» (sortert etter avstand) og som hule punkter på kartet.
+- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises i fanen «Idéer» (gruppert etter by, eller sortert etter avstand fra der man står) og som hule punkter på kartet. Id som `ide-hierve-el-agua`.
+- **Planlagt:** `status: "planlagt"`, med `date` (og gjerne `time`/`endTime`). Vises i tidslinjen med merket «Planlagt» og regnes med i etapper, «Dra senest», konfliktsjekk og kalenderen, akkurat som en booking. Blir det booket senere (bekreftelse på e-post), sett `status: "booket"` på samme element og fyll inn `ref`, `cost` osv. Behold id-en.
+
+### Idéer fra appen
+
+Appen skriver bare elementer av typen `restaurant`, `aktivitet` eller `annet` med status `ide` eller `planlagt`. Den endrer eller sletter aldri bookinger, fly, hotell eller oppgaver, og den nekter å slette en idé som en oppgave peker på (`about`).
+- Før lagring sjekker appen elementet strengere enn `validate.js` (`TripCore.checkAppItem`): alle felt i riktig rekkefølge, gyldig id, dato innenfor turen, sluttid etter starttid, koordinater i Mexico, lenke med `https://`, og ingen telefonnumre eller e-postadresser.
+- Lagringen henter siste versjon av planen (med sha), gjør endringen på den, og lagrer med `JSON.stringify(plan, null, 2) + "\n"` (samme format som `format.js`). Har noen andre lagret i mellomtiden (409), hentes planen på nytt og endringen gjøres igjen. Andres endringer overskrives altså ikke.
+- GitHub Action kjører som vanlig etter en commit fra appen: validerer, lager ruter (anslag til da), klima og kalender.
+- Lager du et element for hånd som appen skal kunne endre, følg samme regler. Rydder du opp i idéer, ikke endre id på dem.
+- Nøkkelen er aldri i repoet. Ser du noe som ligner `github_pat_…` i en fil eller en melding, ikke lagre det, og si fra til Ben.
 - **Oppgave (huskeliste):** `type: "oppgave"`, `status: "aktiv"`. `date` (og gjerne `time`) = fristen, `about` = id til avtalen det gjelder, `note` = hva som skjer hvis man glemmer det. `place`, `lat`, `lng`, `ref`, `url` er tomme, `cost` er `""`. Tittel som en handling: «Siste dag for gratis avbestilling av X», «Si fra til Y om sen ankomst». Oppgaven vises på huskelista og i tidslinjen, og blir oransje to uker før og rød de siste tre dagene. Avkryssing lagres bare på telefonen; sett `status: "gjort"` hvis den skal være gjort for alle.
 
 ### Konfliktsjekk
 
 `validate.js` advarer (stopper ikke) om:
-- to avtaler som overlapper i tid;
+- to avtaler som overlapper i tid (bookinger og planlagte, ikke idéer);
 - for kort tid fra landing til neste avtale (60 min til nytt fly, ellers 90 min, 150 min etter utenlandsfly);
 - netter uten hotell der man heller ikke sitter på et fly;
 - to hoteller samme natt.

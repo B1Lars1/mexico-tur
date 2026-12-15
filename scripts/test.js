@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Enkle tester for valideringen og prislogikken. Kjør: node scripts/test.js
+// Enkle tester for valideringen, prislogikken og idéene fra appen. Kjør: node scripts/test.js
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const core = require(path.join(__dirname, '..', 'js', 'core.js'));
+const gh = require(path.join(__dirname, '..', 'js', 'github.js'));
 
 const plan = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan.json'), 'utf8'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mexico-tur-test-'));
@@ -22,6 +23,21 @@ function validateWithCost(cost) {
   const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js'), f], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout + r.stderr };
 }
+
+function validateText(text) {
+  const f = path.join(dir, `plan-${++n}.json`);
+  fs.writeFileSync(f, text);
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js'), f], { encoding: 'utf8' });
+  return { code: r.status, out: r.stdout + r.stderr };
+}
+// Et søketreff fra Nominatim (forkortet), med telefon i taggene som ikke skal tas med
+const OSM = {
+  lat: '19.3551412', lon: '-99.1623564', category: 'tourism', type: 'museum', addresstype: 'tourism', name: 'Museo "Frida Kahlo"',
+  display_name: 'Museo "Frida Kahlo", 247, Calle Ignacio Allende, Colonia Del Carmen, Coyoacán, Ciudad de México, 04100, México',
+  address: { tourism: 'Museo "Frida Kahlo"', house_number: '247', road: 'Calle Ignacio Allende', neighbourhood: 'Colonia Del Carmen', suburb: 'Coyoacán', city: 'Ciudad de México', postcode: '04100', country: 'México' },
+  extratags: { url: 'http://www.museofridakahlo.org.mx/', phone: '+52 55 55545999', wikidata: 'Q2663377', wikipedia: 'es:Museo Frida Kahlo', opening_hours: 'Tu, Th-Su 10:00-17:45; We 11:00-17:45' },
+};
+const idea = (o) => core.makeAppItem({ id: 'ide-test', type: 'aktivitet', title: 'Test', place: 'Calle 1, Oaxaca', lat: 17.06, lng: -96.72, url: '', note: '', ...o });
 
 const tests = {
   'fritekst i cost gir advarsel, ikke krasj': () => {
@@ -49,16 +65,117 @@ const tests = {
     assert.strictEqual(core.normalizeCost('gratis').text, 'gratis');
     assert.strictEqual(core.normalizeCost(''), null);
   },
+  'idé fra et søketreff: felt, https og ingen telefon': () => {
+    const i = core.ideaFromOsm(OSM);
+    assert.strictEqual(i.title, 'Museo "Frida Kahlo"');
+    assert.strictEqual(i.type, 'aktivitet');
+    assert.strictEqual(i.place, 'Calle Ignacio Allende 247, Colonia Del Carmen, 04100 Ciudad de México');
+    assert.strictEqual(i.url, 'https://www.museofridakahlo.org.mx/');
+    assert.match(i.note, /^Museum\. Åpent: tir, tor–søn 10:00–17:45; ons 11:00–17:45\.$/);
+    assert.strictEqual(i.wikidata, 'Q2663377');
+    assert.doesNotMatch(JSON.stringify(i), /55545999/);
+    assert.strictEqual(core.typeFromOsm({ category: 'amenity', type: 'restaurant' }), 'restaurant');
+    assert.ok(core.osmRank({ category: 'amenity', type: 'parking' }) > core.osmRank({ category: 'tourism', type: 'viewpoint' }));
+  },
+  'stabil id og riktig feltrekkefølge': () => {
+    assert.strictEqual(core.newId('Hierve el Agua!', plan), 'ide-hierve-el-agua');
+    assert.strictEqual(core.newId('Café Ñandú', { items: [{ id: 'ide-cafe-nandu' }] }), 'ide-cafe-nandu-2');
+    assert.strictEqual(core.newId('Smørbrød på Ærø', { items: [] }), 'ide-smorbrod-pa-aero');
+    assert.deepStrictEqual(Object.keys(idea()), ['id', 'type', 'status', 'title', 'date', 'time', 'end', 'endTime', 'place', 'lat', 'lng', 'ref', 'url', 'cost', 'note']);
+    assert.strictEqual(idea().status, 'ide');
+    assert.strictEqual(idea({ date: '2027-02-26', time: '11:00' }).status, 'planlagt');
+    assert.strictEqual(idea({ lat: 17.0612345678 }).lat, 17.06123);
+  },
+  'sjekken i appen stopper ugyldige idéer': () => {
+    assert.deepStrictEqual(core.checkAppItem(idea(), plan), []);
+    const bad = (o) => core.checkAppItem({ ...idea(), ...o }, plan);
+    assert.ok(bad({ title: ' ' }).length);
+    assert.ok(bad({ type: 'hotell' }).length);
+    assert.ok(bad({ status: 'booket' }).length);
+    assert.ok(bad({ url: 'javascript:alert(1)' }).length);
+    assert.ok(bad({ url: 'http://x.no' }).length);
+    assert.ok(bad({ note: 'Ring +52 55 5554 5999' }).length);
+    assert.ok(bad({ note: 'skriv til noen@eksempel.no' }).length);
+    assert.ok(bad({ lat: 59.9, lng: 10.7 }).length, 'utenfor Mexico');
+    assert.ok(bad({ lat: 17.06, lng: null }).length);
+    assert.ok(bad({ date: '2027-02-26' }).length, 'idé med dato');
+    assert.ok(bad({ status: 'planlagt', date: '' }).length);
+    assert.ok(bad({ status: 'planlagt', date: '2027-04-01' }).length, 'utenfor turen');
+    assert.ok(bad({ status: 'planlagt', date: '2027-02-26', time: '14:00', endTime: '13:00' }).length);
+    assert.ok(bad({ status: 'planlagt', date: '2027-02-26', time: '25:00' }).length);
+    assert.ok(bad({ extra: 1 }).length);
+    assert.deepStrictEqual(bad({ status: 'planlagt', date: '2027-02-26', time: '11:00', endTime: '13:00' }), []);
+  },
+  'endringer fra appen gir en gyldig plan, og bookinger kan ikke endres': () => {
+    let p = core.applyOp(plan, { kind: 'upsert', item: idea({ id: 'ide-a', title: 'A' }) });
+    p = core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-b', title: 'B', date: '2027-02-26', time: '11:00', endTime: '12:00' }) });
+    assert.strictEqual(p.items[p.items.length - 1].id, 'ide-a', 'idéer uten dato sist');
+    const iB = p.items.findIndex((x) => x.id === 'ide-b');
+    assert.ok(p.items[iB - 1].date <= '2027-02-26' && (!p.items[iB + 1].date || p.items[iB + 1].date >= '2027-02-26'), 'planlagt omtrent kronologisk');
+    let r = validateText(core.planText(p));
+    assert.strictEqual(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /format/);
+    assert.match(r.out, /oppføringer/);
+    p = core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-b', title: 'B2' }) });
+    assert.strictEqual(p.items.find((x) => x.id === 'ide-b').status, 'ide');
+    p = core.applyOp(p, { kind: 'delete', id: 'ide-a' });
+    assert.ok(!p.items.some((x) => x.id === 'ide-a'));
+    r = validateText(core.planText(p));
+    assert.strictEqual(r.code, 0, r.out);
+    assert.throws(() => core.applyOp(plan, { kind: 'delete', id: 'fly-am26' }), /booking/);
+    assert.throws(() => core.applyOp(plan, { kind: 'upsert', item: { ...idea(), id: 'hotell-casa-luciana' } }), /booking/);
+    assert.throws(() => core.applyOp(plan, { kind: 'upsert', item: idea({ title: '' }) }));
+    // Idé som en oppgave peker på, kan ikke slettes (validate.js ville feilet på «about»)
+    const withTask = JSON.parse(JSON.stringify(p));
+    withTask.items.push({ id: 'oppg-x', type: 'oppgave', status: 'aktiv', title: 'X', date: '', time: '', end: '', endTime: '', place: '', lat: null, lng: null, ref: '', url: '', cost: '', note: '', about: 'ide-b' });
+    assert.throws(() => core.applyOp(withTask, { kind: 'delete', id: 'ide-b' }), /huskelista/);
+  },
+  '«planlagt» uten dato er feil i validate.js, og planlagt regnes med i etappene': () => {
+    const p = JSON.parse(JSON.stringify(plan));
+    p.items.push({ ...idea(), status: 'planlagt' });
+    assert.strictEqual(validateText(core.planText(p)).code, 1);
+    const q = core.applyOp(plan, { kind: 'upsert', item: idea({ id: 'ide-c', date: '2027-02-28', time: '17:00', lat: 17.0617, lng: -96.7253 }) });
+    const m = core.build(q, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'airports.json'), 'utf8')));
+    assert.ok(m.legFor('ide-c'), 'etappe til planlagt avtale');
+  },
+  'GitHub: base64 med æøå, og ny forsøk ved konflikt': async () => {
+    const text = core.planText(plan) + 'æøå ñ – «»';
+    assert.strictEqual(gh.b64decode(gh.b64encode(text)), text);
+    assert.ok(gh.looksLikeToken('github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz'));
+    assert.ok(!gh.looksLikeToken('hei'));
+    let remote = core.planText(plan), sha = 's1', puts = 0, conflict = true;
+    const calls = [];
+    const fakeFetch = async (url, init) => {
+      calls.push({ url, auth: init.headers.Authorization, method: init.method || 'GET' });
+      const json = (status, body) => ({ ok: status < 300, status, json: async () => body });
+      if (!init.method) return json(200, { sha, content: gh.b64encode(remote) });
+      const body = JSON.parse(init.body);
+      if (conflict) { conflict = false; sha = 's2'; remote = remote.replace('"Mexico 2027"', '"Mexico 2027"'); return json(409, {}); }
+      if (body.sha !== sha) return json(409, {});
+      remote = gh.b64decode(body.content); sha = 's3'; puts++;
+      assert.strictEqual(body.branch, 'main');
+      return json(200, { content: { sha }, commit: { sha: 'c1' } });
+    };
+    const res = await gh.save('github_pat_test', (p) => core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-z' }) }), 'Idé: legg til «Test»', { fetch: fakeFetch, retryDelay: 0 });
+    assert.strictEqual(puts, 1);
+    assert.ok(res.plan.items.some((x) => x.id === 'ide-z'));
+    assert.ok(calls.every((c) => c.url.startsWith('https://api.github.com/repos/B1Lars1/mexico-tur/contents/data/plan.json') && !c.url.includes('github_pat')));
+    assert.ok(calls.every((c) => c.auth === 'Bearer github_pat_test'));
+    // Feil nøkkel: pen feilmelding uten nøkkelen
+    await assert.rejects(gh.save('github_pat_feil', (p) => p, 'x', { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) }), (e) => /godtok ikke nøkkelen/.test(e.message) && !e.message.includes('github_pat'));
+  },
   'planen i repoet er gyldig': () => {
     const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js')], { encoding: 'utf8' });
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   },
 };
 
-let failed = 0;
-for (const [name, fn] of Object.entries(tests)) {
-  try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FEIL ${name}\n${e.message}`); }
-}
-fs.rmSync(dir, { recursive: true, force: true });
-if (failed) { console.log(`${failed} test(er) feilet`); process.exit(1); }
-console.log('Alle tester OK');
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of Object.entries(tests)) {
+    try { await fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FEIL ${name}\n${e.message}`); }
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+  if (failed) { console.log(`${failed} test(er) feilet`); process.exit(1); }
+  console.log('Alle tester OK');
+})();

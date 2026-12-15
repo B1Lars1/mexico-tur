@@ -4,7 +4,7 @@
      men lagres uten versjonsnummeret, så de som er lastet ned fortsatt virker når OpenFreeMap
      lager en ny versjon. Kartlageret beholdes når appen oppdateres.
    Bump APP-navnet når appen endres, og ?v= på css/js i index.html og ASSET_V i js/app.js (de må følge hverandre). */
-const APP = 'mexico-tur-app-v6';
+const APP = 'mexico-tur-app-v7';
 const MAP = 'mexico-tur-kart-v1';
 const MAP_MAX = 6000; // maks antall fliser/filer i kartlageret
 const TIMEOUT = 3500;
@@ -13,6 +13,7 @@ const SHELL = [
   './',
   'css/style.css',
   'js/core.js',
+  'js/github.js',
   'js/map.js',
   'js/app.js',
   'data/plan.json',
@@ -112,5 +113,5 @@ self.addEventListener('fetch', (e) => {
       e.respondWith(networkFirst(req, url.href, MAP));
     }
   }
-  // Alt annet (vær, flystatus, Google Maps) går rett til nettet.
+  // Alt annet (vær, søk, GitHub API, Google Maps) går rett til nettet og lagres aldri.
 });
