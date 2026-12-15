@@ -187,6 +187,18 @@ DESCRIPTION:Ref. 2012\n\nOpenTable\, bord for 2.\nLigger i San Juan Bautist
 URL:https://b1lars1.github.io/mexico-tur/#lunsj-alfonsina-0228
 END:VEVENT
 BEGIN:VEVENT
+UID:frist-alfonsina@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Siste dag for gratis avbestilling av Alfonsina
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+TRANSP:TRANSPARENT
+DESCRIPTION:Senere avbestilling\, eller å ikke møte opp\, koster 400 MXN 
+ per person. Endres i OpenTable.\n\nhttps://b1lars1.github.io/mexico-tur/#f
+ rist-alfonsina
+URL:https://b1lars1.github.io/mexico-tur/#frist-alfonsina
+END:VEVENT
+BEGIN:VEVENT
 UID:oppgave-bagasje-aerotucan@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Få svar fra Aerotucán om betaling for ekstra bagasje

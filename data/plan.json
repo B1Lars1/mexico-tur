@@ -195,6 +195,24 @@
       "note": "OpenTable, bord for 2.\nLigger i San Juan Bautista la Raya, utenfor sentrum, ca. 10 km fra hotellet (20–30 min med taxi).\nGratis endring/avbestilling online til og med 2027-02-25. Senere avbestilling eller no-show: 400 MXN per person (restauranten skriver 375 MXN per person og 48 timer)."
     },
     {
+      "id": "frist-alfonsina",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Siste dag for gratis avbestilling av Alfonsina",
+      "date": "2027-02-25",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Senere avbestilling, eller å ikke møte opp, koster 400 MXN per person. Endres i OpenTable.",
+      "about": "lunsj-alfonsina-0228"
+    },
+    {
       "id": "oppgave-bagasje-aerotucan",
       "type": "oppgave",
       "status": "aktiv",
