@@ -118,7 +118,7 @@
       const c = PAL[st.dark ? 'dark' : 'light'];
       const empty = fc([]);
       ['arcs', 'arc-active', 'legs', 'leg-active'].forEach((id) => { if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: empty }); });
-      map.addLayer({ id: 'arcs', type: 'line', source: 'arcs', layout: { 'line-cap': 'round' }, paint: { 'line-color': c.arc, 'line-width': 1.6, 'line-opacity': 0.45, 'line-dasharray': [2, 2.5] } });
+      map.addLayer({ id: 'arcs', type: 'line', source: 'arcs', layout: { 'line-cap': 'round' }, paint: { 'line-color': c.arc, 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2, 8, 2.6], 'line-opacity': 0.75, 'line-dasharray': [2, 1.6] } });
       map.addLayer({ id: 'arc-active-glow', type: 'line', source: 'arc-active', layout: { 'line-cap': 'round' }, paint: { 'line-color': c.arcActive, 'line-width': 9, 'line-opacity': 0.18, 'line-blur': 4 } });
       map.addLayer({ id: 'arc-active', type: 'line', source: 'arc-active', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.arcActive, 'line-width': 3 } });
       map.addLayer({ id: 'legs-car', type: 'line', source: 'legs', filter: ['all', ['==', ['get', 'mode'], 'car'], ['==', ['get', 'day'], '']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.legDay, 'line-width': 2.5, 'line-opacity': 0.4 } });
@@ -250,9 +250,10 @@
       const r = el.getBoundingClientRect();
       const small = r.width < 640;
       // Mobil: tekstboksen ligger øverst og dagvelgeren nederst. PC: dagvelgeren øverst, tekstboksen nederst.
-      const top = small ? 84 : 80, bottom = small ? 80 : 96;
+      const top = small ? 84 : 80, bottom = small ? 112 : 96;
       const side = Math.min(60, Math.max(24, r.width * 0.08));
-      return { top, bottom, left: side, right: side };
+      // Zoomknappene ligger oppe til høyre; hold ruten og flyplassene unna dem.
+      return { top, bottom, left: side, right: side + 40 };
     }
     function camera(coords, opt) {
       const p = opt || {};

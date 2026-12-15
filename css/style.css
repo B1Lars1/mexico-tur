@@ -511,7 +511,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   .card { grid-template-columns: 54px 1fr; }
   .line { grid-template-columns: 54px 1fr; }
   .entries::before { left: 42px; }
-  .rail { padding-right: 18px; }
+  /* Smal kolonne: tiden må ikke gå inn i punktet eller bak kortet */
+  .rail { padding-right: 13px; }
+  .rail .t { font-size: .95rem; letter-spacing: -.02em; }
+  .rail .home { font-size: .64rem; line-height: 1.25; }
+  .rail .home abbr { display: block; }
   .line .lt { padding-right: 18px; }
   .card-body { padding: 12px 12px; margin-left: 8px; }
   .line .lx { margin-left: 8px; }

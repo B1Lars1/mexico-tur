@@ -84,3 +84,21 @@ Appen ble gått gjennom slik en reisende bruker den: på mobil (390 px) og PC, i
   - `javascript:`-lenker blokkeres;
   - tom plan og veldig lange navn håndteres;
   - appen virker uten nett etter nedlasting av kartet.
+
+## 7. Ny test etter omskrivingen (15.12.2026)
+
+Testet i Chromium med Playwright, iPhone 13 og PC, lyst og mørkt tema, både publisert side og lokalt. Testet også med falsk dato (`?nå=…`) og uten nett. Hvert fly, hotell og hver restaurant er gått gjennom i tidslinjen. Flyene vises som bue over hele reisen. Restaurantene vises på gatenivå med rute. Ingen konsollfeil i den nye appen.
+
+**Hva som var feil:**
+1. **Gammel kode etter oppdatering (hovedfeilen).** GitHub Pages lar nettleseren gjenbruke filer i 10 minutter. Etter en oppdatering kunne telefonen få ny `index.html`, men gammel `app.js`. Både den gamle og den nye service workeren hentet filene via dette lageret. Resultatet var en JavaScript-feil og ingen kart og ingen flybuer. Gjenskapt lokalt: gammel app i mellomlageret, så ny publisert.
+2. Flybuene i «Hele turen» var så svake (stiplet, 45 % synlighet) at de nesten ikke synes, særlig i mørkt tema.
+3. Zoomknappene dekket enden av ruten (f.eks. flyplassen MEX ved Casa Luciana). Hotellet i Puerto Escondido lå under kildehenvisningen nederst på kartet.
+4. På mobil gikk klokkeslettet inn i punktet på tidslinjen, og norsk tid forsvant bak kortet.
+
+**Hva som er rettet:**
+- `sw.js` henter appens egne filer forbi nettleserens lager (`cache: 'no-cache'`). Mellomlageret har fått nytt navn (`mexico-tur-app-v4`).
+- `index.html` laster css/js med `?v=4`, så heller ikke den gamle service workeren kan blande versjoner.
+- Appen laster seg selv på nytt én gang når en ny versjon tar over. Den ser etter oppdateringer hver gang den åpnes igjen fra hjemskjermen.
+- Tydeligere flybuer, mer luft rundt zoomknappene og nederst på mobil, og en smalere tidskolonne.
+
+**Ikke testet:** Safari/WebKit finnes ikke i testmiljøet, så det er bare testet i Chromium. Meldingene «GL Driver Message» og «performance warning» kommer fra programvare-grafikken her, ikke fra appen. Det samme gjelder avbrutte flisforespørsler (`ERR_ABORTED`), som er vanlig når kartet flyttes.

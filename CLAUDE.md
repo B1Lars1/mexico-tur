@@ -16,7 +16,7 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `data/routes.json`, `data/klima.json`, `kalender.ics` | **Genereres** av `node scripts/oppdater.js` (ruter mellom stedene, klimanormaler, kalender). Ikke rediger for hånd. |
 | `index.html`, `css/style.css`, `js/core.js`, `js/map.js`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. `core.js` er logikken (tidssoner, netter, etapper, konflikter) og brukes også av skriptene. |
 | `vendor/maplibre-gl-5.24.2/` | Kartmotoren MapLibre GL JS, lagret i repoet. Kartfliser fra OpenFreeMap. |
-| `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Bump `APP`-navnet hvis du endrer hva som lagres. |
+| `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Når appen endres: bump `APP`-navnet her og `?v=` på css/js i `index.html`. |
 | `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
 | `scripts/oppdater.js` | Validerer og lager `routes.json`, `klima.json` og `kalender.ics` på nytt. |
 | `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |

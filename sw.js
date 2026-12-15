@@ -3,8 +3,8 @@
    - Kartfliser og skrift fra OpenFreeMap: mellomlageret først. Flisene har fast adresse per versjon,
      men lagres uten versjonsnummeret, så de som er lastet ned fortsatt virker når OpenFreeMap
      lager en ny versjon. Kartlageret beholdes når appen oppdateres.
-   Bump APP-navnet hvis du endrer hva som lagres. */
-const APP = 'mexico-tur-app-v3';
+   Bump APP-navnet når appen endres, og ?v= på css/js i index.html (de må følge hverandre). */
+const APP = 'mexico-tur-app-v4';
 const MAP = 'mexico-tur-kart-v1';
 const MAP_MAX = 6000; // maks antall fliser/filer i kartlageret
 const TIMEOUT = 3500;
@@ -56,8 +56,10 @@ function withTimeout(p, ms) {
 }
 
 // Nett først. Svarer nettet ikke innen TIMEOUT, brukes lageret (og svaret fra nettet lagres når det kommer).
-function networkFirst(req, key, cacheName) {
-  const net = fetch(req).then((res) => {
+// Egne filer hentes med cache: 'no-cache', så nettleserens HTTP-lager (GitHub Pages: max-age=600)
+// aldri gir en gammel app.js sammen med en ny index.html.
+function networkFirst(req, key, cacheName, fresh) {
+  const net = (fresh ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(cacheName).then((c) => c.put(key, copy)); }
     return res;
   });
@@ -97,7 +99,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === self.location.origin) {
     // Lenker med ?nå=… og #id skal også virke uten nett
     const key = url.origin + url.pathname;
-    e.respondWith(networkFirst(req, key, APP));
+    e.respondWith(networkFirst(req, key, APP, true));
     return;
   }
 
