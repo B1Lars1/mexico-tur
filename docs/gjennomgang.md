@@ -109,7 +109,7 @@ Testet i Chromium med Playwright, iPhone 13 og PC, lyst og mørkt tema, både pu
 - **Gammel kode i mellomlageret.** Rettet i del 7.
 - **Manglende WebGL.** Grafikkortet kan være svartelistet, eller maskinvareakselerasjon er slått av, og Chrome har sluttet å falle tilbake på programvare-WebGL. Da viste appen bare «Kartet kunne ikke vises» med rå teknisk tekst.
 
-Nå bruker appen et **reservekart** (Leaflet 1.9.4 i `vendor/`, OSM-fliser) når WebGL mangler. Det har flybuer, ruter, markører og samme kartutsnitt som tidslinjen. Det lastes bare når det trengs (`js/map-lite.js`).
+Nå bruker appen et **reservekart** (Leaflet 1.9.4 i `vendor/`, OSM-fliser) når WebGL mangler. Det har flybuer, ruter, markører og samme kartutsnitt som tidslinjen. Det lastes bare når WebGL mangler (`js/map-lite.js`), så appen blir ikke tyngre for andre.
 
 **Kortene i tidslinjen** viser bare type, tid, tittel og kort sted. Fly viser i tillegg strekningen og tidene. Pila oppe til høyre, eller et trykk på kortet, åpner resten:
 - full adresse;
