@@ -32,6 +32,8 @@ jobs:
           node-version: 22
       - name: Valider data/plan.json
         run: node scripts/validate.js
+      - name: Tester
+        run: node scripts/test.js
       - name: Ruter, klima og kalender
         run: node scripts/oppdater.js
       - name: Commit genererte filer

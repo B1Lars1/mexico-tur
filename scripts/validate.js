@@ -146,7 +146,7 @@ if (!Array.isArray(items)) {
     const c = it.cost;
     if (!empty(c)) {
       if (typeof c === 'string') {
-        const parsed = core.normalize({ items: [{ id: 'x', type: 'annet', title: 'x', cost: c }] }).items[0].cost;
+        const parsed = core.normalizeCost(c);
         const how = parsed && parsed.amount != null ? `appen leser den som ${parsed.currency} ${parsed.amount}${parsed.paid ? ', betalt' : ''}` : 'appen finner ikke beløpet, så den kommer ikke med i budsjettet';
         warn(where, `«cost» er fritekst (${how}). Skriv den heller som { "amount": 123.45, "currency": "MXN", "paid": false, "note": "" }`);
       }

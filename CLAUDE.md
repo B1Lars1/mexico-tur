@@ -20,6 +20,7 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
 | `scripts/oppdater.js` | Validerer og lager `routes.json`, `klima.json` og `kalender.ics` på nytt. |
 | `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |
+| `scripts/test.js` | Tester for valideringen og prislogikken. Kjør etter endringer i `validate.js` eller `core.js`. |
 | `scripts/format.js` | Skriver `plan.json` på nytt med standard formatering. |
 | `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene. |
 
