@@ -64,7 +64,12 @@
       "lng": null,
       "ref": "",
       "url": "",
-      "cost": "170 000 EuroBonus-poeng + flyplassavgifter, betalt. Gjelder hele SAS-bestillingen (alle fem etappene, tur-retur).",
+      "cost": {
+        "amount": null,
+        "currency": "NOK",
+        "paid": true,
+        "note": "170 000 EuroBonus-poeng + flyplassavgifter. Gjelder hele SAS-bestillingen (alle fem etappene)."
+      },
       "note": "SAS-bestilling, Business. Sete 2A og 2C.\nKan ikke endres på nett, må gå via SAS kundeservice."
     },
     {
@@ -81,7 +86,12 @@
       "lng": -99.07778,
       "ref": "",
       "url": "",
-      "cost": "Del av SAS-bestillingen (se KL 1188)",
+      "cost": {
+        "amount": null,
+        "currency": "NOK",
+        "paid": true,
+        "note": "Del av SAS-bestillingen (se KL 1188)"
+      },
       "note": "SAS-bestilling, Business.\nLander 03:10 natt til 25. feb – hotellet i Condesa bør varsles om sen ankomst (innsjekk er 15–24 den 24. feb)."
     },
     {
@@ -382,7 +392,12 @@
       "lng": -99.07778,
       "ref": "",
       "url": "",
-      "cost": "Del av SAS-bestillingen (se KL 1188)",
+      "cost": {
+        "amount": null,
+        "currency": "NOK",
+        "paid": true,
+        "note": "Del av SAS-bestillingen (se KL 1188)"
+      },
       "note": "SAS-bestilling, Business."
     },
     {
@@ -399,7 +414,12 @@
       "lng": null,
       "ref": "",
       "url": "",
-      "cost": "Del av SAS-bestillingen (se KL 1188)",
+      "cost": {
+        "amount": null,
+        "currency": "NOK",
+        "paid": true,
+        "note": "Del av SAS-bestillingen (se KL 1188)"
+      },
       "note": "SAS-bestilling, Business. Sete 1A og 1C.\nBytte fra terminal 3 til 4 på Heathrow, 2 t."
     },
     {
@@ -416,7 +436,12 @@
       "lng": null,
       "ref": "",
       "url": "",
-      "cost": "Del av SAS-bestillingen (se KL 1188)",
+      "cost": {
+        "amount": null,
+        "currency": "NOK",
+        "paid": true,
+        "note": "Del av SAS-bestillingen (se KL 1188)"
+      },
       "note": "SAS-bestilling, Business. Sete 1A og 1C."
     }
   ]
