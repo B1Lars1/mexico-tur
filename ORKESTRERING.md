@@ -68,7 +68,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | --- | --- | --- | --- |
 | Mexico-tur: reiseplan-app med kart | `session_01DBhL5uY7ACGoKGKaP5dDGm` | Ferdig | Bygde appen og la inn de første bookingene. |
 | Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | I gang | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
-| Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | I gang | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
+| Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
 
