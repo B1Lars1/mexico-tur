@@ -33,6 +33,21 @@ Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det sk
   - Den sender en melding til orkestratoren når noe er ferdig eller trenger Ben.
   - Når byggingen er ferdig, bør den settes til én gang om dagen eller slås av. Det gjøres på https://claude.ai/code/routines.
 
+## Valg av modell
+
+Orkestratoren velger modell etter oppgaven når den starter en sesjon (`model` i `create_session`):
+
+| Oppgave | Modell | Hvorfor |
+| --- | --- | --- |
+| Endre appen: kode, design, kart, nye funksjoner | Opus | Krevende og lett å gjøre feil. |
+| Legge inn eller endre bookinger, lese e-post, finne koordinater | Sonnet | Rutinearbeid som likevel må være nøyaktig. |
+| Små ting: rette en skrivefeil, sjekke status, svare på et enkelt spørsmål | Haiku | Raskt og billig. |
+| Bruksanvisning og annen tekst | Sonnet | |
+
+Er en oppgave større eller vanskeligere enn den så ut, gi den heller til en sterkere modell enn å la en svakere prøve igjen.
+De planlagte oppgavene bruker Sonnet. Modellen deres kan bare endres av Ben på https://claude.ai/code/routines.
+Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i denne sesjonen.
+
 ## Regler for alle sesjoner
 
 1. **Bare én sesjon endrer appen om gangen** (kode og utseende). Bookinger i `data/plan.json` kan legges inn parallelt, med `git pull --rebase` før push.
