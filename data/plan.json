@@ -108,6 +108,23 @@
       "note": "OpenTable, bord for 2. Vi har bedt om bord på terrassen.\nBordet holdes bare i 10 minutter."
     },
     {
+      "id": "lunsj-alfonsina-0228",
+      "type": "restaurant",
+      "status": "booket",
+      "title": "Lunsj på Alfonsina",
+      "date": "2027-02-28",
+      "time": "13:30",
+      "end": "",
+      "endTime": "",
+      "place": "C. García Vigil 183, 71232 San Juan Bautista la Raya, Oaxaca",
+      "lat": 16.98042,
+      "lng": -96.72672,
+      "ref": "2012",
+      "url": "",
+      "cost": "",
+      "note": "OpenTable, bord for 2.\nLigger i San Juan Bautista la Raya, utenfor sentrum (ca. 45 min fra Oaxaca by).\nGratis endring/avbestilling online til og med 2027-02-25. Senere avbestilling eller no-show: 400 MXN per person (restauranten skriver 375 MXN per person og 48 timer)."
+    },
+    {
       "id": "fly-aerotucan-oax-pxm",
       "type": "fly",
       "status": "booket",
