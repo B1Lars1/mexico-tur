@@ -67,7 +67,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | Ferdig | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
 | Mexico-tur: bruksanvisning | `session_01DBhL5wgawnWkioj6NTtFz6` | Ferdig | Bruksanvisning i README (Sonnet). |
-| Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | I gang | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
+| Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | Ferdig | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
+| Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | I gang | Punkt 0 i køen (Opus). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
 
@@ -92,7 +93,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 ## Kø
 
-0. **Frontend, mobil og idéliste (bestilt av Ben 15.12.):** startes når «test og feilretting av appen» er ferdig. Egen sesjon (Opus).
+0. **Frontend, mobil og idéliste (bestilt av Ben 15.12., startet 15.12.):** Egen sesjon (Opus).
    - **Frontend:** gå gjennom hele frontend-en med vekt på telefon: ryddig, brukervennlig, god lesbarhet, store trykkflater, enkel navigasjon. Kartet skal beholdes og gjerne ta plass. Ben liker det. Bygg videre på de enkle kortene som kan trykkes på, og på prisene i NOK.
    - **Idéliste i appen:** Ben og Mari vil legge inn idéer som egne kort rett i appen, uten booking og uten fast tid. Info om stedet skal fylles inn så automatisk som mulig (søk på navn → adresse, koordinater, gjerne lenke og kort beskrivelse). Når de bestemmer seg, legger de til dato og tid, og kortet flyttes til tidslinjen. Lagring: skriv til `data/plan.json` via GitHub sitt API med en finkornet GitHub-nøkkel (bare «Contents: write» på dette repoet), som legges inn én gang per telefon og lagres lokalt. Ben må lage nøkkelen; sesjonen skriver en enkel steg-for-steg-veiledning. Valideringen må fortsatt gå (Action kjører etter push).
 
