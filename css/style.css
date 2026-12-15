@@ -1,0 +1,469 @@
+/* Mexico-tur: mobil først, lyst og mørkt tema.
+   Farger: rosa mexicano #e4007c, ringblomstgul og koboltblå. */
+
+:root {
+  --rosa: #e4007c;
+  --rosa-ink: #b10061;
+  --gul: #ffb000;
+  --kobolt: #0047ab;
+
+  --bg: #fbf6ef;
+  --surface: #ffffff;
+  --surface-2: #f6efe6;
+  --text: #1e1a24;
+  --muted: #6a6372;
+  --border: #e9dfd3;
+  --accent: var(--rosa);
+  --accent-ink: var(--rosa-ink);
+  --link: var(--kobolt);
+  --active: #fff1f8;
+  --shadow: 0 1px 2px rgba(40, 20, 30, .06), 0 2px 8px rgba(40, 20, 30, .05);
+  --header-bg: var(--rosa);
+  --header-text: #ffffff;
+
+  /* Typefarger: bakgrunn og ikonfarge */
+  --t-fly: #0047ab;        --t-fly-ink: #ffffff;
+  --t-hotell: #e4007c;     --t-hotell-ink: #ffffff;
+  --t-restaurant: #ffb000; --t-restaurant-ink: #3a2500;
+  --t-aktivitet: #00896f;  --t-aktivitet-ink: #ffffff;
+  --t-transport: #7a3db8;  --t-transport-ink: #ffffff;
+  --t-annet: #6b6f7a;      --t-annet-ink: #ffffff;
+
+  --radius: 14px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131017;
+    --surface: #1e1924;
+    --surface-2: #28212f;
+    --text: #f4eff7;
+    --muted: #a99fb3;
+    --border: #372d40;
+    --accent: #ff4fa7;
+    --accent-ink: #ff7dbd;
+    --link: #8db2ff;
+    --active: #3a1e31;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    --header-bg: #a8005c;
+
+    --t-fly: #4f86e8;
+    --t-hotell: #ff3d9e;
+    --t-restaurant: #ffc23d;
+    --t-aktivitet: #1fb894;
+    --t-transport: #a56ee0;
+    --t-annet: #8b909b;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+a { color: var(--link); }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- Toppfelt ---------- */
+.top {
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding-top: env(safe-area-inset-top);
+}
+.top-inner { padding: 14px 16px 12px; max-width: 1400px; margin: 0 auto; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; letter-spacing: -.01em; }
+.countdown {
+  flex: none;
+  background: var(--gul);
+  color: #2b1b00;
+  font-weight: 700;
+  font-size: .85rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.trip-dates { margin: 2px 0 0; opacity: .92; font-size: .95rem; }
+.trip-dates:empty { display: none; }
+.next-up {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .16);
+  color: inherit;
+  cursor: pointer;
+}
+.next-up:hover { background: rgba(255, 255, 255, .24); }
+.next-up .lbl { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; display: block; }
+.next-up .what { font-weight: 650; }
+.stripe {
+  height: 6px;
+  background: linear-gradient(90deg, var(--gul) 0 33.3%, var(--kobolt) 33.3% 66.6%, var(--gul) 66.6%);
+}
+
+/* ---------- Dagvelger ---------- */
+.days {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.day-picker {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  scrollbar-width: none;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.day-picker::-webkit-scrollbar { display: none; }
+.day-btn {
+  flex: none;
+  min-width: 54px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.15;
+  position: relative;
+}
+.day-btn .wd { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.day-btn .dm { display: block; font-weight: 650; font-size: .92rem; }
+.day-btn.all { font-weight: 650; display: flex; align-items: center; }
+.day-btn.has-items::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.day-btn.today { border-color: var(--gul); box-shadow: inset 0 0 0 1px var(--gul); }
+.day-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.day-btn[aria-pressed="true"] .wd { color: rgba(255, 255, 255, .85); }
+.day-btn[aria-pressed="true"].has-items::after { background: #fff; }
+
+/* ---------- Oppsett ---------- */
+.layout { max-width: 1400px; margin: 0 auto; }
+.map-wrap { padding: 12px 12px 0; }
+#map {
+  height: 42vh;
+  min-height: 260px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  z-index: 0;
+}
+.map-key { margin: 6px 4px 0; font-size: .8rem; color: var(--muted); }
+.map-key:empty { display: none; }
+.list { padding: 12px 12px 24px; }
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(360px, 460px) 1fr;
+    grid-template-areas: "list map";
+    gap: 0;
+  }
+  .list { grid-area: list; padding: 14px 16px 32px; }
+  .map-wrap {
+    grid-area: map;
+    position: sticky;
+    top: 58px;
+    align-self: start;
+    padding: 14px 16px 14px 0;
+  }
+  #map { height: calc(100vh - 100px); }
+}
+
+/* ---------- Verktøy: søk og filter ---------- */
+.tools { margin-bottom: 14px; }
+#search {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+}
+#search:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.type-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: .85rem;
+}
+.chip .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; }
+.chip .dot svg { width: 12px; height: 12px; }
+.chip[aria-pressed="false"] { opacity: .45; }
+.chip[aria-pressed="false"] .dot { filter: grayscale(1); }
+
+/* ---------- Ikoner og typefarger ---------- */
+.ico { width: 1em; height: 1em; fill: currentColor; flex: none; }
+.t-fly        { --tc: var(--t-fly);        --ti: var(--t-fly-ink); }
+.t-hotell     { --tc: var(--t-hotell);     --ti: var(--t-hotell-ink); }
+.t-restaurant { --tc: var(--t-restaurant); --ti: var(--t-restaurant-ink); }
+.t-aktivitet  { --tc: var(--t-aktivitet);  --ti: var(--t-aktivitet-ink); }
+.t-transport  { --tc: var(--t-transport);  --ti: var(--t-transport-ink); }
+.t-annet      { --tc: var(--t-annet);      --ti: var(--t-annet-ink); }
+.dot, .badge-ico { background: var(--tc); color: var(--ti); }
+
+/* ---------- Tidslinje ---------- */
+.status:empty { display: none; }
+.status { margin-bottom: 12px; }
+.day { margin-bottom: 22px; }
+.day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+.day-head h2 { margin: 0; font-size: 1.1rem; }
+.day-head .dayno { color: var(--muted); font-weight: 500; font-size: .9rem; }
+.day-head.is-today h2::after {
+  content: "I dag";
+  margin-left: 8px;
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--gul);
+  color: #2b1b00;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: 2px;
+}
+.route-link { font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.day-empty { color: var(--muted); font-size: .9rem; margin: 0 0 4px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; }
+
+.entries { display: flex; flex-direction: column; gap: 8px; }
+
+.card {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tc);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  scroll-margin: 80px 0 20px;
+  transition: background-color .2s, box-shadow .2s;
+}
+.card.no-time { grid-template-columns: 1fr; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card.is-active { background: var(--active); box-shadow: 0 0 0 2px var(--accent); }
+.card.is-idea { border-style: dashed; border-left-style: solid; }
+.card-time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1rem; line-height: 1.2; }
+.card-time .to { display: block; font-weight: 500; color: var(--muted); font-size: .85rem; }
+.card-time .num {
+  display: inline-grid;
+  place-items: center;
+  margin-top: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tc);
+  color: var(--ti);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.card-time .num.hotel { border-radius: 6px; }
+.card-body { min-width: 0; }
+.card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.badge-ico { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; }
+.badge-ico svg { width: 11px; height: 11px; }
+.pill {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.pill.idea { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+.card h3 { margin: 3px 0 2px; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.card p { margin: 2px 0; overflow-wrap: anywhere; }
+.card .place { color: var(--muted); font-size: .9rem; }
+.card .meta { font-size: .9rem; font-weight: 550; }
+.card .note { font-size: .9rem; white-space: pre-line; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: .85rem; color: var(--muted); }
+.facts code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85rem;
+  color: var(--text);
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 5px;
+  user-select: all;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .85rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--link);
+}
+.actions a:hover { text-decoration: underline; }
+
+/* Linjer for utsjekk, ankomst og overnatting */
+.line {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  font-size: .9rem;
+  border-radius: 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed var(--border);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+.line .lt { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.line .lx { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.line .lx strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.line.sleep {
+  border: 0;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.line.sleep .ico { color: var(--t-hotell); width: 1.1em; height: 1.1em; }
+.line.is-active { box-shadow: 0 0 0 2px var(--accent); }
+
+/* ---------- Ønskeliste ---------- */
+.wishlist { margin-top: 28px; }
+.wishlist h2 { font-size: 1.1rem; margin: 0 0 2px; }
+.wishlist .sub { margin: 0 0 10px; color: var(--muted); font-size: .9rem; }
+
+/* ---------- Tom tilstand ---------- */
+.empty {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.empty::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--rosa) 0 33.3%, var(--gul) 33.3% 66.6%, var(--kobolt) 66.6%);
+}
+.empty h2 { margin: 4px 0 6px; font-size: 1.25rem; }
+.empty p { margin: 6px 0; }
+.empty ol { margin: 10px 0; padding-left: 1.3em; }
+.empty li { margin: 6px 0; }
+.empty .example {
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 1px 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-style: italic;
+}
+.empty .small { font-size: .88rem; color: var(--muted); }
+.error { border-color: var(--accent); }
+
+/* ---------- Bunntekst ---------- */
+.foot {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* ---------- Kartmarkører ---------- */
+.mk {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tc);
+  color: var(--ti);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  font: 700 13px/1 var(--font);
+}
+.mk svg { width: 15px; height: 15px; fill: currentColor; }
+.mk-hollow {
+  background: rgba(255, 255, 255, .85);
+  color: var(--tc);
+  border: 3px solid var(--tc);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+.mk-small { width: 18px; height: 18px; border-width: 2.5px; opacity: .9; }
+.mk-small svg { display: none; }
+.mk-hotel {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 3px solid var(--gul);
+  font-size: 16px;
+}
+.mk-active { outline: 3px solid var(--kobolt); outline-offset: 2px; }
+.leaflet-container { font-family: var(--font); }
+.leaflet-popup-content { margin: 10px 12px; font-size: .9rem; line-height: 1.35; }
+.leaflet-popup-content strong { display: block; font-size: .95rem; }
+.leaflet-popup-content .pm { color: #666; }
+
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7); }
+  .leaflet-container { background: #222; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--text); }
+  .leaflet-popup-content .pm { color: var(--muted); }
+  .leaflet-control-attribution { background: rgba(30, 25, 36, .8) !important; color: var(--muted); }
+  .leaflet-control-attribution a { color: var(--link); }
+  .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .mk { border-color: #1e1924; }
+  .mk-hollow { background: rgba(30, 25, 36, .85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
