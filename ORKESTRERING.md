@@ -27,7 +27,7 @@ Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det sk
   - b1lars1.github.io.
 
   Sesjoner skal **ikke** be om nye tilganger. De skal velge en løsning som virker uten.
-- **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører kl. 07:00 norsk tid. Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
+- **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører hver time (kl. :23). Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
 - **Timessjekk:** den planlagte sky-oppgaven «Mexico-tur: tilsyn med sesjonene» kjører hver time kl. 07–23 mens appen bygges.
   - Den ser over sesjonene i tabellen under og løser rutineting.
   - Den sender en melding til orkestratoren når noe er ferdig eller trenger Ben.
