@@ -67,8 +67,9 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Sesjon | Id | Status | Hva |
 | --- | --- | --- | --- |
 | Mexico-tur: reiseplan-app med kart | `session_01DBhL5uY7ACGoKGKaP5dDGm` | Ferdig | Bygde appen og la inn de første bookingene. |
-| Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | I gang | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
+| Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | Ferdig | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
+| Mexico-tur: bruksanvisning | (se list_sessions) | I gang | Bruksanvisning i README (Sonnet). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
 
@@ -93,7 +94,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 ## Kø (startes når gjennomgangen er ferdig)
 
-1. **Bruksanvisning:** en kort side på norsk i README for Ben og Mari. Den skal forklare:
+1. **Bruksanvisning (startet 15.12.):** en kort side på norsk i README for Ben og Mari. Den skal forklare:
    - hvordan man legger inn bookinger (videresende e-post, eller starte en sky-sesjon fra telefonen);
    - hvordan man legger appen på hjemskjermen;
    - hva man gjør hvis noe ikke virker.
