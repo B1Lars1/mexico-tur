@@ -69,7 +69,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: bruksanvisning | `session_01DBhL5wgawnWkioj6NTtFz6` | Ferdig | Bruksanvisning i README (Sonnet). |
 | Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | Ferdig | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
 | Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | I gang | Punkt 0 i køen (Opus). |
-| Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | I gang | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
+| Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
 
