@@ -1,87 +1,74 @@
 # Mexico-tur
 
-Reiseplan med tidslinje og kart for turen til Mexico.
+Reiseplanen vår for Mexico (24. februar – 11. mars 2027): tidslinje og kart, bookinger, frister, pakkeliste og budsjett på ett sted.
 
 **Åpne appen: https://b1lars1.github.io/mexico-tur/**
 
-Legg den på hjemskjermen (iPhone: Del → «Legg til på Hjem-skjerm», Android: meny → «Installer app»). Da virker planen også uten dekning. Kartet kan lastes ned på forhånd under **Nyttig → Uten nett**.
+## Legg appen på hjemskjermen
 
-## Hva appen viser
+Da åpnes den som en vanlig app, og planen virker også uten dekning.
 
-- **Plan:** tidslinje dag for dag med kart som følger med når du blar.
-  - Fly vises som en bue over hele strekningen, med lokal tid i begge ender og norsk tid ved siden av.
-  - Restauranter og aktiviteter vises på gatenivå med gangrute (eller taxi over ca. 2,5 km) fra forrige sted, og «Dra senest kl. …».
-  - Hotell: «Sover på …» hver natt og utsjekk på utsjekksdagen.
-  - Vær per dag (varsel de siste 16 dagene før, ellers klimanormal), soloppgang og solnedgang.
-  - Øverst: klokka i Mexico og Norge, nedtelling og neste avtale. Under turen åpner appen på i dag.
-  - «Vis til sjåføren»: adressen i stor skrift med «Por favor, lléveme a:».
-  - Flystatus-lenke på hvert fly. Søk og filter på type. «I nærheten»: idéer sortert etter avstand.
-- **Huskeliste:** frister (avbestilling, sen ankomst, bagasje). Blir oransje og rød når fristen nærmer seg.
-- **Pakking:** fra bookingene (antrekk, bagasjegrenser), været og en standardliste.
-- **Budsjett:** prisene omregnet til kroner med faste kurser.
+- **iPhone (Safari):** trykk Del-ikonet → **Legg til på Hjem-skjerm**.
+- **Android (Chrome):** trykk menyen (⋮) → **Legg til på startskjermen** (eller **Installer app**).
+
+Åpne appen én gang med nett først, så lagrer den planen på telefonen.
+
+**Kart uten nett:** gå til **Nyttig → Uten nett** og trykk **Last ned kartet** (ca. 30 MB, gjør det på wifi). Da virker kartet for stedene i planen også uten dekning. Kommer det nye steder i planen, last ned kartet på nytt.
+
+## Legge inn bookinger
+
+Du trenger ikke gjøre noe i selve appen. Planen oppdateres på en av to måter:
+
+**1. Videresend bekreftelsen til Bens Gmail**
+- En automatisk sjekk går hver time og legger bookingen inn.
+- Det tar opptil en time, pluss 1–2 minutter før siden er oppdatert.
+
+**2. Skriv til Claude**
+- Åpne Claude-appen på telefonen og start en sky-sesjon (Code) på repoet **mexico-tur**.
+- Skriv f.eks. «middag på Pujol fredag kl. 20», eller lim inn hele bekreftelsen.
+- Claude legger det inn, sjekker at det henger sammen, og publiserer. Siden er oppdatert etter 1–2 minutter.
+- Claude sier fra hvis noe ser galt ut, for eksempel to avtaler samtidig eller for kort tid etter landing.
+
+**Viktig:** repoet er offentlig. Ikke send eller skriv inn bestillingskoder for fly, passnumre, kortnumre, PIN-koder eller passord.
+
+## Hva er hva i appen
+
+Fanene nederst:
+
+- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med nedtelling og neste avtale. Her finner du også vær, soloppgang og solnedgang, klokka hjemme, og «I nærheten» med idéer sortert etter avstand.
+- **Huskeliste:** frister, f.eks. gratis avbestilling og å si fra om sen ankomst. Blir oransje og så rød når fristen nærmer seg. Avkryssing lagres bare på din telefon.
+- **Pakking:** pakkeliste fra bookingene (antrekk, bagasje), været og en standardliste.
+- **Budsjett:** alle priser omregnet til kroner, med betalt og gjenstående.
 - **Nyttig:** nødnummer, ambassaden, tips, spanske fraser, kalenderabonnement og nedlasting av kart.
 
-Alle tider er lokal tid på stedet. Avkryssinger lagres på telefonen.
+**Vis til sjåføren:** på hvert sted finnes en knapp som viser adressen i stor skrift («Por favor, lléveme a:»). Vis skjermen til taxisjåføren.
 
-## Legge inn en reservasjon
+**Flystatus:** hvert fly har en lenke til Flightradar24.
 
-### Via Claude (anbefalt, fungerer fra mobilen)
+Alle tider er lokal tid på stedet. Norsk tid står ved siden av.
 
-1. Åpne [claude.ai/code](https://claude.ai/code) (eller Claude-appen → Code) og start en økt med repoet **B1Lars1/mexico-tur**. Velg gjerne miljøet **mexico-tur**, som har tilgang til kartoppslag.
-2. Lim inn bekreftelses-e-posten, eller skriv kort hva det er, for eksempel:
-   - «Middag på Restaurante X fredag 26. feb kl. 14, ref 4471»
-   - «Idé: Hierve el Agua, dagstur fra Oaxaca»
-   - «Flytt middagen på lørdag til 21:00»
-3. Claude finner adresse og koordinater, legger det inn i `data/plan.json`, sjekker filen og publiserer. Siden er oppdatert etter et par minutter.
+### Abonnere på kalenderen
 
-Instruksene Claude følger, står i [CLAUDE.md](CLAUDE.md).
+Da dukker bookingene opp i telefonens egen kalender og oppdateres av seg selv.
 
-### Redigere filen selv på GitHub
+1. Gå til **Nyttig** og trykk **Legg til i kalender**.
+2. Bekreft at du vil abonnere. (Hvis det ikke åpner kalenderen: **Last ned .ics** og åpne filen.)
 
-1. Åpne [data/plan.json](https://github.com/B1Lars1/mexico-tur/edit/main/data/plan.json) og trykk på blyanten.
-2. Legg til en avtale i `items`-lista. Mal:
-   ```json
-   {
-     "id": "middag-restaurante-x",
-     "type": "restaurant",
-     "status": "booket",
-     "title": "Middag på Restaurante X",
-     "date": "2027-02-26",
-     "time": "14:00",
-     "end": "",
-     "endTime": "",
-     "place": "Calle Ejemplo 123, Roma Nte., Ciudad de México",
-     "lat": 19.41900,
-     "lng": -99.16500,
-     "ref": "4471",
-     "url": "",
-     "cost": { "amount": 1450, "currency": "MXN", "paid": false, "note": "" },
-     "note": ""
-   }
-   ```
-   Husk komma mellom avtalene.
-3. Trykk **Commit changes**. GitHub sjekker filen automatisk (fanen *Actions*). Blir den rød, er noe galt; feilmeldingen sier hva.
+Kalenderen viser tidene i riktig tidssone. Bestillingskoder for fly er ikke med.
 
-**Feltene i korte trekk:**
+## Når noe ikke virker
 
-| Felt | Verdi |
-| --- | --- |
-| `type` | `fly`, `hotell`, `restaurant`, `aktivitet`, `transport`, `annet` eller `oppgave` (huskeliste) |
-| `status` | `booket` eller `ide` (oppgave: `aktiv` eller `gjort`) |
-| `date`, `end` | `ÅÅÅÅ-MM-DD`. Hotell: innsjekk og utsjekk. Fly: avgang og ankomst. Tom `date` = ønskeliste. |
-| `time`, `endTime` | `TT:MM`, lokal tid |
-| `lat`, `lng` | Tall. Høyreklikk på stedet i Google Maps for å kopiere dem. Lengdegrad er negativ i Mexico. |
-| `cost` | `{ "amount": 1450, "currency": "MXN", "paid": false, "note": "" }`, eller `""` hvis ingen pris |
-| `ref`, `url`, `note` | Fritekst (url må starte med `https://`) |
+1. **Last siden på nytt** (dra ned for å oppdatere, eller lukk appen og åpne den igjen).
+2. **Vent opptil 10 minutter** etter en endring. Selv om siden er oppdatert, kan det ta litt før alle ser den nye planen.
+3. **Slett hjemskjerm-appen og legg den til på nytt** (se øverst). Husk å laste ned kartet igjen.
+4. **Si fra til Claude** i en sky-sesjon på repoet mexico-tur. Beskriv hva du ser, så retter den det.
 
-Fullstendig beskrivelse står i [CLAUDE.md](CLAUDE.md).
+Kartet trenger WebGL, som alle nyere telefoner har. Uten kart vises tidslinjen likevel.
 
-Repoet er offentlig. Ikke legg inn PIN-koder, kortnumre, passnumre, telefonnumre eller bestillingskoder for fly.
+## For de som vil se under panseret
 
-## Teknisk
-
-- Ren HTML, CSS og JavaScript uten byggesteg. Kart med [MapLibre GL JS](https://maplibre.org/) (i `vendor/`) og fliser fra [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragsytere.
-- Ruter: [OSRM](https://routing.openstreetmap.de/) via `scripts/routes.js`, lagret i `data/routes.json`. Vær: [Open-Meteo](https://open-meteo.com/). Kurser: Norges Bank.
-- Publiseres med GitHub Pages fra `main`.
-- `node scripts/oppdater.js` validerer planen og lager ruter, klimadata og `kalender.ics` på nytt. GitHub Action gjør det samme ved push til `main`.
-- Test lokalt: `python3 -m http.server 8000` og åpne http://localhost:8000 (legg til `?nå=2027-02-27T19:30-06:00` for å se en dag på turen).
+- Ren HTML, CSS og JavaScript uten byggesteg. All data ligger i `data/plan.json`.
+- Claude følger instruksene i [CLAUDE.md](CLAUDE.md) når den legger inn bookinger (felter, regler, koordinater).
+- Publiseres med GitHub Pages fra `main`. En GitHub Action validerer planen og lager ruter, klimadata og kalender på nytt.
+- Test lokalt: `python3 -m http.server 8000`, åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var den dagen.
+- Kart: [MapLibre GL JS](https://maplibre.org/) med fliser fra [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragsytere. Ruter: OSRM. Vær: Open-Meteo. Kurser: Norges Bank.
