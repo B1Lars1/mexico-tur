@@ -90,7 +90,11 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
   12. Flystatus
   14. Ideer i nærheten
 
-## Kø (startes når gjennomgangen er ferdig)
+## Kø
+
+0. **Frontend og mobil (bestilt av Ben 15.12.):** startes når «test og feilretting av appen» er ferdig. Egen sesjon (Opus) som går gjennom hele frontend-en med vekt på telefon: ryddig, brukervennlig, god lesbarhet, store trykkflater, enkel navigasjon. Kartet skal beholdes og gjerne ta plass. Ben liker det. Bygg videre på de enkle kortene som kan trykkes på, og på prisene i NOK fra forrige sesjon.
+
+## Tidligere kø
 
 1. **Bruksanvisning (ferdig 15.12., ligger i README.md):** en kort side på norsk i README for Ben og Mari. Den skal forklare:
    - hvordan man legger inn bookinger (videresende e-post, eller starte en sky-sesjon fra telefonen);
