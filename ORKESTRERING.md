@@ -92,7 +92,9 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 ## Kø
 
-0. **Frontend og mobil (bestilt av Ben 15.12.):** startes når «test og feilretting av appen» er ferdig. Egen sesjon (Opus) som går gjennom hele frontend-en med vekt på telefon: ryddig, brukervennlig, god lesbarhet, store trykkflater, enkel navigasjon. Kartet skal beholdes og gjerne ta plass. Ben liker det. Bygg videre på de enkle kortene som kan trykkes på, og på prisene i NOK fra forrige sesjon.
+0. **Frontend, mobil og idéliste (bestilt av Ben 15.12.):** startes når «test og feilretting av appen» er ferdig. Egen sesjon (Opus).
+   - **Frontend:** gå gjennom hele frontend-en med vekt på telefon: ryddig, brukervennlig, god lesbarhet, store trykkflater, enkel navigasjon. Kartet skal beholdes og gjerne ta plass. Ben liker det. Bygg videre på de enkle kortene som kan trykkes på, og på prisene i NOK.
+   - **Idéliste i appen:** Ben og Mari vil legge inn idéer som egne kort rett i appen, uten booking og uten fast tid. Info om stedet skal fylles inn så automatisk som mulig (søk på navn → adresse, koordinater, gjerne lenke og kort beskrivelse). Når de bestemmer seg, legger de til dato og tid, og kortet flyttes til tidslinjen. Lagring: skriv til `data/plan.json` via GitHub sitt API med en finkornet GitHub-nøkkel (bare «Contents: write» på dette repoet), som legges inn én gang per telefon og lagres lokalt. Ben må lage nøkkelen; sesjonen skriver en enkel steg-for-steg-veiledning. Valideringen må fortsatt gå (Action kjører etter push).
 
 ## Tidligere kø
 
