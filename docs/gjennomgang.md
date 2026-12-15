@@ -102,3 +102,38 @@ Testet i Chromium med Playwright, iPhone 13 og PC, lyst og mørkt tema, både pu
 - Tydeligere flybuer, mer luft rundt zoomknappene og nederst på mobil, og en smalere tidskolonne.
 
 **Ikke testet:** Safari/WebKit finnes ikke i testmiljøet, så det er bare testet i Chromium. Meldingene «GL Driver Message» og «performance warning» kommer fra programvare-grafikken her, ikke fra appen. Det samme gjelder avbrutte flisforespørsler (`ERR_ABORTED`), som er vanlig når kartet flyttes.
+
+## 8. PC, enklere kort og priser i kroner (15.12.2026)
+
+**PC:** Testet i Chromium i 1024, 1280, 1440 og 1920 px. Kartet står ved siden av tidslinjen og følger med når man blar med musehjulet. To ting kan likevel stoppe kartet på en PC:
+- **Gammel kode i mellomlageret.** Rettet i del 7.
+- **Manglende WebGL.** Grafikkortet kan være svartelistet, eller maskinvareakselerasjon er slått av, og Chrome har sluttet å falle tilbake på programvare-WebGL. Da viste appen bare «Kartet kunne ikke vises» med rå teknisk tekst.
+
+Nå bruker appen et **reservekart** (Leaflet 1.9.4 i `vendor/`, OSM-fliser) når WebGL mangler. Det har flybuer, ruter, markører og samme kartutsnitt som tidslinjen. Det lastes bare når det trengs (`js/map-lite.js`).
+
+**Kortene i tidslinjen** viser bare type, tid, tittel og kort sted. Fly viser i tillegg strekningen og tidene. Pila oppe til høyre, eller et trykk på kortet, åpner resten:
+- full adresse;
+- rute og «Dra senest»;
+- notat, pakkeråd og frister;
+- ref. og pris;
+- lenker.
+
+Hvis en frist på kortet er nær, står det «Frist» på kortet. Fra budsjettet og huskelista åpnes kortet med en gang.
+
+**Priser:**
+- Alle priser vises i hele kroner.
+- Originalbeløpet (MXN, US$) står i liten skrift ved siden av.
+- Budsjettet har én kolonne i kroner og viser kursdatoen. Kursene er hentet på nytt fra Norges Bank 15.12.2026 og var uendret.
+- EuroBonus-poengene står som poeng i notatet.
+
+### Til neste sesjon: brukervennlighet på mobil
+
+Det la jeg merke til, men endret ikke:
+- **Topp-panelet** (nedtelling og «Neste») er høyt. På iPhone 13 ser man nesten ikke tidslinjen før man blar.
+- **Kartet** tar rundt 40 % av skjermen mens man blar, og det er lite plass igjen til kortene.
+- **Kildehenvisningen** på kartet («OpenFreeMap © OpenMapTiles …») er åpen og dekker bunnen av kartet. Den kan gjøres kompakt.
+- **Zoom- og kompassknappene** tar mye plass på en liten skjerm, der man uansett kniper for å zoome.
+- **Typefilteret** («Fly, Hotell, Restaurant …») går ut over kanten, og «Transport» kuttes uten tydelig hint om at raden kan rulles.
+- **Norsk tid** i tidskolonnen blir tre linjer («03:15 / +1 / NO»), som er trangt.
+- **Dagvelgeren** nederst på kartet overlapper kartinnholdet. Ved rask rulling så den ut til å tegne chipsene oppå hverandre (sett i ett skjermbilde).
+- **Utvidet hotellkort:** gateadressen står to ganger (kort sted og full adresse).

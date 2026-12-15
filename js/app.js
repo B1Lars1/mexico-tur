@@ -28,6 +28,7 @@
     money: 'M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z',
     info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
     taxi: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9v2H6.5c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z',
+    chevron: 'M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z',
     radar: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
     near: 'M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
     close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
@@ -125,11 +126,14 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
+  const ASSET_V = 5; // samme som ?v= i index.html
+
   // ---------- Tilstand ----------
   const state = {
     model: null, routes: {}, klima: {}, wx: {},
     q: '', types: new Set(TYPE_KEYS),
     tab: 'plan', map: null, focusEl: null, nearPos: null,
+    open: new Set(), // kort som er åpnet
   };
 
   // ---------- Etappe-tekst ----------
@@ -240,10 +244,8 @@
     const legTarget = it.type === 'fly' ? `${it.id}:avgang` : it.type === 'hotell' ? `${it.id}:innsjekk` : it.id;
     const leg = opt.leg === false ? '' : legHtml(legTarget);
     const facts = [];
-    if (opt.showDate && it.date) facts.push(esc(fmtShort(it.date)) + (it.time ? ' kl. ' + esc(it.time) : ''));
     if (it.ref) facts.push(`Ref. <code>${esc(it.ref)}</code>`);
-    if (it.cost) facts.push(esc(costText(it.cost)));
-    if (opt.dist) facts.push(esc(opt.dist));
+    if (it.cost) facts.push(costHtml(it.cost));
     const tasks = relatedTasks(it);
     const actions = [];
     if (it.hasPos || it.place) actions.push(`<a href="${esc(gSearch(it))}" target="_blank" rel="noopener">${ico('map')}Google Maps</a>`);
@@ -254,33 +256,68 @@
     const cls = ['card', 't-' + it.type];
     if (it.status === 'ide') cls.push('is-idea');
     const view = opt.view || viewFor(it, opt.date || it.date);
-    return `<article class="${cls.join(' ')}" id="${esc(opt.anchor === false ? '' : it.id)}" data-id="${esc(it.id)}" data-view='${esc(JSON.stringify(view))}' tabindex="0">
+    // Kort: bare tid, type, tittel og sted. Resten ligger i detaljene, som åpnes ved trykk på kortet.
+    const short = [];
+    if (opt.showDate && it.date) short.push(fmtShort(it.date) + (it.time ? ' kl. ' + it.time : ''));
+    if (it.place && it.type !== 'fly') short.push(it.place.split(',')[0]);
+    if (opt.dist) short.push(opt.dist);
+    const detail = [
+      it.place && it.type !== 'fly' && it.place.split(',')[0] !== it.place ? `<p class="place">${esc(it.place)}</p>` : '',
+      it.type === 'fly' ? '' : meta, leg,
+      it.note ? `<p class="note">${esc(it.note)}</p>` : '',
+      it.pack.length ? `<p class="packnote">${ico('bag')}<span>Husk: ${esc(it.pack.join(', '))}</span></p>` : '',
+      tasks.map((t) => `<p class="tasknote ${deadlineClass(t)}">${ico('oppgave')}<span>${esc(t.title)} <small>· ${esc(dueText(t))}</small></span></p>`).join(''),
+      facts.length ? `<div class="facts">${facts.map((x) => `<span>${x}</span>`).join('')}</div>` : '',
+      actions.length ? `<div class="actions">${actions.join('')}</div>` : '',
+    ].join('');
+    const key = (opt.anchor === false ? 'n:' : '') + it.id + (opt.date ? '@' + opt.date : '');
+    const open = state.open.has(key);
+    const urgent = tasks.some((t) => /is-(urgent|overdue)/.test(deadlineClass(t)));
+    if (open) cls.push('is-open');
+    const did = `more-${key.replace(/[^a-z0-9-]/gi, '-')}`;
+    return `<article class="${cls.join(' ')}" id="${esc(opt.anchor === false ? '' : it.id)}" data-id="${esc(it.id)}" data-key="${esc(key)}" data-view='${esc(JSON.stringify(view))}' tabindex="0">
       <div class="rail">${opt.showTime === false ? '' : `<span class="t">${esc(time || '')}</span>${home ? `<span class="home" title="Klokka i Norge">${esc(home)} <abbr title="norsk tid">NO</abbr></span>` : ''}`}${marker}</div>
       <div class="card-body">
-        <div class="card-head">${badge(it)}${it.status === 'ide' ? '<span class="pill idea">Idé</span>' : ''}${f && f.no ? `<span class="pill">${esc(f.no)}</span>` : ''}</div>
+        <div class="card-head">${badge(it)}${it.status === 'ide' ? '<span class="pill idea">Idé</span>' : ''}${f && f.no ? `<span class="pill">${esc(f.no)}</span>` : ''}${urgent ? '<span class="pill warn">Frist</span>' : ''}
+          ${detail ? `<button type="button" class="more-btn" aria-expanded="${open}" aria-controls="${esc(did)}"><span class="sr">${open ? 'Skjul detaljer' : 'Vis detaljer'}</span>${ico('chevron')}</button>` : ''}</div>
         <h3>${esc(it.title)}</h3>
-        ${it.place && it.type !== 'fly' ? `<p class="place">${esc(it.place)}</p>` : ''}
-        ${meta}
-        ${leg}
-        ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
-        ${it.pack.length ? `<p class="packnote">${ico('bag')}<span>Husk: ${esc(it.pack.join(', '))}</span></p>` : ''}
-        ${tasks.map((t) => `<p class="tasknote ${deadlineClass(t)}">${ico('oppgave')}<span>${esc(t.title)} <small>· ${esc(dueText(t))}</small></span></p>`).join('')}
-        ${facts.length ? `<div class="facts">${facts.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}
-        ${actions.length ? `<div class="actions">${actions.join('')}</div>` : ''}
+        ${short.length ? `<p class="place">${esc(short.join(' · '))}</p>` : ''}
+        ${it.type === 'fly' ? meta : ''}
+        ${detail ? `<div class="more" id="${esc(did)}"${open ? '' : ' hidden'}>${detail}</div>` : ''}
       </div>
     </article>`;
   }
 
-  function costText(c) {
+  const nokOf = (c, v) => { const n = C.toNOK({ amount: v, currency: c.currency }, state.model.rates); return n != null ? nok(n) : C.fmtMoney(v, c.currency); };
+  function toggleCard(el) {
+    if (!el) return;
+    const btn = el.querySelector('.more-btn'), box = el.querySelector('.more');
+    if (!btn || !box) return;
+    const open = !el.classList.contains('is-open');
+    el.classList.toggle('is-open', open);
+    box.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.sr').textContent = open ? 'Skjul detaljer' : 'Vis detaljer';
+    if (open) state.open.add(el.dataset.key); else state.open.delete(el.dataset.key);
+  }
+
+  // Pris i kroner (avrundet). Originalbeløpet står i liten skrift når valutaen er en annen.
+  function costHtml(c) {
     if (!c) return '';
-    if (c.text) return c.text;
-    const amt = c.amount != null ? C.fmtMoney(c.amount, c.currency) : '';
+    if (c.text) return esc(c.text);
+    const rates = state.model.rates;
+    const kr = (v) => {
+      if (v == null) return '';
+      const n = C.toNOK({ amount: v, currency: c.currency }, rates);
+      return n != null ? nok(n) : C.fmtMoney(v, c.currency);
+    };
+    const orig = (v) => (c.currency && c.currency !== 'NOK' && v != null ? ` <small class="orig">(${esc(C.fmtMoney(v, c.currency))})</small>` : '');
     const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const amt = c.amount != null ? `<strong>${esc(kr(c.amount))}</strong>${orig(c.amount)}` : '';
     const status = c.paid ? 'betalt'
-      : c.paidAmount ? `${C.fmtMoney(c.paidAmount, c.currency)} betalt${c.amount ? `, ${C.fmtMoney(Math.round((c.amount - c.paidAmount) * 100) / 100, c.currency)} gjenstår` : ''}`
+      : c.paidAmount ? `${esc(kr(c.paidAmount))} betalt${c.amount ? `, ${esc(kr(c.amount - c.paidAmount))} gjenstår` : ''}`
       : c.note ? '' : 'ikke betalt';
-    const parts = [c.note ? low(c.note) : '', status].filter(Boolean);
-    const rest = parts.join(', ');
+    const rest = [c.note ? esc(low(c.note)) : '', status].filter(Boolean).join(', ');
     return amt ? [amt, rest].filter(Boolean).join(', ') : cap(rest);
   }
 
@@ -665,27 +702,59 @@
     }
   }
 
+  // Har nettleseren WebGL? Uten det (f.eks. PC med maskinvareakselerasjon av) brukes reservekartet.
+  function hasWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+    } catch (e) { return false; }
+  }
+  function loadAsset(tag, attrs) {
+    return new Promise((resolve, reject) => {
+      const n = document.createElement(tag);
+      Object.assign(n, attrs);
+      n.onload = resolve;
+      n.onerror = () => reject(new Error('kunne ikke laste ' + (attrs.src || attrs.href)));
+      document.head.appendChild(n);
+    });
+  }
+  async function liteMap(el, mapOpts) {
+    if (!window.L) {
+      await Promise.all([
+        loadAsset('link', { rel: 'stylesheet', href: 'vendor/leaflet-1.9.4/leaflet.css' }),
+        loadAsset('script', { src: 'vendor/leaflet-1.9.4/leaflet.js' }),
+      ]);
+    }
+    if (!window.TripMapLite) await loadAsset('script', { src: `js/map-lite.js?v=${ASSET_V}` });
+    el.innerHTML = '';
+    return TripMapLite.create(el, mapOpts);
+  }
+
   async function initMap() {
     const el = $('map');
-    if (!window.maplibregl || !window.TripMap) {
-      el.innerHTML = '<p class="map-error">Kartet kunne ikke lastes. Sjekk nettforbindelsen.</p>';
-      return;
-    }
+    const mapOpts = {
+      dark: isDark(),
+      onMarker: (key) => {
+        const id = key.startsWith('flyplass-') ? null : key;
+        const card2 = id && document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`);
+        if (card2) scrollToEl(card2, true);
+      },
+    };
     try {
-      if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(8);
-      state.map = TripMap.create(el, {
-        dark: isDark(),
-        onMarker: (key) => {
-          const id = key.startsWith('flyplass-') ? null : key;
-          const card2 = id && document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`);
-          if (card2) scrollToEl(card2, true);
-        },
-      });
+      if (window.maplibregl && window.TripMap && hasWebGL()) {
+        try {
+          if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(8);
+          state.map = TripMap.create(el, mapOpts);
+        } catch (e) {
+          state.map = null; // WebGL finnes, men virker ikke: bruk reservekartet
+        }
+      }
+      if (!state.map) state.map = await liteMap(el, mapOpts);
       state.map.setData(state.model, state.routes);
       const v = state.focusEl ? (state.focusEl.id === 'hero' ? { type: 'trip' } : JSON.parse(state.focusEl.dataset.view)) : { type: 'trip' };
       state.map.show(v);
     } catch (e) {
-      el.innerHTML = `<p class="map-error">Kartet kunne ikke vises (${esc(e.message)}).</p>`;
+      el.innerHTML = '<p class="map-error">Kartet kunne ikke vises. Sjekk nettforbindelsen og last siden på nytt.</p>';
     }
   }
 
@@ -816,23 +885,22 @@
     const unknown = rows.filter((r) => r.nok == null);
     const noCost = m.items.filter((it) => it.status === 'booket' && it.type !== 'oppgave' && !it.cost && ['fly', 'hotell', 'restaurant', 'aktivitet', 'transport'].includes(it.type));
     $('view-budsjett').innerHTML = `<div class="page">
-      <header class="page-head"><h1>Budsjett</h1><p>Det som står i bookingene, regnet om til kroner.</p></header>
+      <header class="page-head"><h1>Budsjett</h1><p>Det som står i bookingene, regnet om til kroner${rates ? ` (kurs per ${esc(rates.date.split('-').reverse().join('.'))})` : ''}.</p></header>
       <div class="stats">
         <div class="stat"><span class="lbl">Totalt</span><span class="val">${nok(paid + due)}</span></div>
         <div class="stat ok"><span class="lbl">Betalt</span><span class="val">${nok(paid)}</span></div>
         <div class="stat warn"><span class="lbl">Gjenstår</span><span class="val">${nok(due)}</span></div>
       </div>
       <div class="table-wrap"><table class="budget">
-        <thead><tr><th scope="col">Hva</th><th scope="col" class="num">Beløp</th><th scope="col" class="num">NOK</th></tr></thead>
+        <thead><tr><th scope="col">Hva</th><th scope="col" class="num">Kroner</th></tr></thead>
         <tbody>${rows.map((r) => `<tr>
-          <td><button type="button" class="link-btn" data-goto="${esc(r.it.id)}">${esc(r.it.title)}</button><small>${r.it.date ? esc(fmtShort(r.it.date)) : ''}</small><span class="pill ${r.c.paid ? 'ok' : 'warn'}">${r.c.paid ? 'Betalt' : r.c.paidAmount ? `Delvis betalt: ${esc(C.fmtMoney(r.c.paidAmount, r.c.currency))}` : esc(r.c.note || 'Ikke betalt')}</span>${!r.c.paid && r.c.paidAmount && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}${r.c.paid && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}</td>
-          <td class="num">${r.c.amount != null ? esc(C.fmtMoney(r.c.amount, r.c.currency)) : esc(r.c.text || '–')}</td>
-          <td class="num">${r.nok != null ? esc(nok(r.nok)) : '–'}</td>
+          <td><button type="button" class="link-btn" data-goto="${esc(r.it.id)}">${esc(r.it.title)}</button><small>${r.it.date ? esc(fmtShort(r.it.date)) : ''}</small><span class="pill ${r.c.paid ? 'ok' : 'warn'}">${r.c.paid ? 'Betalt' : r.c.paidAmount ? `Delvis betalt: ${esc(nokOf(r.c, r.c.paidAmount))}` : esc(r.c.note || 'Ikke betalt')}</span>${!r.c.paid && r.c.paidAmount && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}${r.c.paid && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}</td>
+          <td class="num">${r.nok != null ? `<strong>${esc(nok(r.nok))}</strong>` : esc(r.c.text || '–')}${r.c.amount != null && r.c.currency !== 'NOK' ? `<small class="orig">${esc(C.fmtMoney(r.c.amount, r.c.currency))}</small>` : ''}</td>
         </tr>`).join('')}</tbody>
       </table></div>
       ${unknown.length ? `<p class="hint">Uten beløp: ${unknown.map((r) => esc(r.it.title)).join(', ')}.</p>` : ''}
       ${noCost.length ? `<p class="hint">Uten pris i planen: ${noCost.map((it) => esc(it.title)).join(', ')}.</p>` : ''}
-      <p class="hint">${rates ? `Kurs per ${esc(rates.date)} (${esc(rates.source || '')}): ${Object.entries(rates.toNOK || {}).map(([c, v]) => `1 ${esc(c)} = ${esc(String(v).replace('.', ','))} kr`).join(' · ')}.` : 'Ingen kurser i planen.'} Tips, mat og transport kommer i tillegg.</p>
+      <p class="hint">${rates ? `Alle priser er regnet om til kroner med kursen fra ${esc(rates.source || 'Norges Bank')} per <strong>${esc(rates.date.split('-').reverse().join('.'))}</strong>: ${Object.entries(rates.toNOK || {}).map(([c, v]) => `1 ${esc(c)} = ${esc(String(v).replace('.', ','))} kr`).join(' · ')}. EuroBonus-poeng står som poeng i notatet.` : 'Ingen kurser i planen.'} Tips, mat og transport kommer i tillegg.</p>
     </div>`;
   }
 
@@ -998,6 +1066,8 @@
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
     const el = document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`) || document.querySelector(`#timeline [data-id="${CSS.escape(id)}"]`);
     if (!el) return;
+    // Fra budsjettet eller huskelista: vis detaljene med en gang
+    if (el.classList.contains('card') && !el.classList.contains('is-open')) toggleCard(el);
     requestAnimationFrame(() => {
       scrollToEl(el, !instant);
       el.classList.add('flash');
@@ -1041,7 +1111,11 @@
       if (t.closest('#pack-reset')) { store.set(KEY.packed, {}); renderPack(); return; }
       // Trykk på et kort eller en linje: vis det på kartet
       const card2 = t.closest('#timeline [data-view], #nearby [data-view]');
-      if (card2 && !t.closest('a, button:not(.line)')) {
+      const more = t.closest('.more-btn');
+      if (more || (card2 && card2.classList.contains('card') && !t.closest('a, button, .more'))) {
+        toggleCard((more || card2).closest('.card'));
+      }
+      if (card2 && !t.closest('a, button:not(.line):not(.more-btn)')) {
         if (card2.dataset.view !== 'null') {
           setFocus(card2);
           if (!isWide()) {
@@ -1053,7 +1127,11 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !$('driver').hidden) { closeDriver(); return; }
-      if (e.key === 'Enter' && e.target.matches && e.target.matches('#timeline .card[data-view]')) { e.preventDefault(); setFocus(e.target); }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card[data-view]')) {
+        e.preventDefault();
+        toggleCard(e.target);
+        if (e.target.closest('#timeline') && e.target.dataset.view !== 'null') setFocus(e.target);
+      }
       // Piltaster i fanelinja
       if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest && e.target.closest('[role="tablist"]')) {
         const i = TABS.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : -1);
