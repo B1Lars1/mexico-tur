@@ -17,7 +17,7 @@
       "place": "Kristiansand lufthavn Kjevik (KRS) → Amsterdam Schiphol (AMS)",
       "lat": null,
       "lng": null,
-      "ref": "ZHMN2H",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "SAS-bestilling, Business. Sete 2A og 2C.\nKan ikke endres på nett, må gå via SAS kundeservice."
@@ -34,7 +34,7 @@
       "place": "Amsterdam Schiphol (AMS) → Mexico by (MEX), terminal 2",
       "lat": 19.42265,
       "lng": -99.07778,
-      "ref": "ZHMN2H",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "SAS-bestilling, Business.\nLander 03:10 natt til 25. feb – hotellet i Condesa bør varsles om sen ankomst (innsjekk er 15–24 den 24. feb)."
@@ -68,7 +68,7 @@
       "place": "Mexico by (MEX), terminal 2 → Oaxaca (OAX)",
       "lat": 19.42265,
       "lng": -99.07778,
-      "ref": "WGJFKD",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "Aeroméxico. Premium Economy, sete 5C og 5D."
@@ -119,7 +119,7 @@
       "place": "Oaxaca (OAX) → Puerto Escondido (PXM)",
       "lat": 17.00082,
       "lng": -96.7219,
-      "ref": "372789",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "15 kg innsjekket + 5 kg håndbagasje per person, overvekt 34 MXN/kg.\nVenter på svar om betaling av ekstra bagasje."
@@ -153,7 +153,7 @@
       "place": "Puerto Escondido (PXM) → Mexico by (MEX), terminal 2",
       "lat": 15.87631,
       "lng": -97.08862,
-      "ref": "WHPRCM",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "Aeroméxico. Tidene ble endret 29. nov (var 12:43–14:14). Premium Economy, sete 6E og 6F."
@@ -204,7 +204,7 @@
       "place": "Mexico by (MEX), terminal 2 → London Heathrow (LHR), terminal 3",
       "lat": 19.42265,
       "lng": -99.07778,
-      "ref": "ZHMN2H",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "SAS-bestilling, Business."
@@ -221,7 +221,7 @@
       "place": "London Heathrow (LHR), terminal 4 → Amsterdam Schiphol (AMS)",
       "lat": null,
       "lng": null,
-      "ref": "ZHMN2H",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "SAS-bestilling, Business. Sete 1A og 1C.\nBytte fra terminal 3 til 4 på Heathrow, 2 t."
@@ -238,7 +238,7 @@
       "place": "Amsterdam Schiphol (AMS) → Kristiansand lufthavn Kjevik (KRS)",
       "lat": null,
       "lng": null,
-      "ref": "ZHMN2H",
+      "ref": "",
       "url": "",
       "cost": "",
       "note": "SAS-bestilling, Business. Sete 1A og 1C."

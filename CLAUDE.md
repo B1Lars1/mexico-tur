@@ -41,7 +41,7 @@ Endringer i selve appen (kode og utseende) er ikke en del av denne flyten. Spør
 
 ### Hva som IKKE skal inn
 
-Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskortnumre, kortnumre, passnumre, telefonnumre eller e-postadresser. Bekreftelseskoder (`ref`) og setenumre er greit; brukeren har bedt om det.
+Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskortnumre, kortnumre, passnumre, telefonnumre eller e-postadresser. Bekreftelseskoder (`ref`) for hotell, restauranter og aktiviteter og setenumre er greit; brukeren har bedt om det. **Unntak: legg aldri inn bestillingskoden (PNR) for fly** – med koden og etternavnet kan hvem som helst endre eller avbestille flyreisen. La `ref` stå tom for fly; skriv heller hvilket selskap bestillingen ligger hos i `note` (f.eks. «SAS-bestilling»).
 
 ## Felt i `data/plan.json`
 
