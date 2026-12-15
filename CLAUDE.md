@@ -11,11 +11,17 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 
 | Fil | Hva |
 | --- | --- |
-| `data/plan.json` | **All data.** Turen og alle reservasjoner. Det er bare denne du vanligvis endrer. |
-| `index.html`, `css/style.css`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. Leaflet 1.9.4 fra unpkg (låst versjon med SRI). |
-| `sw.js` | Enkel offline-støtte (nett først, så mellomlager). Bump `CACHE`-navnet hvis du endrer hvordan den lagrer. |
-| `scripts/validate.js` | Validering av planen. Node, ingen avhengigheter. |
-| `.github/workflows/validate.yml` | Kjører valideringen ved push og PR. |
+| `data/plan.json` | **All data.** Turen, valutakurser, alle reservasjoner og huskelista. Det er bare denne du vanligvis endrer. |
+| `data/airports.json` | Flyplassene på turen (IATA-kode, navn, koordinater, tidssone). Legg til en flyplass her hvis et nytt fly bruker en som mangler. |
+| `data/routes.json`, `data/klima.json`, `kalender.ics` | **Genereres** av `node scripts/oppdater.js` (ruter mellom stedene, klimanormaler, kalender). Ikke rediger for hånd. |
+| `index.html`, `css/style.css`, `js/core.js`, `js/map.js`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. `core.js` er logikken (tidssoner, netter, etapper, konflikter) og brukes også av skriptene. |
+| `vendor/maplibre-gl-5.24.2/` | Kartmotoren MapLibre GL JS, lagret i repoet. Kartfliser fra OpenFreeMap. |
+| `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Bump `APP`-navnet hvis du endrer hva som lagres. |
+| `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
+| `scripts/oppdater.js` | Validerer og lager `routes.json`, `klima.json` og `kalender.ics` på nytt. |
+| `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |
+| `scripts/format.js` | Skriver `plan.json` på nytt med standard formatering. |
+| `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene. |
 
 Ingen database, ingen innlogging, ingen skjema i appen. Repoet er offentlig, og brukeren har sagt at ingenting i planen er hemmelig.
 
@@ -29,16 +35,19 @@ Brukeren limer inn en bekreftelses-e-post eller skriver noe som «middag på X f
    - Finnes avtalen fra før (samme `ref`, eller samme sted og dato), oppdater den i stedet for å lage en ny.
    - Behold rekkefølgen i filen omtrent kronologisk (udaterte idéer sist). Appen sorterer selv, så dette er bare for lesbarhet.
    - Ikke dikt opp noe. Felt du ikke vet, settes til `""` eller `null`.
-   - Ta alltid med prisen i `cost` når bekreftelsen har den (for fly står den ofte bare i kvitterings-PDF-en). Gjelder prisen per person, skriv både totalen og prisen per person.
+   - Ta alltid med prisen i `cost` når bekreftelsen har den (for fly står den ofte bare i kvitterings-PDF-en). `cost` er et objekt, se under. `amount` er totalen; gjelder prisen per person, skriv prisen per person i `cost.note` («For to (212,75 per person)»).
+   - Står det en frist i bekreftelsen (gratis avbestilling, betaling, noe man må si fra om), legg den gjerne inn som en `oppgave` på huskelista (se under).
+   - Står det noe som må pakkes eller tas på (antrekk, bagasjegrenser), legg det i `pack`.
    - Har en bekreftelse for et sted på turen en dato **utenfor** `trip.start`–`trip.end`, er det trolig en feilbestilling. Ikke legg den inn; si fra til orkestratoren (se `ORKESTRERING.md`) så Ben får beskjed.
-4. **Kjør valideringen:** `node scripts/validate.js`. Rett feil. Se over advarslene.
+4. **Kjør valideringen og oppdater de genererte filene:** `node scripts/oppdater.js`. Rett feil. Se over advarslene, særlig konfliktsjekken (overlapp, for kort tid etter landing, netter uten hotell).
+   Feiler et nettkall i skriptet (ruter eller klima), går det likevel bra: appen viser et anslag, og GitHub Action prøver igjen etter push. Bare `node scripts/validate.js` holder også; da lager Action resten.
 5. **Commit og push rett til `main`:**
    ```bash
-   git add data/plan.json
+   git add data/plan.json data/routes.json data/klima.json kalender.ics
    git commit -m "Legg til middag på X fre 26. feb"
    git push origin HEAD:main
    ```
-   Brukeren har godkjent at sesjoner i dette repoet pusher rett til `main` for endringer i planen, slik at Pages oppdateres. Jobber du på en annen gren, push den også, men det er `main` som gjelder. Er `main` foran, hent den først (`git fetch origin main && git rebase origin/main`) så du ikke overskriver noe.
+   Brukeren har godkjent at sesjoner i dette repoet pusher rett til `main` for endringer i planen, slik at Pages oppdateres. Jobber du på en annen gren, push den også, men det er `main` som gjelder. Er `main` foran, hent den først (`git fetch origin main && git rebase origin/main`) så du ikke overskriver noe. Action committer genererte filer til `main` etter hver push, så `main` er ofte ett commit foran. Får du konflikt i en generert fil, ta den fra `main` og kjør `node scripts/oppdater.js` på nytt.
 6. **Svar brukeren kort** på norsk: hva som ble lagt inn (dato, tid, sted), og at siden er oppdatert om 1–2 minutter på https://b1lars1.github.io/mexico-tur/. Nevn det hvis noe var usikkert (f.eks. koordinatene).
 
 Endringer i selve appen (kode og utseende) er ikke en del av denne flyten. Spør brukeren før du endrer dem.
@@ -52,28 +61,37 @@ Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskort
 ```json
 {
   "trip": { "name": "Mexico 2027", "start": "2027-02-24", "end": "2027-03-11" },
+  "rates": { "date": "2026-12-15", "source": "Norges Bank", "toNOK": { "USD": 10.1044, "MXN": 0.5108, "EUR": 10.845 } },
   "items": [ { ... }, ... ]
 }
 ```
 
+`rates` er faste kurser (kroner per enhet) som budsjettet regner med. Ikke endre dem når du legger inn en booking; `node scripts/kurser.js` henter nye hvis noen ber om det.
+
+**Format:** 2 mellomrom innrykk, UTF-8, linjeskift til slutt, feltene i rekkefølgen under. Valideringen advarer hvis formatet avviker; `node scripts/format.js` retter det.
+
 | Felt | Type | Beskrivelse |
 | --- | --- | --- |
 | `id` | tekst | Unik. Små bokstaver, tall og bindestrek. Lag den beskrivende og stabil, f.eks. `hotell-casa-luciana`, `fly-am1048`, `middag-pujol-0226`. Endre aldri id på en eksisterende avtale. |
-| `type` | `fly` \| `hotell` \| `restaurant` \| `aktivitet` \| `transport` \| `annet` | |
-| `status` | `booket` \| `ide` | `ide` = ikke bestilt ennå. Uten dato havner den på ønskelista. |
+| `type` | `fly` \| `hotell` \| `restaurant` \| `aktivitet` \| `transport` \| `annet` \| `oppgave` | `oppgave` = noe på huskelista, se under. |
+| `status` | `booket` \| `ide` (oppgave: `aktiv` \| `gjort`) | `ide` = ikke bestilt ennå. Uten dato havner den på ønskelista. |
 | `title` | tekst | Kort og lesbar: «Middag på Pujol», «AM 1048 Mexico by – Oaxaca», «Casa Luciana Condesa». |
 | `date` | `YYYY-MM-DD` | Startdato. Hotell: innsjekksdato. Fly: avgangsdato. Tom = ønskeliste. |
 | `time` | `HH:MM` | Starttid. Hotell: innsjekk. Fly: avgang. |
 | `end` | `YYYY-MM-DD` | Hotell: utsjekksdato. Fly: ankomstdato. Ellers sluttdato hvis det går over flere dager (f.eks. leiebil). |
 | `endTime` | `HH:MM` | Hotell: utsjekk. Fly: ankomst. Ellers sluttid. |
-| `place` | tekst | Adresse (eller flyplass og terminal). |
+| `place` | tekst | Adresse. Fly: `"Mexico by (MEX), terminal 2 → Oaxaca (OAX)"` – IATA-kodene i parentes må stå der; appen finner flyplassene, tidssonene og flystatus ut fra dem. |
 | `lat`, `lng` | tall | Desimalgrader, 5 desimaler holder. Lengdegrad er negativ i Mexico. |
 | `ref` | tekst | Bekreftelses- eller bookingkode. |
 | `url` | tekst | Lenke til bookingen, må starte med `https://`. |
-| `cost` | tekst | Fritekst med valuta: `"MXN 14 500,58"`, `"US$ 288,60"`. Skriv gjerne om det er betalt. |
+| `cost` | objekt \| `""` | `{ "amount": 14500.58, "currency": "MXN", "paid": true, "note": "" }`. `amount`: totalen som tall med punktum (eller `null` hvis ukjent). `currency`: `MXN`, `USD`, `EUR` eller `NOK`. `paid`: `true` hvis betalt, ellers `false`. `note`: kort tekst, f.eks. «Betales på hotellet» eller «For to (212,75 per person)». Delvis betalt: `"paid": false` og `"paidAmount": 33634` (det som er betalt så langt). `""` hvis ingen pris. |
 | `note` | tekst | Alt annet nyttig: sete, frokost, avbestillingsfrist, hva man må huske. Linjeskift med `\n`. |
+| `about` | tekst | Bare for `oppgave`: `id` til avtalen oppgaven gjelder (eller `""`). |
+| `pack` | liste | Valgfri. Ting å pakke eller huske på grunn av denne avtalen: `["Pent antrekk – ikke shorts"]`. Havner på pakkelista. |
 
-Felt som mangler, er `""` eller `null`. Ta likevel med alle feltene på hver avtale, så filen er lett å lese.
+Felt som mangler, er `""` eller `null`. Ta likevel med alle feltene på hver avtale (`about` og `pack` bare der de brukes), så filen er lett å lese.
+
+Gammel fritekst i `cost` (`"US$ 425,50, betalt"`) godtas: valideringen advarer, og appen prøver å lese beløpet. Skriv nye priser som objekt.
 
 **Tider er lokal tid på stedet.** Mexico har flere tidssoner (bl.a. Quintana Roo og Baja California avviker fra Mexico by). Ikke konverter noe; skriv tiden slik den står i bekreftelsen.
 
@@ -84,7 +102,18 @@ Felt som mangler, er `""` eller `null`. Ta likevel med alle feltene på hver avt
 - **Hotell:** ett element per opphold. `date`/`time` = innsjekk, `end`/`endTime` = utsjekk. Appen regner ut «Sover på …» for hver natt og viser en utsjekk-linje på utsjekksdagen.
 - **Restaurant / aktivitet:** `date`, `time`, gjerne `endTime` hvis kjent.
 - **Transport:** leiebil, buss, transfer. Bruk `end`/`endTime` for retur hvis det går over flere dager.
-- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises på ønskelista og som hule punkter på kartet.
+- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises under «I nærheten» (sortert etter avstand) og som hule punkter på kartet.
+- **Oppgave (huskeliste):** `type: "oppgave"`, `status: "aktiv"`. `date` (og gjerne `time`) = fristen, `about` = id til avtalen det gjelder, `note` = hva som skjer hvis man glemmer det. `place`, `lat`, `lng`, `ref`, `url` er tomme, `cost` er `""`. Tittel som en handling: «Siste dag for gratis avbestilling av X», «Si fra til Y om sen ankomst». Oppgaven vises på huskelista og i tidslinjen, og blir oransje to uker før og rød de siste tre dagene. Avkryssing lagres bare på telefonen; sett `status: "gjort"` hvis den skal være gjort for alle.
+
+### Konfliktsjekk
+
+`validate.js` advarer (stopper ikke) om:
+- to avtaler som overlapper i tid;
+- for kort tid fra landing til neste avtale (60 min til nytt fly, ellers 90 min, 150 min etter utenlandsfly);
+- netter uten hotell der man heller ikke sitter på et fly;
+- to hoteller samme natt.
+
+Se over advarslene og si fra til brukeren hvis noe ser galt ut. Ikke «rett» bookingene selv.
 
 ## Koordinater
 
@@ -99,14 +128,14 @@ Kartet og avstandene er bare så gode som koordinatene. Gjør det skikkelig:
 3. Finner du bare gata eller bydelen, bruk det beste du har og skriv det i svaret (ikke i `note`), så brukeren kan rette.
 4. Valideringen feiler hvis et punkt (unntatt fly) ligger utenfor Mexico. Typisk årsak: byttet fortegn eller byttet om `lat` og `lng`.
 
-Miljøet `mexico-tur` i Claude Code slipper gjennom `unpkg.com`, `tile.openstreetmap.org` og `nominatim.openstreetmap.org`. Blir et kall blokkert, bruk nettsøk i stedet.
+Miljøet `mexico-tur` i Claude Code slipper gjennom `nominatim.openstreetmap.org` (koordinater), `tiles.openfreemap.org` (kart), `routing.openstreetmap.de` (ruter), `api.open-meteo.com` og `archive-api.open-meteo.com` (vær og klima) og `data.norges-bank.no` (kurser). Blir et kall blokkert, bruk nettsøk i stedet. Node-skriptene går gjennom proxyen med `NODE_USE_ENV_PROXY=1`; `oppdater.js` setter det selv.
 
 ## Teste appen lokalt
 
 ```bash
 python3 -m http.server 8000
 ```
-Åpne http://localhost:8000. Vil du teste med eksempeldata, kopier appen til en midlertidig mappe og legg eksempelfila der. **Commit aldri eksempeldata** til `data/plan.json`.
+Åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var det tidspunktet («I dag», nedtelling, frister). Vil du teste med eksempeldata, kopier appen til en midlertidig mappe og legg eksempelfila der. **Commit aldri eksempeldata** til `data/plan.json`.
 
 ## Publisering
 

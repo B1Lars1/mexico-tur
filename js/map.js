@@ -1,0 +1,465 @@
+/* Mexico-tur: kartet. MapLibre GL med vektorfliser fra OpenFreeMap (OpenMapTiles-skjema, OSM-data).
+   Kartet følger det man ser på i tidslinjen: fly viser hele reisen langs storsirkelen,
+   restauranter og aktiviteter zoomer inn med gangvei eller taxirute fra forrige sted. */
+(function () {
+  'use strict';
+
+  const C = window.TripCore;
+  const OFM = 'https://tiles.openfreemap.org';
+  const FONT = ['Noto Sans Regular'];
+  const FONT_B = ['Noto Sans Bold'];
+  const NAME = ['coalesce', ['get', 'name:latin'], ['get', 'name']];
+
+  const PAL = {
+    light: {
+      bg: '#f4eee5', water: '#bcd6df', waterLine: '#a9c9d4', park: '#e2e8d3', wood: '#dde5cd', residential: '#efe7dc',
+      building: '#e7ddcf', building3d: '#e4d6c3', road: '#ffffff', roadCase: '#e3d6c4', major: '#fffaf1', majorCase: '#dccab2',
+      motorway: '#fde3a7', motorwayCase: '#e9c473', path: '#d9cbb7', rail: '#d3c6b6', boundary: '#bba7bd', aeroway: '#e9e2d8',
+      text: '#4f4556', textStrong: '#2c2333', halo: '#f8f3ec', waterText: '#55798a',
+      sky: '#dbe8f0', horizon: '#f4eee5', space: '#f4eee5',
+      leg: '#e4007c', legCase: '#ffffff', legDay: '#b0457e', arc: '#0047ab', arcActive: '#e4007c',
+    },
+    dark: {
+      bg: '#18141d', water: '#0e2531', waterLine: '#14313f', park: '#1b2620', wood: '#19231d', residential: '#1d1922',
+      building: '#26202d', building3d: '#2b2434', road: '#2c2632', roadCase: '#1f1a25', major: '#3a3242', majorCase: '#241e2b',
+      motorway: '#5b4423', motorwayCase: '#30251a', path: '#3a3240', rail: '#3a3342', boundary: '#5d4b63', aeroway: '#231e29',
+      text: '#bdb2c8', textStrong: '#ece4f3', halo: '#18141d', waterText: '#6f9fb3',
+      sky: '#0c0a10', horizon: '#241b2c', space: '#07060a',
+      leg: '#ff4fa7', legCase: '#18141d', legDay: '#c2669a', arc: '#8db2ff', arcActive: '#ff4fa7',
+    },
+  };
+
+  // ---------- Kartstil ----------
+  function style(dark) {
+    const c = PAL[dark ? 'dark' : 'light'];
+    const lw = (stops) => ['interpolate', ['exponential', 1.5], ['zoom'], ...stops];
+    const cls = (list) => ['match', ['get', 'class'], list, true, false];
+    const notTunnel = ['!=', ['get', 'brunnel'], 'tunnel'];
+    return {
+      version: 8,
+      name: dark ? 'mexico-tur-mork' : 'mexico-tur-lys',
+      glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
+      projection: { type: 'globe' },
+      sky: {
+        'sky-color': c.sky, 'horizon-color': c.horizon, 'fog-color': c.horizon,
+        'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.8,
+        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
+      },
+      sources: { omt: { type: 'vector', url: `${OFM}/planet` } },
+      layers: [
+        { id: 'bg', type: 'background', paint: { 'background-color': c.bg } },
+        { id: 'residential', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: cls(['residential', 'suburb', 'neighbourhood']), paint: { 'fill-color': c.residential, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.9, 14, 0.5] } },
+        { id: 'wood', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: cls(['wood', 'forest', 'grass', 'farmland']), paint: { 'fill-color': c.wood, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 10, 0.8] } },
+        { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': c.park } },
+        { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': c.water } },
+        { id: 'waterway', type: 'line', source: 'omt', 'source-layer': 'waterway', minzoom: 8, paint: { 'line-color': c.waterLine, 'line-width': lw([8, 0.5, 16, 3]) } },
+        { id: 'aeroway', type: 'fill', source: 'omt', 'source-layer': 'aeroway', minzoom: 10, filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': c.aeroway } },
+        { id: 'runway', type: 'line', source: 'omt', 'source-layer': 'aeroway', minzoom: 10, filter: cls(['runway', 'taxiway']), paint: { 'line-color': c.road, 'line-width': lw([10, 1, 16, 30]) } },
+        { id: 'building', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 13, maxzoom: 15.5, paint: { 'fill-color': c.building, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 1] } },
+        { id: 'path', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 14, filter: cls(['path', 'track']), paint: { 'line-color': c.path, 'line-width': lw([14, 0.6, 18, 2]), 'line-dasharray': [2, 2] } },
+        { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11, filter: ['all', cls(['rail', 'transit']), notTunnel], paint: { 'line-color': c.rail, 'line-width': lw([11, 0.6, 16, 2]) } },
+        { id: 'minor-case', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 13, filter: ['all', cls(['minor', 'service']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.roadCase, 'line-width': lw([13, 1.5, 18, 18]) } },
+        { id: 'minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12, filter: ['all', cls(['minor', 'service']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road, 'line-width': lw([12, 0.5, 18, 15]) } },
+        { id: 'major-case', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 10, filter: ['all', cls(['primary', 'secondary', 'tertiary', 'trunk']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.majorCase, 'line-width': lw([10, 1.5, 18, 26]) } },
+        { id: 'major', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 7, filter: ['all', cls(['primary', 'secondary', 'tertiary', 'trunk']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.major, 'line-width': lw([7, 0.4, 18, 22]) } },
+        { id: 'motorway-case', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 8, filter: ['all', cls(['motorway']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.motorwayCase, 'line-width': lw([8, 1.5, 18, 28]) } },
+        { id: 'motorway', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['all', cls(['motorway']), notTunnel], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.motorway, 'line-width': lw([5, 0.5, 18, 24]) } },
+        { id: 'building-3d', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 15, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': c.building3d, 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.85 } },
+        { id: 'boundary-country', type: 'line', source: 'omt', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.boundary, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 8, 1.6], 'line-opacity': 0.8 } },
+        { id: 'boundary-state', type: 'line', source: 'omt', 'source-layer': 'boundary', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.boundary, 'line-width': 0.8, 'line-dasharray': [3, 2], 'line-opacity': 0.5 } },
+        { id: 'water-name', type: 'symbol', source: 'omt', 'source-layer': 'water_name', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 13], 'text-letter-spacing': 0.15, 'text-max-width': 6 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.halo, 'text-halo-width': 1 } },
+        { id: 'road-name', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 18, 13], 'text-max-angle': 30 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.4 } },
+        { id: 'park-name', type: 'symbol', source: 'omt', 'source-layer': 'park', minzoom: 14, filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': NAME, 'text-font': ['Noto Sans Italic'], 'text-size': 11, 'text-max-width': 8 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.2, 'text-opacity': 0.8 } },
+        { id: 'place-small', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 11, filter: cls(['suburb', 'neighbourhood', 'quarter', 'village', 'hamlet']), layout: { 'text-field': NAME, 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 16, 13], 'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-max-width': 8 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5, 'text-opacity': 0.85 } },
+        { id: 'place-town', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 6, filter: cls(['town']), layout: { 'text-field': NAME, 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 6, 10, 12, 14], 'text-max-width': 8 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } },
+        { id: 'place-city', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 3, filter: cls(['city']), layout: { 'text-field': NAME, 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['<=', ['get', 'rank'], 2], 12, 10], 10, ['case', ['<=', ['get', 'rank'], 2], 20, 15]], 'text-max-width': 8, 'symbol-sort-key': ['get', 'rank'] }, paint: { 'text-color': c.textStrong, 'text-halo-color': c.halo, 'text-halo-width': 1.6 } },
+        { id: 'place-country', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 7, filter: cls(['country']), layout: { 'text-field': NAME, 'text-font': FONT_B, 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 15], 'text-transform': 'uppercase', 'text-letter-spacing': 0.18, 'text-max-width': 7 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5, 'text-opacity': 0.8 } },
+      ],
+    };
+  }
+
+  // ---------- Hjelpere ----------
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ll = (p) => [p.lng, p.lat];
+  function boundsOf(coords) {
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    coords.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); });
+    return [[a, b], [c, d]];
+  }
+  const fc = (features) => ({ type: 'FeatureCollection', features });
+  const line = (coords, props) => ({ type: 'Feature', properties: props || {}, geometry: { type: 'LineString', coordinates: coords } });
+
+  // ---------- Kartet ----------
+  function create(el, opts) {
+    const o = opts || {};
+    const st = {
+      map: null, ready: false, dark: !!o.dark, model: null, routes: {},
+      markers: new Map(), legFeatures: [], arcs: new Map(), journeys: [],
+      view: null, anim: 0, label: null, pending: null,
+    };
+
+    const map = new maplibregl.Map({
+      container: el,
+      style: style(st.dark),
+      center: [-99.1, 19.4],
+      zoom: 1.6,
+      attributionControl: { compact: true },
+      dragRotate: true,
+      pitchWithRotate: true,
+      maxPitch: 60,
+      fadeDuration: 150,
+      cooperativeGestures: false,
+    });
+    st.map = map;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+    map.touchZoomRotate.disableRotation();
+
+    function addOverlay() {
+      const c = PAL[st.dark ? 'dark' : 'light'];
+      const empty = fc([]);
+      ['arcs', 'arc-active', 'legs', 'leg-active'].forEach((id) => { if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: empty }); });
+      map.addLayer({ id: 'arcs', type: 'line', source: 'arcs', layout: { 'line-cap': 'round' }, paint: { 'line-color': c.arc, 'line-width': 1.6, 'line-opacity': 0.45, 'line-dasharray': [2, 2.5] } });
+      map.addLayer({ id: 'arc-active-glow', type: 'line', source: 'arc-active', layout: { 'line-cap': 'round' }, paint: { 'line-color': c.arcActive, 'line-width': 9, 'line-opacity': 0.18, 'line-blur': 4 } });
+      map.addLayer({ id: 'arc-active', type: 'line', source: 'arc-active', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.arcActive, 'line-width': 3 } });
+      map.addLayer({ id: 'legs-car', type: 'line', source: 'legs', filter: ['all', ['==', ['get', 'mode'], 'car'], ['==', ['get', 'day'], '']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.legDay, 'line-width': 2.5, 'line-opacity': 0.4 } });
+      map.addLayer({ id: 'legs-foot', type: 'line', source: 'legs', filter: ['all', ['==', ['get', 'mode'], 'foot'], ['==', ['get', 'day'], '']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.legDay, 'line-width': 2.5, 'line-opacity': 0.45, 'line-dasharray': [0.1, 2] } });
+      map.addLayer({ id: 'leg-active-case', type: 'line', source: 'leg-active', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.legCase, 'line-width': 8, 'line-opacity': 0.9 } });
+      map.addLayer({ id: 'leg-active-car', type: 'line', source: 'leg-active', filter: ['==', ['get', 'mode'], 'car'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.leg, 'line-width': 4.5 } });
+      map.addLayer({ id: 'leg-active-foot', type: 'line', source: 'leg-active', filter: ['==', ['get', 'mode'], 'foot'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.leg, 'line-width': 5, 'line-dasharray': [0.01, 1.6] } });
+      map.getSource('arcs').setData(fc([...st.arcs.values()].map((a) => line(a.coords, { id: a.id }))));
+      map.getSource('legs').setData(fc(st.legFeatures));
+      st.ready = true;
+      if (st.view) apply(st.view, true);
+    }
+    map.on('load', addOverlay);
+    map.on('style.load', () => { if (st.ready) addOverlay(); });
+
+    // ---------- Data ----------
+    function setData(model, routes) {
+      st.model = model;
+      st.routes = routes || {};
+      // Flybuer og reiser (sammenhengende flyetapper med under 12 timer mellom)
+      st.arcs.clear();
+      model.flights.forEach((f) => {
+        const a = f.flight && f.flight.fromAp, b = f.flight && f.flight.toAp;
+        if (a && b) st.arcs.set(f.id, { id: f.id, coords: C.greatCircle(a, b) });
+      });
+      st.journeys = [];
+      let cur = null;
+      model.flights.forEach((f) => {
+        const prev = cur && cur[cur.length - 1];
+        if (prev && !isNaN(prev.endAt) && f.startAt - prev.endAt < 12 * 3600e3 && f.startAt >= prev.endAt) cur.push(f);
+        else { cur = [f]; st.journeys.push(cur); }
+      });
+      // Etapper på bakken
+      st.legFeatures = model.legs.map((leg) => {
+        const t = C.legTravel(leg, st.routes);
+        const coords = t.geom ? C.decodePolyline(t.geom) : [ll(leg.from), ll(leg.to)];
+        leg.travel = t;
+        leg.coords = coords;
+        return line(coords, { id: leg.target, day: leg.day, mode: t.mode });
+      });
+      if (st.ready) {
+        map.getSource('arcs').setData(fc([...st.arcs.values()].map((a) => line(a.coords, { id: a.id }))));
+        map.getSource('legs').setData(fc(st.legFeatures));
+      }
+      buildMarkers();
+    }
+
+    function buildMarkers() {
+      st.markers.forEach((m) => m.marker.remove());
+      st.markers.clear();
+      const model = st.model;
+      const add = (key, p, cls, html, label, z, days) => {
+        if (st.markers.has(key) || p.lat == null) return;
+        // MapLibre styrer transform på ytterelementet; animasjon og skalering skjer på knappen inni.
+        const wrap = document.createElement('div');
+        wrap.className = 'mk-wrap';
+        wrap.style.zIndex = z || 1;
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'mk ' + cls;
+        el.innerHTML = html;
+        el.setAttribute('aria-label', label);
+        el.title = label;
+        el.addEventListener('click', (e) => { e.stopPropagation(); if (o.onMarker) o.onMarker(key); });
+        wrap.appendChild(el);
+        const marker = new maplibregl.Marker({ element: wrap, anchor: 'center' }).setLngLat(ll(p)).addTo(map);
+        st.markers.set(key, { marker, el, wrap, z: z || 1, days: days ? new Set(days) : null });
+      };
+      // Flyplasser
+      const seenAp = new Set();
+      model.flights.forEach((f) => {
+        [f.flight && f.flight.from, f.flight && f.flight.to].forEach((code) => {
+          if (!code || seenAp.has(code) || !model.airports[code]) return;
+          seenAp.add(code);
+          const a = model.airports[code];
+          const days = model.flights.filter((g) => g.flight && (g.flight.from === code || g.flight.to === code)).flatMap((g) => [g.date, g.arrDate]);
+          add(`flyplass-${code}`, a, 'mk-ap', `<span>${code}</span>`, `${a.name} (${code})`, 1, days);
+        });
+      });
+      // Hotell
+      model.hotels.forEach((h) => { if (h.hasPos) add(h.id, h, 'mk-hotel', 'H', `Hotell: ${h.title}`, 3, model.days.filter((d) => d >= h.date && d <= (h.end || h.date))); });
+      // Stopp nummerert per dag
+      model.days.forEach((d) => {
+        let n = 0;
+        model.entries(d).forEach((e) => {
+          const it = e.it;
+          if (e.kind !== 'item' || !it.hasPos || ['hotell', 'fly', 'oppgave'].includes(it.type)) return;
+          add(it.id, it, `mk-stop t-${it.type}${it.status === 'ide' ? ' mk-idea' : ''}`, String(++n), `${n}. ${it.title}`, 2, [d]);
+        });
+      });
+      // Idéer uten dato
+      model.items.forEach((it) => { if (!it.date && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
+    }
+
+    // Skjul markører som ville ligget oppå en viktigere markør (f.eks. KRS/AMS/LHR sett fra langt unna).
+    let declutterQueued = false;
+    function declutter() {
+      declutterQueued = false;
+      const placed = [];
+      const rank = (m) => (m.rank >= 0 ? m.rank : 1e3) + (m.el.classList.contains('is-dim') ? 1e4 : 0) - m.z;
+      const list = [...st.markers.values()].sort((a, b) => rank(a) - rank(b));
+      list.forEach((m) => {
+        const pt = map.project(m.marker.getLngLat());
+        const w = (m.el.offsetWidth || 28) / 2 + 2, h = (m.el.offsetHeight || 28) / 2 + 2;
+        const box = { x0: pt.x - w, x1: pt.x + w, y0: pt.y - h, y1: pt.y + h };
+        const clash = placed.some((q) => q.x0 < box.x1 && box.x0 < q.x1 && q.y0 < box.y1 && box.y0 < q.y1);
+        m.wrap.classList.toggle('is-hidden', clash);
+        if (!clash) placed.push(box);
+      });
+    }
+    function queueDeclutter() {
+      if (declutterQueued) return;
+      declutterQueued = true;
+      requestAnimationFrame(declutter);
+    }
+    map.on('move', queueDeclutter);
+
+    function setActiveMarkers(ids, day) {
+      st.markers.forEach((m, key) => {
+        m.rank = ids.indexOf(key);
+        m.el.classList.toggle('is-active', m.rank >= 0);
+        m.wrap.style.zIndex = ids.includes(key) ? 20 : m.z;
+        m.el.classList.toggle('is-dim', !!day && !ids.includes(key) && !(m.days && m.days.has(day)));
+      });
+    }
+
+    // ---------- Kamera ----------
+    function pad() {
+      const r = el.getBoundingClientRect();
+      const small = r.width < 640;
+      // Mobil: tekstboksen ligger øverst og dagvelgeren nederst. PC: dagvelgeren øverst, tekstboksen nederst.
+      const top = small ? 84 : 80, bottom = small ? 80 : 96;
+      const side = Math.min(60, Math.max(24, r.width * 0.08));
+      return { top, bottom, left: side, right: side };
+    }
+    function camera(coords, opt) {
+      const p = opt || {};
+      if (!coords.length) return;
+      const padding = pad();
+      let target;
+      if (coords.length === 1) target = { center: coords[0], zoom: p.zoom || 14 };
+      else {
+        const cam = map.cameraForBounds(boundsOf(coords), { padding, maxZoom: p.maxZoom || 16 });
+        if (!cam) return;
+        target = { center: cam.center, zoom: cam.zoom };
+      }
+      if (p.zoomOut) target.zoom = Math.max(0.6, target.zoom - p.zoomOut);
+      if (p.minZoom) target.zoom = Math.max(target.zoom, p.minZoom);
+      target.pitch = p.pitch || 0;
+      target.bearing = p.bearing || 0;
+      if (p.pitch) target.zoom -= 0.25;
+      map.stop();
+      if (reduced() || p.instant) map.jumpTo(target);
+      else {
+        const far = Math.abs(map.getZoom() - target.zoom) > 4;
+        map.flyTo({ ...target, duration: far ? 2200 : 1300, curve: 1.35, essential: false });
+      }
+    }
+
+    function drawArcs(flights) {
+      cancelAnimationFrame(st.anim);
+      const lines = flights.map((f) => st.arcs.get(f.id)).filter(Boolean);
+      const src = map.getSource('arc-active');
+      if (!src) return;
+      if (!lines.length) { src.setData(fc([])); return; }
+      if (reduced()) { src.setData(fc(lines.map((a) => line(a.coords)))); return; }
+      const total = lines.reduce((s, a) => s + a.coords.length, 0);
+      const t0 = performance.now(), dur = Math.min(2400, 900 + lines.length * 450);
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        let left = Math.max(2, Math.round(e * total));
+        const feats = [];
+        for (const a of lines) {
+          if (left <= 0) break;
+          const n = Math.min(a.coords.length, left);
+          if (n >= 2) feats.push(line(a.coords.slice(0, n)));
+          left -= a.coords.length;
+        }
+        src.setData(fc(feats));
+        if (k < 1) st.anim = requestAnimationFrame(step);
+      };
+      st.anim = requestAnimationFrame(step);
+    }
+
+    function showLeg(leg) {
+      const src = map.getSource('leg-active');
+      if (st.label) { st.label.remove(); st.label = null; }
+      if (!src) return;
+      if (!leg) { src.setData(fc([])); return; }
+      const t = leg.travel || C.legTravel(leg, st.routes);
+      src.setData(fc([line(leg.coords, { mode: t.mode })]));
+      const mid = leg.coords[Math.floor(leg.coords.length / 2)];
+      const div = document.createElement('div');
+      div.className = 'leg-label-wrap';
+      const pill = document.createElement('span');
+      pill.className = 'leg-label mode-' + t.mode;
+      div.appendChild(pill);
+      pill.textContent = `${t.mode === 'foot' ? 'Gange' : 'Taxi'} · ${C.roundTravel(t)} min · ${t.km < 10 ? t.km.toFixed(1).replace('.', ',') : Math.round(t.km)} km${t.estimated ? ' (anslag)' : ''}`;
+      st.label = new maplibregl.Marker({ element: div, anchor: 'bottom', offset: [0, -6] }).setLngLat(mid).addTo(map);
+    }
+
+    function setDay(day) {
+      const f = day ? ['==', ['get', 'day'], day] : ['==', ['get', 'day'], ''];
+      ['legs-car', 'legs-foot'].forEach((id) => {
+        if (!map.getLayer(id)) return;
+        const mode = id === 'legs-car' ? 'car' : 'foot';
+        map.setFilter(id, ['all', ['==', ['get', 'mode'], mode], f]);
+      });
+    }
+
+    // ---------- Visninger ----------
+    // view: { type: 'trip' | 'day' | 'flight' | 'arrival' | 'stop' | 'hotel' | 'checkout' | 'night' | 'point', id, day }
+    function apply(view, instant) {
+      st.view = view;
+      if (!st.ready || !st.model) return;
+      const model = st.model;
+      const it = view.id ? model.byId.get(view.id) : null;
+      cancelAnimationFrame(st.anim);
+      setDay(view.day || null);
+      const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
+      const dayPts = (d) => {
+        const pts = [];
+        model.legs.filter((l) => l.day === d).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
+        model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave') pts.push(ll(e.it)); });
+        const n = model.night(d);
+        if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
+        return pts;
+      };
+      const flightsOf = (d) => model.flights.filter((f) => f.date === d || f.arrDate === d);
+      const inst = { instant: !!instant };
+
+      switch (view.type) {
+        case 'trip': {
+          drawArcs([]); showLeg(null); setActiveMarkers([], null);
+          camera(mexicoPts(), { maxZoom: 7, ...inst });
+          break;
+        }
+        case 'day': {
+          showLeg(null);
+          const fl = flightsOf(view.day);
+          const pts = dayPts(view.day);
+          fl.forEach((f) => { const a = st.arcs.get(f.id); if (a) pts.push(...a.coords); });
+          drawArcs(fl);
+          setActiveMarkers(model.entries(view.day).map((e) => e.it.id), view.day);
+          if (pts.length) camera(pts, { maxZoom: 14.5, ...inst });
+          break;
+        }
+        case 'flight': {
+          showLeg(null);
+          const j = st.journeys.find((x) => x.includes(it)) || [it];
+          const coords = [];
+          j.forEach((f) => { const a = st.arcs.get(f.id); if (a) coords.push(...a.coords); });
+          drawArcs(j);
+          // Denne etappens flyplasser først, så de vinner når markørene ligger oppå hverandre.
+          const aps = [it, ...j].flatMap((f) => [f.flight && f.flight.from, f.flight && f.flight.to]).filter(Boolean).map((c) => `flyplass-${c}`);
+          setActiveMarkers(aps, null);
+          if (coords.length) camera(coords, { maxZoom: 9, ...inst });
+          else if (it.hasPos) camera([ll(it)], { zoom: 10, ...inst });
+          break;
+        }
+        case 'arrival': {
+          drawArcs([it]); showLeg(model.legs.find((l) => l.day === view.day && l.from.airport && it.flight && l.from.airport === it.flight.to) || null);
+          const ap = it.arrPoint;
+          setActiveMarkers(ap ? [ap.id] : [], view.day);
+          if (ap) camera([ll(ap)], { zoom: 10.5, ...inst });
+          break;
+        }
+        case 'stop': case 'hotel': case 'point': {
+          drawArcs([]);
+          const leg = view.leg ? model.legFor(view.leg) : null;
+          showLeg(leg);
+          setActiveMarkers([it.id], view.day);
+          if (leg && leg.coords) {
+            const short = leg.straight < 3;
+            camera(leg.coords, { maxZoom: 16.5, pitch: short ? 45 : 0, ...inst });
+          } else if (it.hasPos) camera([ll(it)], { zoom: view.type === 'hotel' ? 15 : 15.5, pitch: 40, ...inst });
+          break;
+        }
+        case 'checkout': case 'night': {
+          drawArcs([]); showLeg(null);
+          setActiveMarkers([it.id], view.day);
+          if (it.hasPos) camera([ll(it)], { zoom: 14.2, pitch: view.type === 'night' ? 30 : 0, ...inst });
+          break;
+        }
+        default: break;
+      }
+    }
+
+    function show(view) {
+      const key = JSON.stringify(view);
+      if (st.lastKey === key) return;
+      st.lastKey = key;
+      apply(view, false);
+    }
+
+    function setTheme(dark) {
+      if (dark === st.dark) return;
+      st.dark = dark;
+      st.ready = false;
+      map.setStyle(style(dark), { diff: false });
+      map.once('style.load', () => { addOverlay(); });
+    }
+
+    return { map, setData, show, setTheme, resize: () => map.resize(), get view() { return st.view; } };
+  }
+
+  // Fliser som trengs for bruk uten nett: oversikt over reisen og gatenivå rundt hvert sted.
+  function tileList(model) {
+    const tiles = new Set();
+    const t = (lng, lat, z) => {
+      const n = 2 ** z;
+      const x = Math.floor(((lng + 180) / 360) * n);
+      const la = lat * Math.PI / 180;
+      const y = Math.floor((1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n);
+      return [Math.min(n - 1, Math.max(0, x)), Math.min(n - 1, Math.max(0, y))];
+    };
+    const box = (w, s, e, nth, z) => {
+      const [x0, y0] = t(w, nth, z), [x1, y1] = t(e, s, z);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) tiles.add(`${z}/${x}/${y}`);
+    };
+    // Verden og Atlanteren grovt
+    for (let z = 0; z <= 3; z++) box(-125, 5, 30, 65, z);
+    // Mexico
+    for (let z = 4; z <= 7; z++) box(-106, 13.5, -92, 23, z);
+    // Rundt hvert sted: by (z8–11) og gatenivå (z12–14)
+    const pts = model.items.filter((x) => x.hasPos && C.inMexico(x)).map((x) => ({ lat: x.lat, lng: x.lng }));
+    Object.values(model.airports).forEach((a) => { if (C.inMexico(a)) pts.push(a); });
+    pts.forEach((p) => {
+      const r = (km) => [km / 111, km / (111 * Math.cos(p.lat * Math.PI / 180))];
+      [[8, 25], [9, 18], [10, 12], [11, 8], [12, 5], [13, 3], [14, 1.6]].forEach(([z, k]) => {
+        const [dy, dx] = r(k);
+        box(p.lng - dx, p.lat - dy, p.lng + dx, p.lat + dy, z);
+      });
+    });
+    // Langs etappene (gatenivå)
+    (model.legs || []).forEach((l) => {
+      (l.coords || []).forEach((c, i) => { if (i % 4 === 0) { const [x, y] = t(c[0], c[1], 14); tiles.add(`14/${x}/${y}`); } });
+    });
+    return [...tiles];
+  }
+
+  window.TripMap = { create, tileList, style, OFM };
+})();

@@ -4,19 +4,24 @@ Reiseplan med tidslinje og kart for turen til Mexico.
 
 **Åpne appen: https://b1lars1.github.io/mexico-tur/**
 
-Lag gjerne et bokmerke på hjemskjermen (Safari: Del → Legg til på Hjem-skjerm). Appen viser planen selv om du mister dekningen, så lenge du har åpnet den med nett én gang. Kartfliser trenger nett.
+Legg den på hjemskjermen (iPhone: Del → «Legg til på Hjem-skjerm», Android: meny → «Installer app»). Da virker planen også uten dekning. Kartet kan lastes ned på forhånd under **Nyttig → Uten nett**.
 
 ## Hva appen viser
 
-- Turens navn, datoer og nedtelling (dager til avreise, eller «Dag X av Y» under turen), og neste avtale.
-- **Dagvelger:** «Hele turen» eller én dag om gangen. Appen husker hva du valgte sist.
-- **Tidslinje:** avtalene sortert på klokkeslett, «Sover på …» for hver natt og utsjekk på utsjekksdagen. Fly vises som avgang → ankomst.
-- **Kart:** alle steder, eller dagens stopp nummerert i rekkefølge med linje mellom og hotellet merket med H. Fargen viser typen. Hule punkter er idéer uten dato.
-- **Ønskeliste:** ting uten dato. Når du har valgt en dag, sorteres den etter avstand fra dagens hotell.
-- Filter på type og søk.
-- På hvert kort: avstand fra hotellet (i luftlinje), lenke til Google Maps og til bookingen. Per dag: «Åpne dagens rute i Google Maps».
+- **Plan:** tidslinje dag for dag med kart som følger med når du blar.
+  - Fly vises som en bue over hele strekningen, med lokal tid i begge ender og norsk tid ved siden av.
+  - Restauranter og aktiviteter vises på gatenivå med gangrute (eller taxi over ca. 2,5 km) fra forrige sted, og «Dra senest kl. …».
+  - Hotell: «Sover på …» hver natt og utsjekk på utsjekksdagen.
+  - Vær per dag (varsel de siste 16 dagene før, ellers klimanormal), soloppgang og solnedgang.
+  - Øverst: klokka i Mexico og Norge, nedtelling og neste avtale. Under turen åpner appen på i dag.
+  - «Vis til sjåføren»: adressen i stor skrift med «Por favor, lléveme a:».
+  - Flystatus-lenke på hvert fly. Søk og filter på type. «I nærheten»: idéer sortert etter avstand.
+- **Huskeliste:** frister (avbestilling, sen ankomst, bagasje). Blir oransje og rød når fristen nærmer seg.
+- **Pakking:** fra bookingene (antrekk, bagasjegrenser), været og en standardliste.
+- **Budsjett:** prisene omregnet til kroner med faste kurser.
+- **Nyttig:** nødnummer, ambassaden, tips, spanske fraser, kalenderabonnement og nedlasting av kart.
 
-Alle tider er lokal tid på stedet.
+Alle tider er lokal tid på stedet. Avkryssinger lagres på telefonen.
 
 ## Legge inn en reservasjon
 
@@ -50,7 +55,7 @@ Instruksene Claude følger, står i [CLAUDE.md](CLAUDE.md).
      "lng": -99.16500,
      "ref": "4471",
      "url": "",
-     "cost": "",
+     "cost": { "amount": 1450, "currency": "MXN", "paid": false, "note": "" },
      "note": ""
    }
    ```
@@ -61,20 +66,22 @@ Instruksene Claude følger, står i [CLAUDE.md](CLAUDE.md).
 
 | Felt | Verdi |
 | --- | --- |
-| `type` | `fly`, `hotell`, `restaurant`, `aktivitet`, `transport` eller `annet` |
-| `status` | `booket` eller `ide` |
+| `type` | `fly`, `hotell`, `restaurant`, `aktivitet`, `transport`, `annet` eller `oppgave` (huskeliste) |
+| `status` | `booket` eller `ide` (oppgave: `aktiv` eller `gjort`) |
 | `date`, `end` | `ÅÅÅÅ-MM-DD`. Hotell: innsjekk og utsjekk. Fly: avgang og ankomst. Tom `date` = ønskeliste. |
 | `time`, `endTime` | `TT:MM`, lokal tid |
 | `lat`, `lng` | Tall. Høyreklikk på stedet i Google Maps for å kopiere dem. Lengdegrad er negativ i Mexico. |
-| `ref`, `url`, `cost`, `note` | Fritekst (url må starte med `https://`) |
+| `cost` | `{ "amount": 1450, "currency": "MXN", "paid": false, "note": "" }`, eller `""` hvis ingen pris |
+| `ref`, `url`, `note` | Fritekst (url må starte med `https://`) |
 
 Fullstendig beskrivelse står i [CLAUDE.md](CLAUDE.md).
 
-Repoet er offentlig. Ikke legg inn PIN-koder, kortnumre, passnumre eller telefonnumre.
+Repoet er offentlig. Ikke legg inn PIN-koder, kortnumre, passnumre, telefonnumre eller bestillingskoder for fly.
 
 ## Teknisk
 
-- Ren HTML, CSS og JavaScript uten byggesteg. Kart med [Leaflet](https://leafletjs.com/) og [OpenStreetMap](https://www.openstreetmap.org/copyright).
+- Ren HTML, CSS og JavaScript uten byggesteg. Kart med [MapLibre GL JS](https://maplibre.org/) (i `vendor/`) og fliser fra [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragsytere.
+- Ruter: [OSRM](https://routing.openstreetmap.de/) via `scripts/routes.js`, lagret i `data/routes.json`. Vær: [Open-Meteo](https://open-meteo.com/). Kurser: Norges Bank.
 - Publiseres med GitHub Pages fra `main`.
-- Validering: `node scripts/validate.js` (kjøres også som GitHub Action).
-- Test lokalt: `python3 -m http.server 8000` og åpne http://localhost:8000.
+- `node scripts/oppdater.js` validerer planen og lager ruter, klimadata og `kalender.ics` på nytt. GitHub Action gjør det samme ved push til `main`.
+- Test lokalt: `python3 -m http.server 8000` og åpne http://localhost:8000 (legg til `?nå=2027-02-27T19:30-06:00` for å se en dag på turen).

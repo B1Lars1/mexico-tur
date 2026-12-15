@@ -1,0 +1,123 @@
+{
+  "note": "Generert av scripts/klima.js. Snitt for samme dato ±3 dager, 2016–2025: [maks °C, min °C, % dager med minst 1 mm regn]. Data: Open-Meteo (ERA5), CC BY 4.0.",
+  "places": {
+    "hotell-casa-luciana": {
+      "title": "Casa Luciana Condesa",
+      "lat": 19.41058,
+      "lng": -99.17666,
+      "days": {
+        "02-24": [
+          25,
+          8,
+          7
+        ],
+        "02-25": [
+          26,
+          9,
+          6
+        ],
+        "02-26": [
+          26,
+          9,
+          6
+        ],
+        "02-27": [
+          26,
+          9,
+          10
+        ]
+      }
+    },
+    "hotell-city-centro-oaxaca": {
+      "title": "City Centro by Marriott Oaxaca",
+      "lat": 17.06771,
+      "lng": -96.71592,
+      "days": {
+        "02-27": [
+          29,
+          12,
+          0
+        ],
+        "02-28": [
+          29,
+          12,
+          1
+        ],
+        "03-01": [
+          29,
+          12,
+          4
+        ],
+        "03-02": [
+          29,
+          12,
+          4
+        ]
+      }
+    },
+    "hotell-casa-joseph": {
+      "title": "Casa Joseph Zicatela",
+      "lat": 15.84307,
+      "lng": -97.0498,
+      "days": {
+        "03-02": [
+          31,
+          22,
+          4
+        ],
+        "03-03": [
+          31,
+          22,
+          4
+        ],
+        "03-04": [
+          31,
+          22,
+          3
+        ],
+        "03-05": [
+          31,
+          22,
+          3
+        ],
+        "03-06": [
+          31,
+          22,
+          3
+        ],
+        "03-07": [
+          31,
+          23,
+          3
+        ],
+        "03-08": [
+          31,
+          23,
+          3
+        ],
+        "03-09": [
+          31,
+          23,
+          3
+        ]
+      }
+    },
+    "hotell-circulo-mexicano": {
+      "title": "Círculo Mexicano",
+      "lat": 19.43514,
+      "lng": -99.13285,
+      "days": {
+        "03-09": [
+          26,
+          10,
+          11
+        ],
+        "03-10": [
+          26,
+          10,
+          14
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,345 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//mexico-tur//reiseplan//NO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mexico 2027
+X-WR-TIMEZONE:America/Mexico_City
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:America/Mexico_City
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0600
+TZNAME:CST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VTIMEZONE
+TZID:Europe/Amsterdam
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19701025T030000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VTIMEZONE
+TZID:Europe/London
+BEGIN:DAYLIGHT
+DTSTART:19700329T010000
+TZOFFSETFROM:+0000
+TZOFFSETTO:+0100
+TZNAME:BST
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19701025T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0000
+TZNAME:GMT
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VTIMEZONE
+TZID:Europe/Oslo
+BEGIN:DAYLIGHT
+DTSTART:19700329T020000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+DTSTART:19701025T030000
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:frist-avbestilling-city-centro@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Siste dag for gratis avbestilling av City Centro Oaxaca
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+TRANSP:TRANSPARENT
+DESCRIPTION:Etter dette trekkes MXN 15 418\,83 automatisk.\n\nhttps://b1lar
+ s1.github.io/mexico-tur/#frist-avbestilling-city-centro
+URL:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-city-centro
+END:VEVENT
+BEGIN:VEVENT
+UID:oppgave-sen-ankomst-casa-luciana@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Si fra til Casa Luciana om sen ankomst natt til 25. feb
+DTSTART;VALUE=DATE:20270224
+DTEND;VALUE=DATE:20270225
+TRANSP:TRANSPARENT
+DESCRIPTION:Flyet lander 03:10. Gjør det før avreise fra Kristiansand.\n\
+ nhttps://b1lars1.github.io/mexico-tur/#oppgave-sen-ankomst-casa-luciana
+URL:https://b1lars1.github.io/mexico-tur/#oppgave-sen-ankomst-casa-luciana
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-kl1188@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:KL 1188 Kristiansand – Amsterdam
+DTSTART;TZID=Europe/Oslo:20270224T180500
+DTEND;TZID=Europe/Amsterdam:20270224T194000
+LOCATION:Kristiansand lufthavn Kjevik (KRS) → Amsterdam Schiphol (AMS)
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1188\n\
+ nSAS-bestilling\, Business. Sete 2A og 2C.\nKan ikke endres på nett\, må
+  gå via SAS kundeservice.\n\nhttps://b1lars1.github.io/mexico-tur/#fly-kl
+ 1188
+URL:https://b1lars1.github.io/mexico-tur/#fly-kl1188
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-am26@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:AM 26 Amsterdam – Mexico by
+DTSTART;TZID=Europe/Amsterdam:20270224T220000
+DTEND;TZID=America/Mexico_City:20270225T031000
+LOCATION:Amsterdam Schiphol (AMS) → Mexico by (MEX)\, terminal 2
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am26\n\nS
+ AS-bestilling\, Business.\nLander 03:10 natt til 25. feb – hotellet i Co
+ ndesa bør varsles om sen ankomst (innsjekk er 15–24 den 24. feb).\n\nht
+ tps://b1lars1.github.io/mexico-tur/#fly-am26
+URL:https://b1lars1.github.io/mexico-tur/#fly-am26
+END:VEVENT
+BEGIN:VEVENT
+UID:hotell-casa-luciana@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Casa Luciana Condesa (hotell)
+DTSTART;VALUE=DATE:20270224
+DTEND;VALUE=DATE:20270227
+TRANSP:TRANSPARENT
+LOCATION:Campeche 416\, Hipódromo Condesa\, Cuauhtémoc\, 06170 Ciudad de 
+ México
+GEO:19.41058;-99.17666
+DESCRIPTION:Innsjekk 2027-02-24 kl. 15:00. Utsjekk 2027-02-27 kl. 12:00.\n\
+ nRef. 5477790056\n\nBooking.com. Frokost inkludert. Ikke refunderbar.\n\nh
+ ttps://b1lars1.github.io/mexico-tur/#hotell-casa-luciana
+URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-luciana
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-am1048@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:AM 1048 Mexico by – Oaxaca
+DTSTART;TZID=America/Mexico_City:20270227T130000
+DTEND;TZID=America/Mexico_City:20270227T141700
+LOCATION:Mexico by (MEX)\, terminal 2 → Oaxaca (OAX)
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am1048\n\
+ nAeroméxico. Premium Economy\, sete 5C og 5D.\n\nhttps://b1lars1.github.i
+ o/mexico-tur/#fly-am1048
+URL:https://b1lars1.github.io/mexico-tur/#fly-am1048
+END:VEVENT
+BEGIN:VEVENT
+UID:hotell-city-centro-oaxaca@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:City Centro by Marriott Oaxaca (hotell)
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270302
+TRANSP:TRANSPARENT
+LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
+GEO:17.06771;-96.71592
+DESCRIPTION:Innsjekk 2027-02-27 kl. 15:00. Utsjekk 2027-03-02 kl. 13:00.\n\
+ nRef. 5278315615\n\nBooking.com. Uten frokost. Gratis avbestilling til 23.
+  feb 2027.\n\nhttps://b1lars1.github.io/mexico-tur/#hotell-city-centro-oax
+ aca
+URL:https://b1lars1.github.io/mexico-tur/#hotell-city-centro-oaxaca
+END:VEVENT
+BEGIN:VEVENT
+UID:middag-casa-oaxaca@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Middag på Casa Oaxaca El Restaurante
+DTSTART;TZID=America/Mexico_City:20270227T201500
+DURATION:PT2H
+LOCATION:Constitución 104-A\, Col. Centro\, 68000 Oaxaca
+GEO:17.0653;-96.72238
+DESCRIPTION:Ref. 230922\n\nOpenTable\, bord for 2. Vi har bedt om bord på 
+ terrassen.\nBordet holdes bare i 10 minutter.\n\nhttps://b1lars1.github.io
+ /mexico-tur/#middag-casa-oaxaca
+URL:https://b1lars1.github.io/mexico-tur/#middag-casa-oaxaca
+END:VEVENT
+BEGIN:VEVENT
+UID:lunsj-alfonsina-0228@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Lunsj på Alfonsina
+DTSTART;TZID=America/Mexico_City:20270228T133000
+DURATION:PT2H
+LOCATION:C. García Vigil 183\, 71232 San Juan Bautista la Raya\, Oaxaca
+GEO:16.98042;-96.72672
+DESCRIPTION:Ref. 2012\n\nOpenTable\, bord for 2.\nLigger i San Juan Bautist
+ a la Raya\, utenfor sentrum\, ca. 10 km fra hotellet (20–30 min med taxi
+ ).\nGratis endring/avbestilling online til og med 2027-02-25. Senere avbes
+ tilling eller no-show: 400 MXN per person (restauranten skriver 375 MXN pe
+ r person og 48 timer).\n\nhttps://b1lars1.github.io/mexico-tur/#lunsj-alfo
+ nsina-0228
+URL:https://b1lars1.github.io/mexico-tur/#lunsj-alfonsina-0228
+END:VEVENT
+BEGIN:VEVENT
+UID:oppgave-bagasje-aerotucan@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Få svar fra Aerotucán om betaling for ekstra bagasje
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+TRANSP:TRANSPARENT
+DESCRIPTION:Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 M
+ XN/kg.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
+URL:https://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-aerotucan-oax-pxm@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Aerotucán Oaxaca – Puerto Escondido
+DTSTART;TZID=America/Mexico_City:20270302T070000
+DTEND;TZID=America/Mexico_City:20270302T080000
+LOCATION:Oaxaca (OAX) → Puerto Escondido (PXM)
+DESCRIPTION:Ankomsttiden er ikke oppgitt.\n\n15 kg innsjekket + 5 kg håndb
+ agasje per person\, overvekt 34 MXN/kg.\nVenter på svar om betaling av ek
+ stra bagasje.\n\nHusk: Innsjekket bagasje maks 15 kg og håndbagasje maks 
+ 5 kg per person\n\nhttps://b1lars1.github.io/mexico-tur/#fly-aerotucan-oax
+ -pxm
+URL:https://b1lars1.github.io/mexico-tur/#fly-aerotucan-oax-pxm
+END:VEVENT
+BEGIN:VEVENT
+UID:hotell-casa-joseph@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Casa Joseph Zicatela (hotell)
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270309
+TRANSP:TRANSPARENT
+LOCATION:Av. del Morro s/n\, Los Tamarindos\, Brisas de Zicatela\, 70934 Pu
+ erto Escondido\, Oaxaca
+GEO:15.84307;-97.0498
+DESCRIPTION:Innsjekk 2027-03-02. Utsjekk 2027-03-09.\n\nBooket direkte med 
+ hotellet\, bekreftet på e-post 17. nov 2026.\n\nhttps://b1lars1.github.io
+ /mexico-tur/#hotell-casa-joseph
+URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-joseph
+END:VEVENT
+BEGIN:VEVENT
+UID:frist-avbestilling-circulo@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Siste dag for gratis avbestilling av Círculo Mexicano
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+TRANSP:TRANSPARENT
+DESCRIPTION:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-circul
+ o
+URL:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-circulo
+END:VEVENT
+BEGIN:VEVENT
+UID:frist-pujol@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Siste frist for å avbestille eller endre Pujol
+DTSTART;TZID=America/Mexico_City:20270308T183000
+DURATION:PT15M
+DESCRIPTION:Senere avbestilling\, eller å ikke møte opp\, koster $2 000 p
+ er person.\n\nhttps://b1lars1.github.io/mexico-tur/#frist-pujol
+URL:https://b1lars1.github.io/mexico-tur/#frist-pujol
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-am1545@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:AM 1545 Puerto Escondido – Mexico by
+DTSTART;TZID=America/Mexico_City:20270309T123000
+DTEND;TZID=America/Mexico_City:20270309T140000
+LOCATION:Puerto Escondido (PXM) → Mexico by (MEX)\, terminal 2
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am1545\n\
+ nAeroméxico. Tidene ble endret 29. nov (var 12:43–14:14). Premium Econo
+ my\, sete 6E og 6F.\n\nhttps://b1lars1.github.io/mexico-tur/#fly-am1545
+URL:https://b1lars1.github.io/mexico-tur/#fly-am1545
+END:VEVENT
+BEGIN:VEVENT
+UID:oppgave-sen-utsjekk-circulo@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Be om sen utsjekk eller bagasjeoppbevaring på Círculo Mexi
+ cano
+DTSTART;TZID=America/Mexico_City:20270309T150000
+DURATION:PT15M
+DESCRIPTION:Utsjekk 10. mars kl. 12:00\, flyet hjem går 22:30. Spør senes
+ t ved innsjekk.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-sen-utsje
+ kk-circulo
+URL:https://b1lars1.github.io/mexico-tur/#oppgave-sen-utsjekk-circulo
+END:VEVENT
+BEGIN:VEVENT
+UID:hotell-circulo-mexicano@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Círculo Mexicano (hotell)
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+TRANSP:TRANSPARENT
+LOCATION:República de Guatemala 20\, Centro Histórico\, 06000 Ciudad de M
+ éxico
+GEO:19.43514;-99.13285
+DESCRIPTION:Innsjekk 2027-03-09 kl. 15:00. Utsjekk 2027-03-10 kl. 12:00.\n\
+ nRef. 5748132573\n\nBooking.com. Frokost inkludert. Gratis avbestilling ti
+ l 6. mars 2027.\nUtsjekk 12:00\, men flyet hjem går 22:30 – spør om se
+ n utsjekk eller bagasjeoppbevaring.\n\nhttps://b1lars1.github.io/mexico-tu
+ r/#hotell-circulo-mexicano
+URL:https://b1lars1.github.io/mexico-tur/#hotell-circulo-mexicano
+END:VEVENT
+BEGIN:VEVENT
+UID:taco-bar-pujol@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pujol – Taco Bar
+DTSTART;TZID=America/Mexico_City:20270309T183000
+DURATION:PT2H
+LOCATION:Tennyson 133\, Polanco IV Secc\, Miguel Hidalgo\, 11570 Ciudad de 
+ México
+GEO:19.43229;-99.19466
+DESCRIPTION:Ref. 12822\n\nOpenTable\, bord for 2. 8 retter\, omakase-stil\,
+  ca. 3 timer. Bordet holdes bare i 15 minutter.\nIkke shorts eller sportsk
+ lær. Gi beskjed om matallergier på forhånd.\nAvbestill eller endre sene
+ st 24 timer før. Senere avbestilling eller å ikke møte opp koster $2 00
+ 0 per person (kortet er registrert hos OpenTable).\n\nHusk: Pent antrekk 
+ – ikke shorts eller sportsklær\n\nhttps://b1lars1.github.io/mexico-tur/
+ #taco-bar-pujol
+URL:https://b1lars1.github.io/mexico-tur/#taco-bar-pujol
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-am7@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:AM 7 Mexico by – London
+DTSTART;TZID=America/Mexico_City:20270310T223000
+DTEND;TZID=Europe/London:20270311T150500
+LOCATION:Mexico by (MEX)\, terminal 2 → London Heathrow (LHR)\, terminal 
+ 3
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am7\n\nSA
+ S-bestilling\, Business.\n\nhttps://b1lars1.github.io/mexico-tur/#fly-am7
+URL:https://b1lars1.github.io/mexico-tur/#fly-am7
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-kl1012@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:KL 1012 London – Amsterdam
+DTSTART;TZID=Europe/London:20270311T170500
+DTEND;TZID=Europe/Amsterdam:20270311T192500
+LOCATION:London Heathrow (LHR)\, terminal 4 → Amsterdam Schiphol (AMS)
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1012\n\
+ nSAS-bestilling\, Business. Sete 1A og 1C.\nBytte fra terminal 3 til 4 på
+  Heathrow\, 2 t.\n\nhttps://b1lars1.github.io/mexico-tur/#fly-kl1012
+URL:https://b1lars1.github.io/mexico-tur/#fly-kl1012
+END:VEVENT
+BEGIN:VEVENT
+UID:fly-kl1189@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:KL 1189 Amsterdam – Kristiansand
+DTSTART;TZID=Europe/Amsterdam:20270311T204500
+DTEND;TZID=Europe/Oslo:20270311T221500
+LOCATION:Amsterdam Schiphol (AMS) → Kristiansand lufthavn Kjevik (KRS)
+DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1189\n\
+ nSAS-bestilling\, Business. Sete 1A og 1C.\n\nhttps://b1lars1.github.io/me
+ xico-tur/#fly-kl1189
+URL:https://b1lars1.github.io/mexico-tur/#fly-kl1189
+END:VEVENT
+END:VCALENDAR

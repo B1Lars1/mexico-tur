@@ -1,60 +1,106 @@
 <!DOCTYPE html>
-<html lang="nb">
+<html lang="nb" data-theme="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mexico-tur</title>
-  <meta name="description" content="Reiseplan for Mexico-turen: tidslinje dag for dag og kart.">
+  <meta name="description" content="Reiseplan for Mexico-turen: tidslinje dag for dag, kart som følger med, huskeliste og pakkeliste.">
   <meta name="theme-color" content="#e4007c">
   <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mexico">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Tema før første tegning, så det ikke blinker
+    try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
-<body>
-  <header class="top">
-    <div class="top-inner">
-      <div class="title-row">
-        <h1 id="trip-name">Mexico</h1>
-        <div id="countdown" class="countdown" hidden></div>
+<body data-tab="plan">
+  <a class="skip" href="#timeline">Hopp til tidslinjen</a>
+
+  <main id="main">
+    <section id="view-plan" class="view plan" role="tabpanel" aria-labelledby="tab-plan">
+      <header id="hero" class="hero">
+        <div class="hero-in">
+          <div class="hero-top">
+            <span class="eyebrow">Reiseplan</span>
+            <div id="clocks" class="clocks" aria-label="Klokka i Mexico og Norge"></div>
+          </div>
+          <h1 id="trip-name">Mexico</h1>
+          <p id="trip-dates" class="trip-dates"></p>
+          <div id="now" class="now" aria-live="polite"></div>
+        </div>
+        <div class="stripe" aria-hidden="true"></div>
+      </header>
+
+      <div id="map-pane" class="map-pane">
+        <div id="map" role="region" aria-label="Kart. Følger det du ser på i tidslinjen."></div>
+        <div id="map-caption" class="map-caption" aria-live="polite"></div>
+        <nav id="day-nav" class="day-nav" aria-label="Gå til dag" hidden></nav>
       </div>
-      <p id="trip-dates" class="trip-dates"></p>
-      <button id="next-up" class="next-up" type="button" hidden></button>
-    </div>
-    <div class="stripe" aria-hidden="true"></div>
-  </header>
 
-  <nav class="days" id="days" aria-label="Velg dag" hidden>
-    <div id="day-picker" class="day-picker"></div>
-  </nav>
-
-  <main class="layout">
-    <section class="map-wrap" id="map-wrap" aria-label="Kart">
-      <div id="map"></div>
-      <p class="map-key" id="map-key"></p>
+      <div class="list">
+        <div class="tools">
+          <label class="search">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="search" id="search" placeholder="Søk i planen" aria-label="Søk i planen" autocomplete="off">
+          </label>
+          <div id="type-filter" class="type-filter" role="group" aria-label="Vis bare type"></div>
+        </div>
+        <div id="timeline" class="timeline"></div>
+        <section id="nearby" class="nearby" aria-label="I nærheten"></section>
+        <footer class="foot">
+          <p>Planen ligger i <a href="https://github.com/B1Lars1/mexico-tur/blob/main/data/plan.json">data/plan.json</a>. Nye bookinger legges inn via Claude.</p>
+        </footer>
+      </div>
     </section>
 
-    <section class="list" id="list-col">
-      <div class="tools" id="tools" hidden>
-        <input type="search" id="search" placeholder="Søk etter navn, sted, notat …" aria-label="Søk i planen" autocomplete="off">
-        <div id="type-filter" class="type-filter" role="group" aria-label="Filtrer på type"></div>
-      </div>
-      <div id="status" class="status" role="status"></div>
-      <div id="timeline" class="timeline"></div>
-      <section id="wishlist" class="wishlist" hidden></section>
-    </section>
+    <section id="view-huskeliste" class="view" role="tabpanel" aria-labelledby="tab-huskeliste" hidden></section>
+    <section id="view-pakking" class="view" role="tabpanel" aria-labelledby="tab-pakking" hidden></section>
+    <section id="view-budsjett" class="view" role="tabpanel" aria-labelledby="tab-budsjett" hidden></section>
+    <section id="view-nyttig" class="view" role="tabpanel" aria-labelledby="tab-nyttig" hidden></section>
   </main>
 
-  <footer class="foot">
-    <p>Planen ligger i <a href="https://github.com/B1Lars1/mexico-tur/blob/main/data/plan.json">data/plan.json</a>.
-      Nye reservasjoner legges inn via Claude eller ved å <a href="https://github.com/B1Lars1/mexico-tur/edit/main/data/plan.json">redigere filen på GitHub</a>.</p>
-  </footer>
+  <nav id="tabbar" class="tabbar" role="tablist" aria-label="Sider">
+    <button type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan" aria-selected="true">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg><span>Plan</span>
+    </button>
+    <button type="button" role="tab" id="tab-huskeliste" data-tab="huskeliste" aria-controls="view-huskeliste" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg><span>Huskeliste</span><span class="tab-badge" hidden></span>
+    </button>
+    <button type="button" role="tab" id="tab-pakking" data-tab="pakking" aria-controls="view-pakking" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9.5 18H8V9h1.5v9zm3.25 0h-1.5V9h1.5v9zm.75-12h-3V3.5h3V6zM16 18h-1.5V9H16v9z"/></svg><span>Pakking</span>
+    </button>
+    <button type="button" role="tab" id="tab-budsjett" data-tab="budsjett" aria-controls="view-budsjett" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg><span>Budsjett</span>
+    </button>
+    <button type="button" role="tab" id="tab-nyttig" data-tab="nyttig" aria-controls="view-nyttig" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><span>Nyttig</span>
+    </button>
+  </nav>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="js/app.js"></script>
+  <div id="driver" class="driver" role="dialog" aria-modal="true" aria-labelledby="dr-ask" hidden>
+    <button type="button" class="dr-close" aria-label="Lukk">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <div class="dr-in">
+      <p class="dr-ask" id="dr-ask" lang="es">Por favor, lléveme a:</p>
+      <p class="dr-name" lang="es"></p>
+      <p class="dr-addr" lang="es"></p>
+      <p class="dr-thanks" lang="es">¡Muchas gracias!</p>
+    </div>
+  </div>
+
+  <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -4,7 +4,52 @@
     "start": "2027-02-24",
     "end": "2027-03-11"
   },
+  "rates": {
+    "date": "2026-12-15",
+    "source": "Norges Bank",
+    "toNOK": {
+      "USD": 10.1044,
+      "MXN": 0.5108,
+      "EUR": 10.845
+    }
+  },
   "items": [
+    {
+      "id": "frist-avbestilling-city-centro",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Siste dag for gratis avbestilling av City Centro Oaxaca",
+      "date": "2027-02-23",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Etter dette trekkes MXN 15 418,83 automatisk.",
+      "about": "hotell-city-centro-oaxaca"
+    },
+    {
+      "id": "oppgave-sen-ankomst-casa-luciana",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Si fra til Casa Luciana om sen ankomst natt til 25. feb",
+      "date": "2027-02-24",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Flyet lander 03:10. Gjør det før avreise fra Kristiansand.",
+      "about": "hotell-casa-luciana"
+    },
     {
       "id": "fly-kl1188",
       "type": "fly",
@@ -53,7 +98,12 @@
       "lng": -99.17666,
       "ref": "5477790056",
       "url": "",
-      "cost": "MXN 14 500,58, betalt",
+      "cost": {
+        "amount": 14500.58,
+        "currency": "MXN",
+        "paid": true,
+        "note": ""
+      },
       "note": "Booking.com. Frokost inkludert. Ikke refunderbar."
     },
     {
@@ -70,7 +120,12 @@
       "lng": -99.07778,
       "ref": "",
       "url": "",
-      "cost": "US$ 425,50 for to (212,75 per person), betalt",
+      "cost": {
+        "amount": 425.5,
+        "currency": "USD",
+        "paid": true,
+        "note": "For to (212,75 per person)"
+      },
       "note": "Aeroméxico. Premium Economy, sete 5C og 5D."
     },
     {
@@ -87,7 +142,12 @@
       "lng": -96.71592,
       "ref": "5278315615",
       "url": "",
-      "cost": "MXN 15 418,83, trekkes automatisk",
+      "cost": {
+        "amount": 15418.83,
+        "currency": "MXN",
+        "paid": false,
+        "note": "Trekkes automatisk fra kortet"
+      },
       "note": "Booking.com. Uten frokost. Gratis avbestilling til 23. feb 2027."
     },
     {
@@ -125,6 +185,24 @@
       "note": "OpenTable, bord for 2.\nLigger i San Juan Bautista la Raya, utenfor sentrum, ca. 10 km fra hotellet (20–30 min med taxi).\nGratis endring/avbestilling online til og med 2027-02-25. Senere avbestilling eller no-show: 400 MXN per person (restauranten skriver 375 MXN per person og 48 timer)."
     },
     {
+      "id": "oppgave-bagasje-aerotucan",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Få svar fra Aerotucán om betaling for ekstra bagasje",
+      "date": "2027-03-01",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 MXN/kg.",
+      "about": "fly-aerotucan-oax-pxm"
+    },
+    {
       "id": "fly-aerotucan-oax-pxm",
       "type": "fly",
       "status": "booket",
@@ -138,8 +216,16 @@
       "lng": -96.7219,
       "ref": "",
       "url": "",
-      "cost": "MXN 7 100, betalt",
-      "note": "15 kg innsjekket + 5 kg håndbagasje per person, overvekt 34 MXN/kg.\nVenter på svar om betaling av ekstra bagasje."
+      "cost": {
+        "amount": 7100,
+        "currency": "MXN",
+        "paid": true,
+        "note": ""
+      },
+      "note": "15 kg innsjekket + 5 kg håndbagasje per person, overvekt 34 MXN/kg.\nVenter på svar om betaling av ekstra bagasje.",
+      "pack": [
+        "Innsjekket bagasje maks 15 kg og håndbagasje maks 5 kg per person"
+      ]
     },
     {
       "id": "hotell-casa-joseph",
@@ -155,8 +241,50 @@
       "lng": -97.0498,
       "ref": "",
       "url": "",
-      "cost": "MXN 67 268. Betalt 33 634 på forhånd, 33 634 gjenstår",
+      "cost": {
+        "amount": 67268,
+        "currency": "MXN",
+        "paid": false,
+        "paidAmount": 33634,
+        "note": ""
+      },
       "note": "Booket direkte med hotellet, bekreftet på e-post 17. nov 2026."
+    },
+    {
+      "id": "frist-avbestilling-circulo",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Siste dag for gratis avbestilling av Círculo Mexicano",
+      "date": "2027-03-06",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "",
+      "about": "hotell-circulo-mexicano"
+    },
+    {
+      "id": "frist-pujol",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Siste frist for å avbestille eller endre Pujol",
+      "date": "2027-03-08",
+      "time": "18:30",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Senere avbestilling, eller å ikke møte opp, koster $2 000 per person.",
+      "about": "taco-bar-pujol"
     },
     {
       "id": "fly-am1545",
@@ -172,8 +300,31 @@
       "lng": -97.08862,
       "ref": "",
       "url": "",
-      "cost": "US$ 474,10 for to (237,05 per person), betalt",
+      "cost": {
+        "amount": 474.1,
+        "currency": "USD",
+        "paid": true,
+        "note": "For to (237,05 per person)"
+      },
       "note": "Aeroméxico. Tidene ble endret 29. nov (var 12:43–14:14). Premium Economy, sete 6E og 6F."
+    },
+    {
+      "id": "oppgave-sen-utsjekk-circulo",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Be om sen utsjekk eller bagasjeoppbevaring på Círculo Mexicano",
+      "date": "2027-03-09",
+      "time": "15:00",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Utsjekk 10. mars kl. 12:00, flyet hjem går 22:30. Spør senest ved innsjekk.",
+      "about": "hotell-circulo-mexicano"
     },
     {
       "id": "hotell-circulo-mexicano",
@@ -189,7 +340,12 @@
       "lng": -99.13285,
       "ref": "5748132573",
       "url": "",
-      "cost": "US$ 288,60, betales på hotellet",
+      "cost": {
+        "amount": 288.6,
+        "currency": "USD",
+        "paid": false,
+        "note": "Betales på hotellet"
+      },
       "note": "Booking.com. Frokost inkludert. Gratis avbestilling til 6. mars 2027.\nUtsjekk 12:00, men flyet hjem går 22:30 – spør om sen utsjekk eller bagasjeoppbevaring."
     },
     {
@@ -207,7 +363,10 @@
       "ref": "12822",
       "url": "",
       "cost": "",
-      "note": "OpenTable, bord for 2. 8 retter, omakase-stil, ca. 3 timer. Bordet holdes bare i 15 minutter.\nIkke shorts eller sportsklær. Gi beskjed om matallergier på forhånd.\nAvbestill eller endre senest 24 timer før. Senere avbestilling eller å ikke møte opp koster $2 000 per person (kortet er registrert hos OpenTable)."
+      "note": "OpenTable, bord for 2. 8 retter, omakase-stil, ca. 3 timer. Bordet holdes bare i 15 minutter.\nIkke shorts eller sportsklær. Gi beskjed om matallergier på forhånd.\nAvbestill eller endre senest 24 timer før. Senere avbestilling eller å ikke møte opp koster $2 000 per person (kortet er registrert hos OpenTable).",
+      "pack": [
+        "Pent antrekk – ikke shorts eller sportsklær"
+      ]
     },
     {
       "id": "fly-am7",

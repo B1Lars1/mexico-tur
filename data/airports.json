@@ -1,0 +1,50 @@
+{
+  "KRS": {
+    "name": "Kristiansand lufthavn Kjevik",
+    "city": "Kristiansand",
+    "lat": 58.20422,
+    "lng": 8.08537,
+    "tz": "Europe/Oslo",
+    "country": "NO"
+  },
+  "AMS": {
+    "name": "Amsterdam Schiphol",
+    "city": "Amsterdam",
+    "lat": 52.31047,
+    "lng": 4.76828,
+    "tz": "Europe/Amsterdam",
+    "country": "NL"
+  },
+  "LHR": {
+    "name": "London Heathrow",
+    "city": "London",
+    "lat": 51.47002,
+    "lng": -0.45429,
+    "tz": "Europe/London",
+    "country": "GB"
+  },
+  "MEX": {
+    "name": "Aeropuerto Internacional de la Ciudad de México (AICM)",
+    "city": "Mexico by",
+    "lat": 19.42265,
+    "lng": -99.07778,
+    "tz": "America/Mexico_City",
+    "country": "MX"
+  },
+  "OAX": {
+    "name": "Aeropuerto Internacional de Oaxaca",
+    "city": "Oaxaca",
+    "lat": 17.00082,
+    "lng": -96.7219,
+    "tz": "America/Mexico_City",
+    "country": "MX"
+  },
+  "PXM": {
+    "name": "Aeropuerto Internacional de Puerto Escondido",
+    "city": "Puerto Escondido",
+    "lat": 15.87631,
+    "lng": -97.08862,
+    "tz": "America/Mexico_City",
+    "country": "MX"
+  }
+}

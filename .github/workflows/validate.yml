@@ -1,24 +1,52 @@
-name: Valider plan
+name: Oppdater plan
+
+# Validerer data/plan.json og lager det som avledes av den:
+# ruter (data/routes.json), klimanormaler (data/klima.json) og kalender.ics.
+# Ved push til main committes endrede filer tilbake, så Pages alltid er i takt med planen.
 
 on:
   push:
     paths:
       - 'data/plan.json'
-      - 'scripts/validate.js'
+      - 'data/airports.json'
+      - 'js/core.js'
+      - 'scripts/**'
       - '.github/workflows/validate.yml'
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: oppdater-plan-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  validate:
+  oppdater:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Valider data/plan.json
         run: node scripts/validate.js
+      - name: Ruter, klima og kalender
+        run: node scripts/oppdater.js
+      - name: Commit genererte filer
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add data/routes.json data/klima.json kalender.ics
+          if git diff --cached --quiet; then
+            echo "Ingen endringer i genererte filer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oppdater ruter, klima og kalender fra planen"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

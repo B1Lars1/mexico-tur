@@ -1,0 +1,93 @@
+{
+  "note": "Generert av scripts/routes.js. Ikke rediger for hånd. Ruter: routing.openstreetmap.de, © OpenStreetMap-bidragsytere.",
+  "routes": {
+    "19.42265,-99.07778>19.41058,-99.17666": {
+      "from": "Aeropuerto Internacional de la Ciudad de México (AICM)",
+      "to": "Casa Luciana Condesa",
+      "mode": "car",
+      "m": 12527,
+      "s": 1001,
+      "geom": "kgpuBhav{QJ`@^VxHpAv@ZOb@N`AgBzD_@zC}DvHAhAXp@fH|D^l@h]zQfd@`TkCf`@q@hGCvAlCrNtQdyAT~DH~U~Gtp@bDvP\\bDDzCsD`cBOns@FzD\\rC|BvL|FhXNxAdGxTxBbO{`@pG_Dx@g@n@_P`a@wHcDN["
+    },
+    "19.41058,-99.17666>19.42265,-99.07778": {
+      "from": "Casa Luciana Condesa",
+      "to": "Aeropuerto Internacional de la Ciudad de México (AICM)",
+      "mode": "car",
+      "m": 12589,
+      "s": 907,
+      "geom": "ucnuBxli|QjHiQNI?YfBoEpEc@v@UfCWp@@~Ag@vLmBLw@AsES}Cf@{At@e@tQyC}AeIY_DeAYo@qBa@m@kCqKwH__@WyB?ot@rCwwAb@eOGgDa@sDeD{PkGom@OgEAeQOcDaSe`BNgGy@wGd@kGX{@PqBxAcSC}@c@m@{d@oTmg@_Xa@e@So@Ci@Jm@pEmItB{C`AmB`@GZWN_AEU_@a@}@GgAq@q@u@}E}Be@Gg@N[b@Al@"
+    },
+    "17.00082,-96.72190>17.06771,-96.71592": {
+      "from": "Aeropuerto Internacional de Oaxaca",
+      "to": "City Centro by Marriott Oaxaca",
+      "mode": "car",
+      "m": 9382,
+      "s": 771,
+      "geom": "knwfBp}imQv@MfAm@\\s@LkASOoE_A_@i@TqGa@aGa@wQQ_Am@yAmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
+    },
+    "17.06771,-96.71592>17.06530,-96.72238": {
+      "from": "City Centro by Marriott Oaxaca",
+      "to": "Middag på Casa Oaxaca El Restaurante",
+      "mode": "foot",
+      "m": 940,
+      "s": 755,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAEvB"
+    },
+    "17.06771,-96.71592>16.98042,-96.72672": {
+      "from": "City Centro by Marriott Oaxaca",
+      "to": "Lunsj på Alfonsina",
+      "mode": "car",
+      "m": 11466,
+      "s": 991,
+      "geom": "gpdgB|yhmQiHa@VeKzUbBjUs@dBSpNmElAOzJVRH`Kb@vAQzCC~D`@TExKr@nc@tD|AAjBm@hY{RpAi@fAA`BVrQxKlAb@|D|B^FvYaRdFqCrDaArDIbv@xKtZtD`Ob@`m@p@v@PvAf@l@`@l@v@h@zAPzB\\zTfj@nKp@^r@fApE`CbHhFdDNvbArO]`BL@Kn@_@~@aAO"
+    },
+    "17.06771,-96.71592>17.00082,-96.72190": {
+      "from": "City Centro by Marriott Oaxaca",
+      "to": "Aeropuerto Internacional de Oaxaca",
+      "mode": "car",
+      "m": 9188,
+      "s": 821,
+      "geom": "gpdgB|yhmQiHa@VeKzUbBjUs@dBSpNmElAOzJVRH`Kb@vAQzCC~D`@TExKr@nc@tD|AAjBm@hY{RpAi@fAA`BVrQxKlAb@|D|B^FvYaRdFqCrDaArDIbv@xKtZtD`Ob@`m@p@|A^~Az@`@d@t@lBLbAh@x\\SxCu@jEAh@f@l@v@NbA@"
+    },
+    "15.87631,-97.08862>15.84307,-97.04980": {
+      "from": "Aeropuerto Internacional de Puerto Escondido",
+      "to": "Casa Joseph Zicatela",
+      "mode": "car",
+      "m": 6988,
+      "s": 863,
+      "geom": "gp{_BbuqoQdH`BtPgk@bFgR{F}AxMaf@j`@mHxDqIn@}DAuDqBwTo@mLL_CVkAtA{DfAwB`A}@z@c@nD}@|CmAnHwEb_@}ZrBsAxA_BpR{OpTiRr@lBy@r@|I~R"
+    },
+    "15.84307,-97.04980>15.87631,-97.08862": {
+      "from": "Casa Joseph Zicatela",
+      "to": "Aeropuerto Internacional de Puerto Escondido",
+      "mode": "car",
+      "m": 6992,
+      "s": 851,
+      "geom": "iku_B~`joQ}I_Sx@s@s@mBPQGMcpAbfAqEtCaGdCkD`AgBvA{ClHa@tBGzA?t@tCx^w@d@a@`Bg@v@uJfC`DzRuQh^iYpgAeKaCqB~GeHaB"
+    },
+    "19.42265,-99.07778>19.43514,-99.13285": {
+      "from": "Aeropuerto Internacional de la Ciudad de México (AICM)",
+      "to": "Círculo Mexicano",
+      "mode": "car",
+      "m": 8110,
+      "s": 940,
+      "geom": "kgpuBhav{QJ`@^VxHpAv@ZOb@@^L`@ZTp@Dj@]bCrAuCjEyFdDuA~AgW~h@kQv]mGrPe\\ly@gBnIm@dBkAjA_DtAwGh@u@RcA`A]tAOdF`OnA`@TqBzVaGjgA}Epq@hV`BXwEkFSZqE"
+    },
+    "19.43514,-99.13285>19.43229,-99.19466": {
+      "from": "Círculo Mexicano",
+      "to": "Pujol – Taco Bar",
+      "mode": "car",
+      "m": 7357,
+      "s": 817,
+      "geom": "y{ruBl{`|QkBtXoBhV{B`TeC~PrFpJnArDzBfErGnQaKnuAKbAsBlHLpBtO|IdBdKFjBrIri@wInCuDdvATTVOHwCxGJ"
+    },
+    "19.43514,-99.13285>19.42265,-99.07778": {
+      "from": "Círculo Mexicano",
+      "to": "Aeropuerto Internacional de la Ciudad de México (AICM)",
+      "mode": "car",
+      "m": 8414,
+      "s": 867,
+      "geom": "y{ruBl{`|Q[pEsr@mFb@eK^iTpAwYt@cB`CgCnQqOdBgBPuA~@qWbAiONqIZgDXi@z@k@jGg@xAa@jCoAx@}@d@mA|BgKzd@ikAzCwFtc@m~@`AwAr@m@pF}C`HsKc@O{B~DcCwA?cA_@a@}@GgAq@q@u@}E}Be@Gg@N[b@Al@"
+    }
+  }
+}

@@ -1,9 +1,12 @@
-/* Mexico-tur: reiseplan med tidslinje og kart.
-   Leser data/plan.json. Alle tider er lokal tid på stedet og konverteres aldri. */
+/* Mexico-tur: reiseplan med tidslinje, kart som følger rullingen, huskeliste, pakkeliste,
+   budsjett og nyttig info. Leser data/plan.json (+ airports, routes, klima).
+   Alle tider i planen er lokal tid på stedet. */
 'use strict';
 
 (function () {
-  // ---------- Konstanter ----------
+  const C = window.TripCore;
+
+  // ---------- Ikoner (SVG, ingen emoji) ----------
   const SVG = {
     fly: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
     hotell: 'M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z',
@@ -11,55 +14,66 @@
     aktivitet: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
     transport: 'M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z',
     annet: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+    oppgave: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
     map: 'M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z',
     link: 'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
     out: 'M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z',
     land: 'M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49s7.12-1.9 16.57-4.43c.81-.23 1.28-1.05 1.07-1.85z',
+    walk: 'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7',
+    car: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z',
+    moon: 'M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z',
+    clock: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+    plan: 'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
+    bag: 'M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9.5 18H8V9h1.5v9zm3.25 0h-1.5V9h1.5v9zm.75-12h-3V3.5h3V6zM16 18h-1.5V9H16v9z',
+    money: 'M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z',
+    info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+    taxi: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9v2H6.5c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z',
+    radar: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+    near: 'M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+    close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+    sunrise: 'M12 6l-4 4h3v4h2v-4h3zM3 18h18v2H3z',
+    sunset: 'M12 14l4-4h-3V6h-2v4H8zM3 18h18v2H3z',
+    cal: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z',
+    download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+    check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
   };
-  const TYPES = {
-    fly: 'Fly',
-    hotell: 'Hotell',
-    restaurant: 'Restaurant',
-    aktivitet: 'Aktivitet',
-    transport: 'Transport',
-    annet: 'Annet',
+  const WX = {
+    sun: '<circle cx="12" cy="12" r="4.2"/><g stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g>',
+    part: '<circle cx="9" cy="9" r="3.6"/><g stroke-width="1.8" stroke-linecap="round"><path d="M9 2.4v1.6M2.4 9h1.6M4.3 4.3l1.1 1.1M13.7 4.3l-1.1 1.1"/></g><path d="M8 20h9.5a3.5 3.5 0 000-7 5 5 0 00-9.6 1.2A2.9 2.9 0 008 20z" class="wx-cloud"/>',
+    cloud: '<path d="M6.5 19h11a4 4 0 00.4-8 6 6 0 00-11.6 1.6A3.2 3.2 0 006.5 19z" class="wx-cloud"/>',
+    rain: '<path d="M6.5 15h11a4 4 0 00.4-8 6 6 0 00-11.6 1.6A3.2 3.2 0 006.5 15z" class="wx-cloud"/><g stroke-width="1.8" stroke-linecap="round" class="wx-rain"><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></g>',
+    storm: '<path d="M6.5 14h11a4 4 0 00.4-8 6 6 0 00-11.6 1.6A3.2 3.2 0 006.5 14z" class="wx-cloud"/><path d="M12.5 14l-2.5 4.5h2.4L11 23l4.5-6h-2.6l1.6-3z" class="wx-bolt"/>',
+    fog: '<g stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></g>',
   };
-  const TYPE_KEYS = Object.keys(TYPES);
+  const TYPES = C.TYPES;
+  const TYPE_KEYS = C.TYPE_KEYS.filter((t) => t !== 'oppgave');
   const WD_SHORT = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'];
   const WD_LONG = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'];
   const MON_SHORT = ['jan.', 'feb.', 'mars', 'apr.', 'mai', 'juni', 'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.'];
   const MON_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
-  const STORE_DAY = 'mexico-tur:dag';
-  const MEXICO = { center: [23.6, -102.5], zoom: 4 };
   const REPO = 'https://github.com/B1Lars1/mexico-tur';
+  const APP_URL = 'https://b1lars1.github.io/mexico-tur/';
+  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret' };
 
   const $ = (id) => document.getElementById(id);
   const ico = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG[name]}"/></svg>`;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privat modus */ } },
+  };
 
-  // ---------- Dato og tid (ingen tidssonekonvertering) ----------
-  const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-  const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-  function utc(s) {
-    const m = DATE_RE.exec(s || '');
-    if (!m) return NaN;
-    const y = +m[1], mo = +m[2], d = +m[3];
-    const t = Date.UTC(y, mo - 1, d);
-    const dt = new Date(t);
-    return dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? t : NaN;
-  }
-  const isDate = (s) => !isNaN(utc(s));
-  const isTime = (s) => TIME_RE.test(s || '');
-  const addDays = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
-  const diffDays = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
-  const parts = (s) => { const d = new Date(utc(s)); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() }; };
+  // ---------- Tid ----------
+  // ?nå=2027-02-27T19:30-06:00 lar deg se appen som om det var et annet tidspunkt (for testing).
+  const NOW_OVERRIDE = (() => { const v = new URLSearchParams(location.search).get('nå') || new URLSearchParams(location.search).get('naa'); const t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t - Date.now(); })();
+  const now = () => Date.now() + (NOW_OVERRIDE || 0);
+  const parts = (s) => { const d = new Date(C.utc(s)); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() }; };
   const fmtShort = (s) => { const p = parts(s); return `${WD_SHORT[p.wd]} ${p.d}. ${MON_SHORT[p.m]}`; };
   const fmtLong = (s) => { const p = parts(s); return `${WD_LONG[p.wd]} ${p.d}. ${MON_LONG[p.m]}`; };
-  const pad = (n) => String(n).padStart(2, '0');
-  function nowLocal() {
-    const n = new Date();
-    return { date: `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`, time: `${pad(n.getHours())}:${pad(n.getMinutes())}` };
-  }
+  const fmtDay = (s) => { const p = parts(s); return `${p.d}. ${MON_SHORT[p.m]}`; };
   function fmtRange(a, b) {
     const pa = parts(a), pb = parts(b);
     if (a === b) return `${pa.d}. ${MON_LONG[pa.m]} ${pa.y}`;
@@ -67,466 +81,390 @@
     if (pa.y === pb.y) return `${pa.d}. ${MON_LONG[pa.m]} – ${pb.d}. ${MON_LONG[pb.m]} ${pb.y}`;
     return `${pa.d}. ${MON_LONG[pa.m]} ${pa.y} – ${pb.d}. ${MON_LONG[pb.m]} ${pb.y}`;
   }
-  function relDay(d) {
-    const t = nowLocal().date;
-    const n = diffDays(t, d);
-    if (n === 0) return 'i dag';
-    if (n === 1) return 'i morgen';
-    return fmtShort(d);
+  // «I dag» der man er etter planen: tidssonen til det siste som har startet (eller landet).
+  // Før og etter turen: telefonens tidssone.
+  function tzNow() {
+    const t = now(), r = state.model && state.model.range;
+    const phone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!r || t < C.zoned(r.start, '00:00', C.HOME_TZ) || t >= C.zoned(C.addDays(r.end, 1), '00:00', C.HOME_TZ)) return phone;
+    let best = null, bestAt = -Infinity;
+    state.model.items.forEach((it) => {
+      if (it.type === 'oppgave' || !it.tz) return;
+      if (it.type === 'fly' && it.endAt <= t && it.endAt > bestAt) { best = it.endTz; bestAt = it.endAt; }
+      else if (it.startAt <= t && it.startAt > bestAt) { best = it.tz; bestAt = it.startAt; }
+    });
+    return best || phone;
   }
-
-  // ---------- Avstand ----------
-  function km(a, b) {
-    const R = 6371, rad = Math.PI / 180;
-    const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
+  function today() { return C.wall(now(), tzNow()).date; }
+  function fmtDur(min) {
+    const m = Math.round(min);
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60), r = m % 60;
+    if (h < 48) return r ? `${h} t ${r} min` : `${h} t`;
+    return `${Math.round(m / 1440)} dager`;
   }
-  function fmtDist(k) {
-    if (k < 1) return `${Math.max(10, Math.round(k * 100) * 10)} m`;
+  function untilText(ms) {
+    if (ms <= 0) return 'nå';
+    const min = ms / 60000;
+    if (min < 1) return 'om under ett minutt';
+    if (min < 36 * 60) return `om ${fmtDur(min)}`;
+    return `om ${Math.round(min / 1440)} dager`;
+  }
+  // Hjemme-tid (Norge) for et lokalt klokkeslett
+  function homeTime(date, time, tz) {
+    if (!date || !time || !tz || tz.startsWith('Europe/')) return '';
+    const e = C.zoned(date, time, tz);
+    const w = C.wall(e, C.HOME_TZ);
+    const shift = C.diffDays(date, w.date);
+    return `${w.time}${shift > 0 ? ' +1' : shift < 0 ? ' −1' : ''}`;
+  }
+  function fmtKm(k) {
+    if (k < 1) return `${Math.max(50, Math.round(k * 20) * 50)} m`;
     if (k < 10) return `${k.toFixed(1).replace('.', ',')} km`;
     return `${Math.round(k).toLocaleString('nb-NO')} km`;
   }
+  const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  // ---------- Google Maps ----------
-  const gQuery = (it) => (it.hasPos ? `${it.lat},${it.lng}` : [it.title, it.place].filter(Boolean).join(', '));
-  const gSearch = (it) => 'https://www.google.com/maps/search/?api=1&query=' + (it.hasPos ? gQuery(it) : encodeURIComponent(gQuery(it)));
-  function gRoute(points) {
-    const q = (it) => encodeURIComponent(gQuery(it));
-    if (!points.length) return null;
-    if (points.length === 1) return { url: `https://www.google.com/maps/dir/?api=1&destination=${q(points[0])}`, cut: false };
-    const origin = points[0], dest = points[points.length - 1];
-    const mid = points.slice(1, -1);
-    const way = mid.slice(0, 9);
-    let url = `https://www.google.com/maps/dir/?api=1&origin=${q(origin)}&destination=${q(dest)}`;
-    if (way.length) url += '&waypoints=' + way.map(q).join('%7C');
-    return { url, cut: mid.length > 9 };
-  }
-
-  // ---------- Data ----------
+  // ---------- Tilstand ----------
   const state = {
-    trip: { name: '', start: '', end: '' },
-    items: [],
-    byId: new Map(),
-    hotels: [],
-    days: [],
-    day: 'all',
-    types: new Set(TYPE_KEYS),
-    q: '',
-    active: null,
+    model: null, routes: {}, klima: {}, wx: {},
+    q: '', types: new Set(TYPE_KEYS),
+    tab: 'plan', map: null, focusEl: null, nearPos: null,
   };
 
-  function str(v) { return v == null ? '' : String(v).trim(); }
-  function num(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
+  // ---------- Etappe-tekst ----------
+  function legInfo(target) {
+    const leg = state.model.legFor(target);
+    if (!leg) return null;
+    const t = C.legTravel(leg, state.routes);
+    const min = C.roundTravel(t);
+    let leave = '';
+    if (leg.arriveBy) leave = C.fromMin(C.toMin(leg.arriveBy.time) - min);
+    return { leg, t, min, leave };
   }
-  function normalize(raw, i) {
-    const it = {
-      id: str(raw.id) || `punkt-${i + 1}`,
-      type: TYPES[raw.type] ? raw.type : 'annet',
-      status: raw.status === 'ide' ? 'ide' : 'booket',
-      title: str(raw.title) || '(uten tittel)',
-      date: isDate(str(raw.date)) ? str(raw.date) : '',
-      time: isTime(str(raw.time)) ? str(raw.time) : '',
-      end: isDate(str(raw.end)) ? str(raw.end) : '',
-      endTime: isTime(str(raw.endTime)) ? str(raw.endTime) : '',
-      place: str(raw.place),
-      lat: num(raw.lat),
-      lng: num(raw.lng),
-      ref: str(raw.ref),
-      url: /^https?:\/\//i.test(str(raw.url)) ? str(raw.url) : '',
-      cost: str(raw.cost),
-      note: str(raw.note),
-    };
-    it.hasPos = it.lat !== null && it.lng !== null && Math.abs(it.lat) <= 90 && Math.abs(it.lng) <= 180 && !(it.lat === 0 && it.lng === 0);
-    if (it.end && it.date && it.end < it.date) it.end = '';
-    it.search = fold([it.title, it.place, it.note, it.ref, it.cost, TYPES[it.type], it.status === 'ide' ? 'idé' : 'booket'].join(' '));
-    return it;
-  }
-  function fold(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-
-  function load(plan) {
-    const trip = plan && typeof plan.trip === 'object' && plan.trip ? plan.trip : {};
-    state.trip = { name: str(trip.name), start: isDate(str(trip.start)) ? str(trip.start) : '', end: isDate(str(trip.end)) ? str(trip.end) : '' };
-    const raw = Array.isArray(plan && plan.items) ? plan.items : [];
-    const seen = new Set();
-    state.items = raw.filter((r) => r && typeof r === 'object').map(normalize).map((it) => {
-      while (seen.has(it.id)) it.id += '-x';
-      seen.add(it.id);
-      return it;
-    });
-    state.byId = new Map(state.items.map((it) => [it.id, it]));
-    state.hotels = state.items.filter((it) => it.type === 'hotell' && it.date);
-    state.days = computeDays();
-  }
-
-  function computeDays() {
-    let { start, end } = state.trip;
-    const dates = [];
-    state.items.forEach((it) => {
-      if (it.date) dates.push(it.date);
-      if (it.type === 'hotell' && it.end) dates.push(it.end);
-    });
-    dates.sort();
-    if (dates.length) {
-      if (!start || dates[0] < start) start = dates[0];
-      if (!end || dates[dates.length - 1] > end) end = dates[dates.length - 1];
-    }
-    if (!start && end) start = end;
-    if (start && !end) end = start;
-    if (!start) return [];
-    const n = Math.min(diffDays(start, end), 180);
-    const out = [];
-    for (let i = 0; i <= n; i++) out.push(addDays(start, i));
-    return out;
-  }
-
-  // Turens ytre datoer for nedtelling og dagnummer
-  function tripRange() {
-    if (!state.days.length) return null;
-    return { start: state.trip.start || state.days[0], end: state.trip.end || state.days[state.days.length - 1] };
-  }
-
-  // ---------- Hotell og dagens innhold ----------
-  const hotelEnd = (h) => (h.end && h.end > h.date ? h.end : addDays(h.date, 1));
-  const hotelsForNight = (d) => state.hotels.filter((h) => h.date <= d && d < hotelEnd(h));
-  const nightHotel = (d) => { const hs = hotelsForNight(d); return hs.find((h) => h.hasPos) || hs[0] || null; };
-  const morningHotel = (d) => nightHotel(addDays(d, -1));
-
-  const END_LABEL = { hotell: 'Utsjekk', fly: 'Ankomst' };
-
-  // Alle oppføringer på dag d, sortert på klokkeslett (uten tid først)
-  function dayEntries(d) {
-    const list = [];
-    state.items.forEach((it) => {
-      // Hotellinnsjekk uten klokkeslett sorteres sist på dagen
-      if (it.date === d) list.push({ kind: 'item', it, time: it.time, sort: it.time || (it.type === 'hotell' ? '99' : '') });
-      else if (it.date && it.end === d && it.date < d) list.push({ kind: 'end', it, time: it.endTime, sort: it.endTime });
-    });
-    list.sort((a, b) => a.sort.localeCompare(b.sort) || (a.kind === 'end' ? -1 : 0) - (b.kind === 'end' ? -1 : 0) || a.it.title.localeCompare(b.it.title, 'nb'));
-    return list;
-  }
-
-  // Ruten for en dag: hotellet om morgenen, stoppene i tidsrekkefølge, hotellet om kvelden
-  function dayPlan(d) {
-    const entries = dayEntries(d);
-    const morning = morningHotel(d);
-    const night = nightHotel(d);
-    const route = [];
-    const push = (it) => {
-      if (!it.hasPos && !it.place) return;
-      const last = route[route.length - 1];
-      if (last && (last.id === it.id || (last.hasPos && it.hasPos && last.lat === it.lat && last.lng === it.lng))) return;
-      route.push(it);
-    };
-    if (morning) push(morning);
-    let num = 0;
-    const numbers = new Map();
-    entries.forEach((e) => {
-      if (e.kind === 'end' && e.it.type !== 'hotell') return; // slutt på leiebil e.l. er ikke et stopp
-      if (e.it.type === 'fly' && e.kind === 'end') return;
-      push(e.it);
-      if (e.kind === 'item' && e.it.type !== 'hotell' && e.it.hasPos) numbers.set(e.it.id, ++num);
-    });
-    if (night) push(night);
-    // Hvilket hotell gjelder for hver oppføring (for avstand)
-    let checkinIdx = night ? entries.findIndex((e) => e.kind === 'item' && e.it.id === night.id) : -1;
-    const hotelFor = (idx) => {
-      if (morning && night && morning.id !== night.id) return checkinIdx >= 0 && idx < checkinIdx ? morning : night;
-      return night || morning;
-    };
-    const hotelIds = new Set([morning, night].filter(Boolean).map((h) => h.id));
-    return { entries, morning, night, route, numbers, hotelFor, hotelIds };
+  function legHtml(target) {
+    const L = legInfo(target);
+    if (!L) return '';
+    const { leg, t, min, leave } = L;
+    const fromName = leg.from.airport ? `flyplassen (${leg.from.airport})` : leg.from.title;
+    const how = t.mode === 'foot' ? `${min} min gange` : `ca. ${min} min med taxi`;
+    const what = leg.arriveBy && leg.arriveBy.what === 'avgang'
+      ? `Vær på flyplassen ${leg.arriveBy.buffer >= 180 ? '3 timer' : '1½ time'} før avgang`
+      : '';
+    return `<div class="leg mode-${t.mode}">
+      ${ico(t.mode === 'foot' ? 'walk' : 'car')}
+      <span class="leg-main"><strong>${esc(how)}</strong> fra ${esc(fromName)} · ${esc(fmtKm(t.km))}${t.estimated ? ' (anslag)' : ''}</span>
+      ${leave ? `<span class="leave">Dra senest <strong>${esc(leave)}</strong>${what ? `<small>${esc(what)}</small>` : ''}</span>` : ''}
+    </div>`;
   }
 
   // ---------- Filter ----------
   function matches(it) {
-    if (!state.types.has(it.type)) return false;
+    if (it.type !== 'oppgave' && !state.types.has(it.type)) return false;
     if (!state.q) return true;
-    return fold(state.q).split(/\s+/).every((w) => it.search.includes(w));
+    return C.fold(state.q).split(/\s+/).every((w) => it.search.includes(w));
   }
   const filtering = () => state.q !== '' || state.types.size !== TYPE_KEYS.length;
 
-  // ---------- Kart ----------
-  let map = null, layer = null;
-  const markers = new Map();
-
-  function initMap() {
-    if (!window.L) {
-      $('map').innerHTML = '<p style="padding:16px">Kartet kunne ikke lastes. Sjekk nettforbindelsen.</p>';
-      return;
-    }
-    map = L.map('map', { zoomControl: true, tap: true }).setView(MEXICO.center, MEXICO.zoom);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bidragsytere',
-    }).addTo(map);
-    layer = L.layerGroup().addTo(map);
-  }
-
-  function markerIcon(it, opt) {
-    const o = opt || {};
-    const cls = ['mk', 't-' + it.type];
-    let inner;
-    let size = 28;
-    if (o.hotel) { cls.push('mk-hotel'); inner = 'H'; size = 34; }
-    else if (o.num != null) inner = String(o.num);
-    else inner = `<svg viewBox="0 0 24 24"><path d="${SVG[it.type]}"/></svg>`;
-    if (o.hollow) cls.push('mk-hollow');
-    if (o.small) { cls.push('mk-small'); size = 18; inner = ''; }
-    return L.divIcon({ className: '', html: `<div class="${cls.join(' ')}" data-mk="${esc(it.id)}">${inner}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2] });
-  }
-
-  function popupHtml(it) {
-    const when = it.date ? `${fmtShort(it.date)}${it.time ? ' kl. ' + it.time : ''}` : 'Uten dato';
-    return `<strong>${esc(it.title)}</strong><span class="pm">${esc(TYPES[it.type])} · ${esc(when)}${it.status === 'ide' ? ' · idé' : ''}</span>${it.place ? `<br>${esc(it.place)}` : ''}`;
-  }
-
-  function addMarker(it, opt) {
-    if (!it.hasPos || markers.has(it.id)) return null;
-    const m = L.marker([it.lat, it.lng], { icon: markerIcon(it, opt), zIndexOffset: (opt && opt.z) || 0, title: it.title, keyboard: true });
-    m.bindPopup(popupHtml(it));
-    m.on('click', () => highlight(it.id, { fromMap: true }));
-    m.addTo(layer);
-    markers.set(it.id, m);
-    return m;
-  }
-
-  function fit(points) {
-    if (!map) return;
-    let ll = points.filter((p) => p.hasPos).map((p) => [p.lat, p.lng]);
-    // Flyplasser utenfor Mexico skal ikke dra kartet ut til hele verden
-    const inMx = ll.filter(([a, b]) => a >= 14.3 && a <= 32.8 && b >= -118.5 && b <= -86.5);
-    if (inMx.length) ll = inMx;
-    if (!ll.length) { map.setView(MEXICO.center, MEXICO.zoom); return; }
-    if (ll.length === 1) { map.setView(ll[0], 14); return; }
-    map.fitBounds(L.latLngBounds(ll), { padding: [30, 30], maxZoom: 15 });
-  }
-
-  function renderMap() {
-    if (!map) return;
-    layer.clearLayers();
-    markers.clear();
-    const undated = state.items.filter((it) => !it.date && matches(it));
-    const key = [];
-    if (state.day === 'all') {
-      const dated = state.items.filter((it) => it.date && matches(it));
-      dated.filter((it) => it.type === 'hotell').forEach((it) => addMarker(it, { hotel: true, z: 500 }));
-      dated.forEach((it) => addMarker(it, {}));
-      undated.forEach((it) => addMarker(it, { hollow: true, z: -100 }));
-      fit(dated.concat(undated));
-      if (dated.some((it) => it.hasPos && it.type === 'hotell')) key.push('H = hotell');
-    } else {
-      const p = dayPlan(state.day);
-      const line = p.route.filter((it) => it.hasPos).map((it) => [it.lat, it.lng]);
-      if (line.length > 1) {
-        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        L.polyline(line, { color: dark ? '#8db2ff' : '#0047ab', weight: 3, opacity: .8, dashArray: '8 6', lineCap: 'round', interactive: false }).addTo(layer);
-      }
-      [p.morning, p.night].forEach((h) => { if (h) addMarker(h, { hotel: true, z: 500 }); });
-      p.entries.forEach((e) => {
-        if (e.kind !== 'item' || !matches(e.it)) return;
-        if (e.it.type === 'hotell') addMarker(e.it, { hotel: true, z: 500 });
-        else addMarker(e.it, { num: p.numbers.get(e.it.id), hollow: false, z: 200 });
-      });
-      undated.forEach((it) => addMarker(it, { hollow: true, small: true, z: -200 }));
-      const focus = p.route.concat(p.entries.map((e) => e.it));
-      if (focus.some((it) => it.hasPos)) fit(focus);
-      else fit(state.items.filter((it) => it.date));
-      if (p.numbers.size) key.push('Tallene viser rekkefølgen');
-      if (p.morning || p.night) key.push('H = hotell');
-    }
-    if (undated.some((it) => it.hasPos)) key.push('hule punkter er idéer uten dato');
-    $('map-key').textContent = key.length ? key.join(' · ').replace(/^./, (c) => c.toUpperCase()) + '.' : '';
-  }
-
-  // ---------- Markering ----------
-  function highlight(id, opt) {
-    const o = opt || {};
-    state.active = id;
-    document.querySelectorAll('.is-active').forEach((el) => el.classList.remove('is-active'));
-    document.querySelectorAll('.mk-active').forEach((el) => el.classList.remove('mk-active'));
-    const cards = document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`);
-    cards.forEach((el) => el.classList.add('is-active'));
-    const mkEl = document.querySelector(`[data-mk="${CSS.escape(id)}"]`);
-    if (mkEl) mkEl.classList.add('mk-active');
-    if (o.fromMap) {
-      const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`) || cards[0];
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      const m = markers.get(id);
-      if (m && map) {
-        map.setView(m.getLatLng(), Math.max(map.getZoom(), 15), { animate: true });
-        m.openPopup();
-        const r = $('map').getBoundingClientRect();
-        const visible = r.bottom > 60 && r.top < window.innerHeight - 60;
-        if (!visible) $('map-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-  }
-
-  // ---------- Kort ----------
-  function badge(it) {
-    return `<span class="badge t-${it.type}"><span class="badge-ico"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="${SVG[it.type]}"/></svg></span>${esc(TYPES[it.type])}</span>`;
-  }
-
-  function metaLine(it) {
-    if (it.type === 'fly') {
-      if (!it.time && !it.endTime) return '';
-      let s = `Avgang ${it.time || '?'} → ankomst ${it.endTime || '?'}`;
-      if (it.end && it.date && it.end !== it.date) {
-        const n = diffDays(it.date, it.end);
-        s += n === 1 ? ' (+1 dag)' : ` (${fmtShort(it.end)})`;
-      }
-      return s;
-    }
-    if (it.type === 'hotell') {
-      const bits = [];
-      if (it.time) bits.push(`Innsjekk ${it.time}`);
-      if (it.date && it.end) {
-        const n = diffDays(it.date, it.end);
-        bits.push(n === 1 ? '1 natt' : `${n} netter`);
-        bits.push(`utsjekk ${fmtShort(it.end)}${it.endTime ? ' kl. ' + it.endTime : ''}`);
-      }
-      return bits.join(' · ');
-    }
-    if (it.end && it.date && it.end !== it.date) return `Til ${fmtShort(it.end)}${it.endTime ? ' kl. ' + it.endTime : ''}`;
+  // ---------- Gjort-markering (localStorage) ----------
+  const doneMap = () => store.get(KEY.done, {});
+  const isDone = (it) => it.status === 'gjort' || !!doneMap()[it.id];
+  function deadlineClass(it) {
+    if (isDone(it) || !it.date) return '';
+    const due = C.zoned(it.date, it.time || '23:59', taskTz(it));
+    const days = (due - now()) / 864e5;
+    if (days < 0) return 'is-overdue';
+    if (days <= 3) return 'is-urgent';
+    if (days <= 14) return 'is-soon';
     return '';
   }
+  function taskTz(it) {
+    const rel = state.model.byId.get(it.about);
+    if (rel) return rel.tz;
+    return state.model.range && it.date < state.model.range.start ? C.HOME_TZ : it.tz;
+  }
+  function dueText(it) {
+    if (!it.date) return 'Uten frist';
+    const due = C.zoned(it.date, it.time || '23:59', taskTz(it));
+    const ms = due - now();
+    const when = `${fmtShort(it.date)}${it.time ? ' kl. ' + it.time : ''}`;
+    if (isDone(it)) return when;
+    if (ms < 0) return `${when} · fristen er ute`;
+    const d = Math.floor(ms / 864e5);
+    return `${when} · ${d === 0 ? 'i dag' : d === 1 ? 'i morgen' : `om ${d} dager`}`;
+  }
 
-  function distanceText(it, hotel) {
-    if (!it.hasPos || it.type === 'hotell') return '';
-    let h = hotel;
-    if (!h) {
-      // Uten dag: nærmeste hotell
-      let best = null;
-      state.hotels.forEach((x) => { if (x.hasPos) { const k = km(x, it); if (!best || k < best.k) best = { h: x, k }; } });
-      if (!best) return '';
-      return `${fmtDist(best.k)} fra ${best.h.title}`;
-    }
-    if (!h.hasPos) return '';
-    return `${fmtDist(km(h, it))} fra ${h.title}`;
+  // ---------- Kort i tidslinjen ----------
+  function badge(it) {
+    return `<span class="badge t-${it.type}">${ico(it.type)}${esc(TYPES[it.type])}</span>`;
+  }
+  function flightStatusUrl(it) {
+    const f = it.flight;
+    return f && f.no ? `https://www.flightradar24.com/data/flights/${f.carrier.toLowerCase()}${f.number}` : '';
+  }
+  function gSearch(it) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.hasPos ? `${it.lat},${it.lng}` : [it.title, it.place].filter(Boolean).join(', '));
+  }
+  function relatedTasks(it) {
+    return state.model.items.filter((x) => x.type === 'oppgave' && x.about === it.id && !isDone(x));
   }
 
   function card(it, o) {
-    const showTime = o.showTime !== false;
-    const timeTo = it.type === 'fly' ? '' : (it.endTime && (!it.end || it.end === it.date) ? `<span class="to">–${esc(it.endTime)}</span>` : '');
-    const marker = o.hotelMark ? '<span class="num hotel">H</span>' : (o.num ? `<span class="num">${o.num}</span>` : '');
-    const timeCol = showTime ? `<div class="card-time">${esc(it.time || '')}${it.time ? timeTo : ''}${marker ? `<span style="display:block">${marker}</span>` : ''}</div>` : '';
-    const meta = metaLine(it);
-    const dist = distanceText(it, o.hotel);
+    const opt = o || {};
+    const f = it.flight;
+    const tz = it.tz;
+    const time = opt.time != null ? opt.time : it.time;
+    const home = homeTime(opt.date || it.date, time, tz);
+    const marker = opt.num ? `<span class="node num t-${it.type}">${opt.num}</span>` : `<span class="node t-${it.type}">${it.type === 'hotell' ? 'H' : ico(it.type)}</span>`;
+    let meta = '';
+    if (it.type === 'fly' && f) {
+      const dur = !isNaN(it.endAt) ? fmtDur((it.endAt - it.startAt) / 60000) : '';
+      const plus = it.arrDate !== it.date ? ` <span class="plus">+${C.diffDays(it.date, it.arrDate)}</span>` : '';
+      meta = `<div class="flight">
+        <div class="fl-end"><span class="fl-code">${esc(f.from || '')}</span><span class="fl-time">${esc(it.time || '')}</span><span class="fl-city">${esc(f.fromAp ? f.fromAp.city : '')}${f.fromTerminal ? ` · T${esc(f.fromTerminal)}` : ''}</span></div>
+        <div class="fl-mid"><span class="fl-line"></span>${ico('fly')}<span class="fl-dur">${esc(dur)}</span></div>
+        <div class="fl-end r"><span class="fl-code">${esc(f.to || '')}</span><span class="fl-time">${esc(it.endTime || '–')}${plus}</span><span class="fl-city">${esc(f.toAp ? f.toAp.city : '')}${f.toTerminal ? ` · T${esc(f.toTerminal)}` : ''}</span></div>
+      </div>`;
+    } else if (it.type === 'hotell') {
+      const n = C.diffDays(it.date, it.checkout);
+      const bits = [`${n} ${n === 1 ? 'natt' : 'netter'}`];
+      if (it.time) bits.push(`innsjekk fra ${it.time}`);
+      bits.push(`utsjekk ${fmtShort(it.checkout)}${it.endTime ? ' kl. ' + it.endTime : ''}`);
+      meta = `<p class="meta">${esc(cap(bits.join(' · ')))}</p>`;
+      if (opt.late) meta += `<p class="meta late">Sen ankomst: dere lander ${esc(opt.late.endTime)} med ${esc(opt.late.flight.no || opt.late.title)}. Rommet er booket fra ${esc(fmtShort(it.date))}.</p>`;
+    } else if (it.end && it.end !== it.date) {
+      meta = `<p class="meta">Til ${esc(fmtShort(it.end))}${it.endTime ? ' kl. ' + esc(it.endTime) : ''}</p>`;
+    } else if (it.endTime) {
+      meta = `<p class="meta">${esc(it.time)}–${esc(it.endTime)}</p>`;
+    }
+    const legTarget = it.type === 'fly' ? `${it.id}:avgang` : it.type === 'hotell' ? `${it.id}:innsjekk` : it.id;
+    const leg = opt.leg === false ? '' : legHtml(legTarget);
     const facts = [];
-    if (o.showDate && it.date) facts.push(esc(fmtShort(it.date)) + (it.time ? ' kl. ' + esc(it.time) : ''));
+    if (opt.showDate && it.date) facts.push(esc(fmtShort(it.date)) + (it.time ? ' kl. ' + esc(it.time) : ''));
     if (it.ref) facts.push(`Ref. <code>${esc(it.ref)}</code>`);
-    if (it.cost) facts.push(esc(it.cost));
-    if (dist) facts.push(esc(dist));
-    const actions = [`<a href="${esc(gSearch(it))}" target="_blank" rel="noopener">${ico('map')}Google Maps</a>`];
+    if (it.cost) facts.push(esc(costText(it.cost)));
+    if (opt.dist) facts.push(esc(opt.dist));
+    const tasks = relatedTasks(it);
+    const actions = [];
+    if (it.hasPos || it.place) actions.push(`<a href="${esc(gSearch(it))}" target="_blank" rel="noopener">${ico('map')}Google Maps</a>`);
+    const dest = driverTarget(it);
+    if (dest) actions.push(`<button type="button" data-driver="${esc(it.id)}">${ico('taxi')}Vis til sjåføren</button>`);
+    if (it.type === 'fly' && flightStatusUrl(it)) actions.push(`<a href="${esc(flightStatusUrl(it))}" target="_blank" rel="noopener">${ico('radar')}Flystatus</a>`);
     if (it.url) actions.push(`<a href="${esc(it.url)}" target="_blank" rel="noopener">${ico('link')}Bookingen</a>`);
     const cls = ['card', 't-' + it.type];
-    if (!showTime) cls.push('no-time');
     if (it.status === 'ide') cls.push('is-idea');
-    if (state.active === it.id) cls.push('is-active');
-    return `<article class="${cls.join(' ')}" data-id="${esc(it.id)}" tabindex="0">
-      ${timeCol}
+    const view = opt.view || viewFor(it, opt.date || it.date);
+    return `<article class="${cls.join(' ')}" id="${esc(opt.anchor === false ? '' : it.id)}" data-id="${esc(it.id)}" data-view='${esc(JSON.stringify(view))}' tabindex="0">
+      <div class="rail">${opt.showTime === false ? '' : `<span class="t">${esc(time || '')}</span>${home ? `<span class="home" title="Klokka i Norge">${esc(home)} <abbr title="norsk tid">NO</abbr></span>` : ''}`}${marker}</div>
       <div class="card-body">
-        <div class="card-head">${badge(it)}${it.status === 'ide' ? '<span class="pill idea">Idé</span>' : ''}</div>
+        <div class="card-head">${badge(it)}${it.status === 'ide' ? '<span class="pill idea">Idé</span>' : ''}${f && f.no ? `<span class="pill">${esc(f.no)}</span>` : ''}</div>
         <h3>${esc(it.title)}</h3>
-        ${it.place ? `<p class="place">${esc(it.place)}</p>` : ''}
-        ${meta ? `<p class="meta">${esc(meta)}</p>` : ''}
+        ${it.place && it.type !== 'fly' ? `<p class="place">${esc(it.place)}</p>` : ''}
+        ${meta}
+        ${leg}
         ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
-        ${facts.length ? `<div class="facts">${facts.map((f) => `<span>${f}</span>`).join('')}</div>` : ''}
-        <div class="actions">${actions.join('')}</div>
+        ${it.pack.length ? `<p class="packnote">${ico('bag')}<span>Husk: ${esc(it.pack.join(', '))}</span></p>` : ''}
+        ${tasks.map((t) => `<p class="tasknote ${deadlineClass(t)}">${ico('oppgave')}<span>${esc(t.title)} <small>· ${esc(dueText(t))}</small></span></p>`).join('')}
+        ${facts.length ? `<div class="facts">${facts.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}
+        ${actions.length ? `<div class="actions">${actions.join('')}</div>` : ''}
       </div>
     </article>`;
   }
 
-  function endLine(it) {
-    const label = END_LABEL[it.type] || 'Slutt';
-    const icon = it.type === 'hotell' ? 'out' : it.type === 'fly' ? 'land' : it.type;
-    return `<button type="button" class="line t-${it.type}" data-id="${esc(it.id)}">
-      <span class="lt">${esc(it.endTime)}</span>
-      <span class="lx">${ico(icon)}<span>${label}: <strong>${esc(it.title)}</strong></span></span>
+  function costText(c) {
+    if (!c) return '';
+    if (c.text) return c.text;
+    const amt = c.amount != null ? C.fmtMoney(c.amount, c.currency) : '';
+    const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const status = c.paid ? 'betalt'
+      : c.paidAmount ? `${C.fmtMoney(c.paidAmount, c.currency)} betalt${c.amount ? `, ${C.fmtMoney(Math.round((c.amount - c.paidAmount) * 100) / 100, c.currency)} gjenstår` : ''}`
+      : c.note ? '' : 'ikke betalt';
+    const parts = [c.note ? low(c.note) : '', status].filter(Boolean);
+    const rest = parts.join(', ');
+    return amt ? [amt, rest].filter(Boolean).join(', ') : cap(rest);
+  }
+
+  // Hvilket kartutsnitt hører til en oppføring
+  function viewFor(it, day) {
+    if (it.type === 'fly') return { type: 'flight', id: it.id, day };
+    if (it.type === 'hotell') return { type: 'hotel', id: it.id, day, leg: `${it.id}:innsjekk` };
+    if (it.type === 'oppgave') return null;
+    if (!it.hasPos) return { type: 'day', day };
+    return { type: 'stop', id: it.id, day, leg: it.id };
+  }
+
+  function line(kind, it, d, text, time, view) {
+    const icon = kind === 'end-fly' ? 'land' : kind === 'end-hotell' ? 'out' : kind === 'night' ? (text.plane ? 'fly' : 'moon') : 'clock';
+    return `<button type="button" class="line ${kind} t-${it.type}" data-id="${esc(it.id)}" data-view='${esc(JSON.stringify(view))}'>
+      <span class="lt">${esc(time || '')}</span>
+      <span class="lx">${ico(icon)}<span>${text.html}</span></span>
     </button>`;
   }
 
-  function sleepLine(h) {
-    return `<button type="button" class="line sleep" data-id="${esc(h.id)}">
-      <span class="lt"></span>
-      <span class="lx">${ico('hotell')}<span>Sover på <strong>${esc(h.title)}</strong></span></span>
-    </button>`;
+  // ---------- Vær ----------
+  function wxIcon(code) {
+    const k = code == null ? null : code <= 1 ? 'sun' : code <= 2 ? 'part' : code <= 3 ? 'cloud' : code <= 48 ? 'fog' : code <= 67 || (code >= 80 && code <= 82) ? 'rain' : code >= 95 ? 'storm' : code <= 77 ? 'cloud' : 'rain';
+    return k ? `<svg class="wx" viewBox="0 0 24 24" aria-hidden="true">${WX[k]}</svg>` : '';
+  }
+  const WX_TEXT = (c) => (c == null ? '' : c <= 1 ? 'Sol' : c === 2 ? 'Lettskyet' : c === 3 ? 'Skyet' : c <= 48 ? 'Tåke' : c <= 57 ? 'Yr' : c <= 67 ? 'Regn' : c <= 77 ? 'Snø' : c <= 82 ? 'Regnbyger' : c >= 95 ? 'Torden' : 'Byger');
+  function dayPlace(d) {
+    const m = state.model;
+    const n = m.night(d);
+    const h = (n.hotel && !n.onPlane ? n.hotel : null) || m.night(C.addDays(d, -1)).hotel;
+    return h && h.hasPos ? h : null;
+  }
+  function weatherHtml(d) {
+    const h = dayPlace(d);
+    if (!h) return '';
+    const sun = C.sun(d, h.lat, h.lng, h.tz);
+    const fc = state.wx[h.id] && state.wx[h.id].days && state.wx[h.id].days[d];
+    const kl = state.klima[h.id] && state.klima[h.id].days && state.klima[h.id].days[d.slice(5)];
+    let w = '';
+    if (fc) w = `<span class="wx-now" title="${esc(WX_TEXT(fc.code))}, varsel fra Open-Meteo">${wxIcon(fc.code)}<strong>${Math.round(fc.max)}°</strong> / ${Math.round(fc.min)}°${fc.rain != null && fc.rain >= 30 ? ` · ${fc.rain} % regn` : ''}</span>`;
+    else if (kl) w = `<span class="wx-now normal" title="Normalt for årstiden (snitt 2016–2025)"><span class="lbl">Normalt</span><strong>${kl[0]}°</strong> / ${kl[1]}°</span>`;
+    const s = sun ? `<span class="sun" title="Soloppgang og solnedgang">${ico('sunrise')}${sun.rise}${ico('sunset')}${sun.set}</span>` : '';
+    return w || s ? `<div class="weather">${w}${s}</div>` : '';
+  }
+  async function loadWeather() {
+    const m = state.model;
+    if (!m.range) return;
+    const startMs = C.zoned(m.range.start, '00:00', C.MX_TZ);
+    const endMs = C.zoned(m.range.end, '23:59', C.MX_TZ);
+    if (now() < startMs - 16 * 864e5 || now() > endMs) return; // utenfor varselvinduet
+    const cache = store.get(KEY.wx, {});
+    const hotels = m.hotels.filter((h) => h.hasPos);
+    let changed = false;
+    await Promise.all(hotels.map(async (h) => {
+      const hit = cache[h.id];
+      if (hit && Date.now() - hit.at < 3 * 3600e3 && hit.lat === h.lat) { state.wx[h.id] = hit; return; }
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
+          latitude: h.lat.toFixed(3), longitude: h.lng.toFixed(3), timezone: h.tz, forecast_days: '16',
+          daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+        });
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 8000);
+        const res = await fetch(url, { signal: ctl.signal });
+        clearTimeout(tm);
+        if (!res.ok) throw new Error(res.status);
+        const j = await res.json();
+        const days = {};
+        j.daily.time.forEach((t, i) => { days[t] = { code: j.daily.weather_code[i], max: j.daily.temperature_2m_max[i], min: j.daily.temperature_2m_min[i], rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null }; });
+        cache[h.id] = state.wx[h.id] = { at: Date.now(), lat: h.lat, days };
+        changed = true;
+      } catch (e) {
+        if (hit) state.wx[h.id] = hit; // gammelt varsel er bedre enn ingenting
+      }
+    }));
+    if (changed) store.set(KEY.wx, cache);
+    document.querySelectorAll('.day[data-day]').forEach((sec) => {
+      const box = sec.querySelector('.day-wx');
+      if (box) box.innerHTML = weatherHtml(sec.dataset.day);
+    });
+    renderNow();
   }
 
   // ---------- Tidslinje ----------
-  function renderDay(d, single) {
-    const p = dayPlan(d);
-    const range = tripRange();
-    const today = nowLocal().date;
-    const parts = [];
-    p.entries.forEach((e, idx) => {
-      if (!matches(e.it)) return;
-      if (e.kind === 'end') { parts.push(endLine(e.it)); return; }
-      parts.push(card(e.it, {
-        num: p.numbers.get(e.it.id),
-        hotelMark: e.it.type === 'hotell' && e.it.hasPos,
-        hotel: p.hotelFor(idx),
-      }));
+  function renderDay(d) {
+    const m = state.model;
+    const range = m.range;
+    const isToday = d === today();
+    const out = [];
+    let num = 0;
+    m.entries(d).forEach((e) => {
+      const it = e.it;
+      if (!matches(it)) return;
+      if (e.kind === 'task') {
+        if (isDone(it)) return;
+        out.push(`<button type="button" class="line deadline ${deadlineClass(it)}" data-tab-target="huskeliste" data-id="${esc(it.id)}" data-view='null'>
+          <span class="lt">${esc(it.time || '')}</span><span class="lx">${ico('oppgave')}<span><span class="lbl">Frist</span> ${esc(it.title)}</span></span></button>`);
+        return;
+      }
+      if (e.kind === 'end') {
+        if (it.type === 'fly') {
+          out.push(line('end-fly', it, d, { html: `Lander i ${esc(it.flight && it.flight.toAp ? it.flight.toAp.city : 'ankomstbyen')} · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'arrival', id: it.id, day: d }));
+          return;
+        }
+        if (it.type === 'hotell') {
+          out.push(line('end-hotell', it, d, { html: `Utsjekk · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'checkout', id: it.id, day: d }));
+          return;
+        }
+        out.push(line('end-other', it, d, { html: `Slutt · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'day', day: d }));
+        return;
+      }
+      const isStop = it.hasPos && !['hotell', 'fly'].includes(it.type);
+      out.push(card(it, { num: isStop ? ++num : null, date: d, time: e.time, late: e.late ? { endTime: e.time, flight: e.late.flight || {}, title: e.late.title } : null }));
     });
-    const nights = hotelsForNight(d);
-    const hasContent = parts.length > 0;
-    if (!hasContent && filtering() && !single) return '';
-    nights.forEach((h) => parts.push(sleepLine(h)));
-    const r = gRoute(p.route);
-    const showRoute = r && p.route.length >= 2;
-    const dayNo = range && d >= range.start && d <= range.end ? `Dag ${diffDays(range.start, d) + 1}` : '';
-    const name = fmtLong(d).replace(/^./, (c) => c.toUpperCase());
-    return `<section class="day" data-day="${d}">
-      <div class="day-head${d === today ? ' is-today' : ''}">
-        <h2>${esc(name)}${dayNo ? ` <span class="dayno">· ${dayNo}</span>` : ''}</h2>
-        ${showRoute ? `<a class="route-link" href="${esc(r.url)}" target="_blank" rel="noopener">Åpne dagens rute i Google Maps</a>` : ''}
-      </div>
-      ${showRoute && r.cut ? '<p class="day-empty">Google Maps tar maks 9 mellomstopp. Ruten viser de første.</p>' : ''}
+    const hasContent = out.length > 0;
+    if (!hasContent && filtering()) return '';
+    const n = m.night(d);
+    if (d < range.end || n.hotel) {
+      if (n.onPlane && n.flight) out.push(line('night', n.flight, d, { plane: true, html: `Natt på flyet · <strong>${esc(n.flight.title)}</strong>` }, '', { type: 'flight', id: n.flight.id, day: d }));
+      else if (n.hotel) out.push(line('night', n.hotel, d, { html: `Sover på <strong>${esc(n.hotel.title)}</strong>` }, '', { type: 'night', id: n.hotel.id, day: d }));
+    }
+    const dayNo = d >= range.start && d <= range.end ? `Dag ${C.diffDays(range.start, d) + 1}` : '';
+    const place = dayPlace(d);
+    const city = place ? cityOf(place) : '';
+    return `<section class="day${isToday ? ' is-today' : ''}" data-day="${d}" id="dag-${d}">
+      <header class="day-head" data-view='${esc(JSON.stringify({ type: 'day', day: d }))}'>
+        <div class="dh-top">
+          <h2>${esc(cap(fmtLong(d)))}</h2>
+          ${isToday ? '<span class="today-pill">I dag</span>' : ''}
+        </div>
+        <div class="dh-sub">${dayNo ? `<span>${dayNo}</span>` : ''}${city ? `<span>${esc(city)}</span>` : ''}</div>
+        <div class="day-wx">${weatherHtml(d)}</div>
+      </header>
       <div class="entries">
-        ${hasContent ? '' : `<p class="day-empty">${filtering() ? 'Ingen treff denne dagen.' : 'Ingenting planlagt ennå.'}</p>`}
-        ${parts.join('')}
+        ${hasContent ? '' : `<p class="day-empty">${filtering() ? 'Ingen treff denne dagen.' : 'Fri dag. Ingenting planlagt ennå.'}</p>`}
+        ${out.join('')}
       </div>
     </section>`;
   }
-
-  function renderTimeline() {
-    const tl = $('timeline');
-    const status = $('status');
-    status.innerHTML = '';
-    if (!state.items.length) {
-      status.innerHTML = emptyState();
-    }
-    if (!state.days.length) { tl.innerHTML = ''; return; }
-    if (state.day === 'all') {
-      const html = state.days.map((d) => renderDay(d, false)).join('');
-      tl.innerHTML = html || (filtering() ? '<p class="day-empty">Ingen datoførte avtaler passer filteret.</p>' : '');
-    } else {
-      tl.innerHTML = renderDay(state.day, true);
-    }
+  function cityOf(it) {
+    const s = it.place || '';
+    if (/Ciudad de México|CDMX|Mexico by/i.test(s)) return 'Mexico by';
+    if (/Puerto Escondido/i.test(s)) return 'Puerto Escondido';
+    if (/Oaxaca/i.test(s)) return 'Oaxaca';
+    const parts2 = s.split(',').map((x) => x.trim()).filter(Boolean);
+    return parts2.length ? parts2[parts2.length - 1].replace(/^\d{4,5}\s*/, '') : '';
   }
 
-  function renderWishlist() {
-    const box = $('wishlist');
-    const all = state.items.filter((it) => !it.date);
-    if (!all.length) { box.hidden = true; return; }
-    box.hidden = false;
-    let hotel = null;
-    if (state.day !== 'all') hotel = nightHotel(state.day) || morningHotel(state.day);
-    let list = all.filter(matches);
-    if (hotel && hotel.hasPos) {
-      list = list.slice().sort((a, b) => (a.hasPos ? km(hotel, a) : 1e9) - (b.hasPos ? km(hotel, b) : 1e9));
-    } else {
-      list = list.slice().sort((a, b) => a.title.localeCompare(b.title, 'nb'));
+  function renderTimeline() {
+    const m = state.model;
+    const tl = $('timeline');
+    if (!m.days.length) {
+      tl.innerHTML = emptyState();
+      return;
     }
-    const sub = hotel && hotel.hasPos ? `Idéer uten dato, nærmest ${hotel.title} først.` : 'Idéer og ting uten dato ennå.';
-    box.innerHTML = `<h2>Ønskeliste <span class="dayno" style="color:var(--muted);font-weight:500">(${all.length})</span></h2>
-      <p class="sub">${esc(sub)}</p>
-      <div class="entries">${list.length ? list.map((it) => card(it, { showTime: false, hotel: hotel && hotel.hasPos ? hotel : null })).join('') : '<p class="day-empty">Ingen treff.</p>'}</div>`;
+    const html = m.days.map(renderDay).join('');
+    tl.innerHTML = html || '<p class="day-empty">Ingen avtaler passer filteret.</p>';
+    observeFocus();
+  }
+
+  function renderNearby() {
+    const box = $('nearby');
+    const m = state.model;
+    const ideas = m.items.filter((it) => it.status === 'ide' && it.type !== 'oppgave' && matches(it));
+    const day = state.focusDay || (m.days.includes(today()) ? today() : null);
+    const origin = state.nearPos || (day && dayPlace(day)) || null;
+    let list = ideas.slice();
+    if (origin) list.sort((a, b) => (a.hasPos ? C.km(origin, a) : 1e9) - (b.hasPos ? C.km(origin, b) : 1e9));
+    else list.sort((a, b) => a.title.localeCompare(b.title, 'nb'));
+    const sub = state.nearPos ? 'Nærmest der du er nå.' : origin ? `Nærmest ${origin.title} først.` : 'Idéer og ting uten fast tid.';
+    box.innerHTML = `<div class="nearby-head">
+        <div><h2>I nærheten</h2><p class="sub">${esc(sub)}</p></div>
+        ${'geolocation' in navigator ? `<button type="button" class="btn-soft" id="near-me">${ico('near')}${state.nearPos ? 'Oppdater posisjon' : 'Bruk min posisjon'}</button>` : ''}
+      </div>
+      <div class="entries">${list.length ? list.map((it) => card(it, { showTime: false, showDate: true, leg: false, dist: origin && it.hasPos ? `${fmtKm(C.km(origin, it))} unna` : '', view: it.hasPos ? { type: 'point', id: it.id } : null })).join('')
+        : `<p class="day-empty">Ingen idéer ennå. Skriv til Claude, for eksempel «Idé: Hierve el Agua, dagstur fra Oaxaca», så dukker de opp her sortert etter avstand.</p>`}</div>`;
+    const btn = $('near-me');
+    if (btn) btn.onclick = () => {
+      btn.disabled = true;
+      navigator.geolocation.getCurrentPosition((p) => {
+        state.nearPos = { lat: p.coords.latitude, lng: p.coords.longitude, title: 'Din posisjon' };
+        renderNearby();
+      }, () => { btn.disabled = false; btn.textContent = 'Fikk ikke posisjonen'; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    };
   }
 
   function emptyState() {
@@ -538,162 +476,701 @@
         <li>Lim inn bekreftelses-e-posten, eller skriv for eksempel: <span class="example">middag på Restaurante X fredag kl. 20</span></li>
         <li>Claude finner adresse og koordinater, legger det inn i planen og publiserer. Siden oppdateres etter et par minutter.</li>
       </ol>
-      <p class="small">Du kan også <a href="${REPO}/edit/main/data/plan.json" target="_blank" rel="noopener">redigere data/plan.json direkte på GitHub</a>. Se <a href="${REPO}#readme" target="_blank" rel="noopener">README</a> for feltene.</p>
+      <p class="small">Du kan også <a href="${REPO}/edit/main/data/plan.json" target="_blank" rel="noopener">redigere data/plan.json direkte på GitHub</a>.</p>
     </div>`;
   }
 
-  // ---------- Toppfelt ----------
-  function renderHeader() {
-    const name = state.trip.name || 'Mexico-tur';
+  // ---------- Toppen: nedtelling, klokker og «I dag» ----------
+  function renderHero() {
+    const m = state.model;
+    const name = m.trip.name || 'Mexico-tur';
     $('trip-name').textContent = name;
     document.title = name;
-    const range = tripRange();
-    const cd = $('countdown');
-    if (range) {
-      const total = diffDays(range.start, range.end) + 1;
-      $('trip-dates').textContent = `${fmtRange(range.start, range.end)} · ${total} ${total === 1 ? 'dag' : 'dager'}`;
-      const today = nowLocal().date;
-      let txt;
-      if (today < range.start) {
-        const n = diffDays(today, range.start);
-        txt = n === 1 ? 'Avreise i morgen' : `${n} dager til avreise`;
-      } else if (today <= range.end) {
-        txt = `Dag ${diffDays(range.start, today) + 1} av ${total}`;
-      } else {
-        txt = 'Turen er over';
-      }
-      cd.textContent = txt;
-      cd.hidden = false;
-    } else {
-      $('trip-dates').textContent = state.items.length ? '' : 'Datoene er ikke lagt inn ennå';
-      cd.hidden = true;
-    }
-    // Neste avtale
-    const now = nowLocal();
-    const stamp = `${now.date}T${now.time}`;
-    const next = state.items
-      .filter((it) => it.date && it.status === 'booket')
-      .map((it) => ({ it, key: `${it.date}T${it.time || '23:59'}` }))
-      .filter((x) => x.key >= stamp)
-      .sort((a, b) => a.key.localeCompare(b.key))[0];
-    const btn = $('next-up');
+    const r = m.range;
+    if (r) {
+      const total = C.diffDays(r.start, r.end) + 1;
+      $('trip-dates').textContent = `${fmtRange(r.start, r.end)} · ${total} dager`;
+    } else $('trip-dates').textContent = 'Datoene er ikke lagt inn ennå';
+    renderClocks();
+    renderNow();
+  }
+  function renderClocks() {
+    const t = now();
+    const mx = C.wall(t, C.MX_TZ).time, no = C.wall(t, C.HOME_TZ).time;
+    $('clocks').innerHTML = `<span><small>Mexico</small> ${mx}</span><span><small>Norge</small> ${no}</span>`;
+  }
+  function nextItems() {
+    const t = now();
+    return state.model.items
+      .filter((it) => it.date && it.status === 'booket' && it.type !== 'oppgave' && !isNaN(it.startAt))
+      .map((it) => {
+        // Hotell med sen ankomst: tidspunktet man faktisk kommer
+        if (it.type === 'hotell' && it.arrive && it.arrive.late) return { it, at: C.zoned(it.arrive.date, it.arrive.time, it.tz) };
+        return { it, at: it.startAt };
+      })
+      .filter((x) => x.at > t - 15 * 60000)
+      .sort((a, b) => a.at - b.at);
+  }
+  function renderNow() {
+    const m = state.model;
+    const box = $('now');
+    const r = m.range;
+    if (!r) { box.innerHTML = ''; return; }
+    const t = now();
+    const start = C.zoned(r.start, m.flights[0] && m.flights[0].date === r.start ? m.flights[0].time || '00:00' : '00:00', m.flights[0] ? m.flights[0].tz : C.HOME_TZ);
+    const end = C.zoned(C.addDays(r.end, 1), '00:00', C.HOME_TZ);
+    const total = C.diffDays(r.start, r.end) + 1;
+    const td = today();
+    let status;
+    if (t < C.zoned(r.start, '00:00', C.HOME_TZ)) {
+      const days = C.diffDays(C.wall(t, C.HOME_TZ).date, r.start);
+      status = `<span class="big">${days}</span><span>${days === 1 ? 'dag' : 'dager'} til avreise</span>`;
+    } else if (t < end) {
+      status = `<span class="big">Dag ${Math.min(total, C.diffDays(r.start, td) + 1)}</span><span>av ${total}${dayPlace(td) ? ` · ${esc(cityOf(dayPlace(td)))}` : ''}</span>`;
+    } else status = '<span class="big">Velkommen hjem</span><span>Turen er over</span>';
+
+    const next = nextItems()[0];
+    let nextHtml = '';
     if (next) {
       const it = next.it;
-      btn.innerHTML = `<span class="lbl">Neste</span><span class="what">${esc(it.title)}</span> · ${esc(relDay(it.date))}${it.time ? ' kl. ' + esc(it.time) : ''}`;
-      btn.hidden = false;
-      btn.onclick = () => { setDay(it.date); requestAnimationFrame(() => highlight(it.id, { fromMap: true })); };
-    } else {
-      btn.hidden = true;
+      const target = it.type === 'fly' ? `${it.id}:avgang` : it.type === 'hotell' ? `${it.id}:innsjekk` : it.id;
+      const L = legInfo(target);
+      const d = it.type === 'hotell' && it.arrive.late ? it.arrive.date : it.date;
+      const tm = it.type === 'hotell' && it.arrive.late ? it.arrive.time : it.time;
+      const when = `${d === td ? 'i dag' : d === C.addDays(td, 1) ? 'i morgen' : fmtShort(d)}${tm ? ' kl. ' + tm : ''}`;
+      let leave = '';
+      if (L && L.leave && t > start - 864e5) {
+        const leaveAt = C.zoned(it.date, L.leave, it.tz);
+        const ms = leaveAt - t;
+        leave = `<div class="now-leave ${ms < 30 * 60000 ? 'is-urgent' : ''}">${ico(L.t.mode === 'foot' ? 'walk' : 'car')}<span>Dra senest <strong>${esc(L.leave)}</strong> (${esc(ms > 0 ? untilText(ms) : 'nå')}) · ${L.t.mode === 'foot' ? `${L.min} min gange` : `ca. ${L.min} min med taxi`}</span></div>`;
+      }
+      nextHtml = `<button type="button" class="now-next" data-goto="${esc(it.id)}">
+          <span class="lbl">Neste · ${esc(untilText(next.at - t))}</span>
+          <span class="what">${esc(it.title)}</span>
+          <span class="when">${esc(cap(when))}${it.place ? ` · ${esc(it.type === 'fly' ? (it.flight && it.flight.fromAp ? it.flight.fromAp.name : it.place) : it.place.split(',')[0])}` : ''}</span>
+        </button>${leave}`;
+    }
+    const urgent = m.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent', 'is-soon'].includes(deadlineClass(it)));
+    const taskHtml = urgent.length ? `<button type="button" class="now-tasks ${urgent.some((x) => deadlineClass(x) !== 'is-soon') ? 'is-urgent' : ''}" data-tab-target="huskeliste">${ico('oppgave')}<span>${urgent.length === 1 ? esc(urgent[0].title) : `${urgent.length} frister snart`} · ${esc(dueText(urgent[0]).split(' · ').pop())}</span></button>` : '';
+    const wxToday = m.days.includes(td) ? weatherHtml(td) : '';
+    box.innerHTML = `<div class="now-status">${status}</div>${wxToday ? `<div class="now-wx">${wxToday}</div>` : ''}${nextHtml}${taskHtml}`;
+  }
+
+  // ---------- Dagvelger ----------
+  function renderDayNav() {
+    const m = state.model;
+    const nav = $('day-nav');
+    if (!m.days.length) { nav.hidden = true; return; }
+    nav.hidden = false;
+    const td = today();
+    const busy = new Set(m.items.filter((it) => it.date && it.type !== 'oppgave').map((it) => it.date));
+    nav.innerHTML = `<button type="button" class="chip-day all" data-jump="top">Hele turen</button>` + m.days.map((d) => {
+      const p = parts(d);
+      return `<button type="button" class="chip-day${busy.has(d) ? ' has' : ''}${d === td ? ' today' : ''}" data-jump="${d}" aria-label="${esc(fmtLong(d))}"><span class="wd">${WD_SHORT[p.wd]}</span><span class="dm">${p.d}.</span></button>`;
+    }).join('');
+  }
+  function markDayNav(d) {
+    const nav = $('day-nav');
+    nav.querySelectorAll('[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
+    const b = nav.querySelector(`[data-jump="${d || 'top'}"]`);
+    if (b) {
+      b.setAttribute('aria-current', 'true');
+      const r = b.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+      if (r.left < nr.left + 40 || r.right > nr.right - 40) nav.scrollTo({ left: nav.scrollLeft + (r.left - nr.left) - nr.width / 2 + r.width / 2, behavior: reduced() ? 'auto' : 'smooth' });
+    }
+  }
+  // Hvor toppen av et kort skal ligge etter et hopp: rett under kartet (mobil) eller litt ned (PC)
+  const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : $('map-pane').offsetHeight + 14);
+  function scrollToEl(el, smooth) {
+    const y = el.getBoundingClientRect().top + window.scrollY - landingY();
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+  }
+  function jumpTo(d) {
+    if (d === 'top') { window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; }
+    const sec = document.getElementById(`dag-${d}`);
+    if (sec) scrollToEl(sec, true);
+  }
+
+  // ---------- Kart som følger rullingen ----------
+  const isWide = () => window.matchMedia('(min-width: 960px)').matches;
+  function focusLine() {
+    // Linjen i vinduet som avgjør hvilket kort som er «i fokus»
+    if (isWide()) return Math.round(window.innerHeight * 0.32);
+    const mp = $('map-pane').getBoundingClientRect();
+    const tabs = $('tabbar').getBoundingClientRect().height || 0;
+    return Math.round(mp.bottom + (window.innerHeight - tabs - mp.bottom) * 0.28);
+  }
+  let io = null, focusTimer = 0;
+  function observeFocus() {
+    if (io) io.disconnect();
+    const y = focusLine();
+    io = new IntersectionObserver(() => scheduleFocus(), { rootMargin: `-${y}px 0px -${Math.max(0, window.innerHeight - y - 2)}px 0px`, threshold: 0 });
+    document.querySelectorAll('#timeline [data-view], #hero').forEach((el) => io.observe(el));
+  }
+  function scheduleFocus() {
+    clearTimeout(focusTimer);
+    focusTimer = setTimeout(pickFocus, 110);
+  }
+  function pickFocus() {
+    if (state.tab !== 'plan') return;
+    const y = focusLine();
+    // Øverst på siden: hele turen
+    const hero = $('hero').getBoundingClientRect();
+    let el = null;
+    if (hero.bottom > y) el = $('hero');
+    else {
+      const cands = document.querySelectorAll('#timeline [data-view]');
+      for (const c of cands) {
+        if (c.dataset.view === 'null') continue;
+        const r = c.getBoundingClientRect();
+        if (r.top <= y + 1) el = c; else break;
+      }
+      if (!el) el = $('hero');
+    }
+    if (!el || el === state.focusEl) return;
+    setFocus(el);
+  }
+  function setFocus(el) {
+    if (state.focusEl) state.focusEl.classList.remove('is-focus');
+    state.focusEl = el;
+    let view;
+    if (el.id === 'hero') view = { type: 'trip' };
+    else { el.classList.add('is-focus'); view = JSON.parse(el.dataset.view); }
+    const sec = el.closest && el.closest('.day');
+    const d = sec ? sec.dataset.day : null;
+    if (d !== state.focusDay) {
+      state.focusDay = d;
+      markDayNav(d);
+    }
+    if (state.map && view) state.map.show(view);
+    updateCaption(el, view);
+  }
+  function updateCaption(el, view) {
+    const cap2 = $('map-caption');
+    if (!view || view.type === 'trip') {
+      const n = state.model.hotels.length;
+      cap2.innerHTML = `<strong>Hele turen</strong><span>${n} hotell · ${state.model.flights.length} flyetapper</span>`;
+      return;
+    }
+    const it = view.id ? state.model.byId.get(view.id) : null;
+    if (view.type === 'day') {
+      cap2.innerHTML = `<strong>${esc(cap(fmtLong(view.day)))}</strong><span>${esc(cityOf(dayPlace(view.day) || { place: '' }) || 'Reisedag')}</span>`;
+    } else if (view.type === 'flight' && it) {
+      const f = it.flight || {};
+      cap2.innerHTML = `<strong>${esc(f.no || 'Fly')} · ${esc(f.from || '')} → ${esc(f.to || '')}</strong><span>${!isNaN(it.endAt) ? esc(fmtDur((it.endAt - it.startAt) / 60000)) + ' · ' : ''}${f.fromAp && f.toAp ? esc(fmtKm(C.km(f.fromAp, f.toAp))) : ''}</span>`;
+    } else if (it) {
+      const L = view.leg ? legInfo(view.leg) : null;
+      const sub = L ? `${L.t.mode === 'foot' ? `${L.min} min gange` : `ca. ${L.min} min med taxi`} · ${fmtKm(L.t.km)}` : view.type === 'night' ? 'Sover her' : view.type === 'checkout' ? 'Utsjekk' : view.type === 'arrival' ? 'Ankomst' : '';
+      cap2.innerHTML = `<strong>${esc(it.title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     }
   }
 
-  // ---------- Dagvelger og filter ----------
-  function renderDayPicker() {
-    const nav = $('days');
-    if (!state.days.length) { nav.hidden = true; return; }
-    nav.hidden = false;
-    const today = nowLocal().date;
-    const busy = new Set();
-    state.items.forEach((it) => { if (it.date) busy.add(it.date); });
-    const btns = [`<button type="button" class="day-btn all" data-day="all" aria-pressed="${state.day === 'all'}">Hele turen</button>`];
-    state.days.forEach((d) => {
-      const p = parts(d);
-      const cls = ['day-btn'];
-      if (busy.has(d)) cls.push('has-items');
-      if (d === today) cls.push('today');
-      btns.push(`<button type="button" class="${cls.join(' ')}" data-day="${d}" aria-pressed="${state.day === d}" aria-label="${esc(fmtLong(d))}"><span class="wd">${WD_SHORT[p.wd]}</span><span class="dm">${p.d}. ${MON_SHORT[p.m]}</span></button>`);
+  async function initMap() {
+    const el = $('map');
+    if (!window.maplibregl || !window.TripMap) {
+      el.innerHTML = '<p class="map-error">Kartet kunne ikke lastes. Sjekk nettforbindelsen.</p>';
+      return;
+    }
+    try {
+      if (maplibregl.setMaxParallelImageRequests) maplibregl.setMaxParallelImageRequests(8);
+      state.map = TripMap.create(el, {
+        dark: isDark(),
+        onMarker: (key) => {
+          const id = key.startsWith('flyplass-') ? null : key;
+          const card2 = id && document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`);
+          if (card2) scrollToEl(card2, true);
+        },
+      });
+      state.map.setData(state.model, state.routes);
+      const v = state.focusEl ? (state.focusEl.id === 'hero' ? { type: 'trip' } : JSON.parse(state.focusEl.dataset.view)) : { type: 'trip' };
+      state.map.show(v);
+    } catch (e) {
+      el.innerHTML = `<p class="map-error">Kartet kunne ikke vises (${esc(e.message)}).</p>`;
+    }
+  }
+
+  // ---------- Sjåførkort ----------
+  function driverTarget(it) {
+    if (it.type === 'fly') {
+      const f = it.flight;
+      if (!f || !f.fromAp || f.fromAp.country !== 'MX') return null;
+      return { name: f.fromAp.name, addr: f.fromTerminal ? `Terminal ${f.fromTerminal}` : f.fromAp.city };
+    }
+    if (it.type === 'oppgave' || !it.place) return null;
+    if (it.hasPos && !C.inMexico(it)) return null;
+    const name = it.title.replace(/^(Middag|Lunsj|Frokost) på /i, '');
+    return { name, addr: it.place };
+  }
+  let lastFocus = null, wakeLock = null;
+  function openDriver(dest) {
+    const d = $('driver');
+    d.querySelector('.dr-name').textContent = dest.name;
+    d.querySelector('.dr-addr').textContent = dest.addr || '';
+    lastFocus = document.activeElement;
+    d.hidden = false;
+    document.body.classList.add('no-scroll');
+    d.querySelector('.dr-close').focus();
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wakeLock = w; }).catch(() => {});
+  }
+  function closeDriver() {
+    $('driver').hidden = true;
+    document.body.classList.remove('no-scroll');
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    if (lastFocus) lastFocus.focus();
+  }
+
+  // ---------- Huskeliste ----------
+  function renderTasks() {
+    const m = state.model;
+    const tasks = m.items.filter((it) => it.type === 'oppgave');
+    const open = tasks.filter((t) => !isDone(t)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || ''));
+    const done = tasks.filter(isDone);
+    const row = (t) => {
+      const rel = m.byId.get(t.about);
+      const locked = t.status === 'gjort';
+      return `<li class="task ${deadlineClass(t)}${isDone(t) ? ' is-done' : ''}">
+        <label class="check">
+          <input type="checkbox" data-task="${esc(t.id)}" ${isDone(t) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+          <span class="box">${ico('check')}</span>
+          <span class="task-text">
+            <span class="task-title">${esc(t.title)}</span>
+            <span class="task-due">${esc(dueText(t))}${locked ? ' · markert som gjort i planen' : ''}</span>
+            ${t.note ? `<span class="task-note">${esc(t.note)}</span>` : ''}
+          </span>
+        </label>
+        ${rel ? `<button type="button" class="link-btn" data-goto="${esc(rel.id)}">${esc(rel.title)} →</button>` : ''}
+      </li>`;
+    };
+    $('view-huskeliste').innerHTML = `<div class="page">
+      <header class="page-head"><h1>Huskeliste</h1><p>${open.length ? `${open.length} ${open.length === 1 ? 'ting' : 'ting'} igjen.` : 'Alt er gjort.'} Fristene blir oransje to uker før og røde de siste tre dagene. Avhukingen lagres på denne telefonen.</p></header>
+      ${open.length ? `<ul class="tasks">${open.map(row).join('')}</ul>` : '<p class="day-empty">Ingen åpne oppgaver.</p>'}
+      ${done.length ? `<h2 class="sub-h">Gjort</h2><ul class="tasks">${done.map(row).join('')}</ul>` : ''}
+      <p class="hint">Nye oppgaver og frister legges inn som type «oppgave» i planen, for eksempel ved å skrive til Claude: «Husk å bestille taxi til flyplassen innen 1. mars».</p>
+    </div>`;
+  }
+
+  // ---------- Pakkeliste ----------
+  function packList() {
+    const m = state.model;
+    const groups = [];
+    const fromBookings = [];
+    m.items.forEach((it) => it.pack.forEach((p, i) => fromBookings.push({ key: `b:${it.id}:${C.fold(p).slice(0, 40)}`, text: p, src: `${it.title}${it.date ? ' · ' + fmtDay(it.date) : ''}` })));
+    // Avledet av klima og steder
+    const derived = [];
+    const kl = Object.values(state.klima);
+    const minT = Math.min(...kl.flatMap((p) => Object.values(p.days).map((d) => d[1])));
+    const maxT = Math.max(...kl.flatMap((p) => Object.values(p.days).map((d) => d[0])));
+    if (isFinite(minT) && minT <= 10) {
+      const cold = kl.find((p) => Object.values(p.days).some((d) => d[1] === minT));
+      derived.push({ key: 'k:genser', text: 'Varm genser eller lett jakke til kveldene', src: `Ned mot ${minT} °C om natta${cold ? ' ved ' + cold.title : ''}` });
+    }
+    if (isFinite(maxT) && maxT >= 28) derived.push({ key: 'k:sol', text: 'Solhatt, solbriller og solkrem (høy faktor)', src: `Opp mot ${maxT} °C på dagtid` });
+    if (m.hotels.some((h) => /Zicatela|Puerto Escondido|playa|beach/i.test(h.title + ' ' + h.place))) {
+      derived.push({ key: 'k:bad', text: 'Badetøy, sandaler og strandhåndkle', src: 'Puerto Escondido' });
+      derived.push({ key: 'k:mygg', text: 'Myggmiddel', src: 'Kysten' });
+    }
+    if (fromBookings.length) groups.push({ title: 'Fra bookingene', items: fromBookings });
+    if (derived.length) groups.push({ title: 'Vær og steder', items: derived });
+    groups.push({ title: 'Dokumenter og penger', items: [
+      'Pass (gyldig hele reisen)', 'Bankkort, gjerne to ulike', 'Litt pesos i kontanter til tips og taxi', 'Reiseforsikringsbevis (på mobilen er greit)', 'Førerkort',
+    ].map((t) => ({ key: 's:' + C.fold(t).slice(0, 30), text: t })) });
+    groups.push({ title: 'Elektronikk', items: [
+      'Mobil og lader', 'Strømadapter (Mexico bruker type A/B, 127 V)', 'Powerbank', 'Hodetelefoner til de lange flyene',
+    ].map((t) => ({ key: 's:' + C.fold(t).slice(0, 30), text: t })) });
+    groups.push({ title: 'Helse', items: [
+      'Faste medisiner (i håndbagasjen)', 'Reiseapotek: smertestillende, plaster, magemedisin', 'Håndsprit', 'Vannflaske med filter eller kjøp flaskevann',
+    ].map((t) => ({ key: 's:' + C.fold(t).slice(0, 30), text: t })) });
+    groups.push({ title: 'Klær', items: [
+      'Gode gåsko', 'Lette, luftige klær', 'Ett pent antrekk', 'Regnjakke eller paraply',
+    ].map((t) => ({ key: 's:' + C.fold(t).slice(0, 30), text: t })) });
+    return groups;
+  }
+  function renderPack() {
+    const packed = store.get(KEY.packed, {});
+    const groups = packList();
+    const all = groups.flatMap((g) => g.items);
+    const n = all.filter((x) => packed[x.key]).length;
+    $('view-pakking').innerHTML = `<div class="page">
+      <header class="page-head"><h1>Pakkeliste</h1><p>${n} av ${all.length} pakket. Det som står i bookingene (antrekk, bagasjegrenser) kommer automatisk med.</p>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${n}"><span style="width:${all.length ? (n / all.length) * 100 : 0}%"></span></div>
+      </header>
+      ${groups.map((g) => `<section class="pack-group"><h2 class="sub-h">${esc(g.title)}</h2><ul class="tasks">${g.items.map((x) => `<li class="task${packed[x.key] ? ' is-done' : ''}"><label class="check">
+        <input type="checkbox" data-pack="${esc(x.key)}" ${packed[x.key] ? 'checked' : ''}>
+        <span class="box">${ico('check')}</span>
+        <span class="task-text"><span class="task-title">${esc(x.text)}</span>${x.src ? `<span class="task-due">${esc(x.src)}</span>` : ''}</span>
+      </label></li>`).join('')}</ul></section>`).join('')}
+      ${n ? '<p class="hint"><button type="button" class="link-btn" id="pack-reset">Nullstill pakkelista</button></p>' : ''}
+    </div>`;
+  }
+
+  // ---------- Budsjett ----------
+  function renderBudget() {
+    const m = state.model;
+    const rates = m.rates;
+    const rows = m.items.filter((it) => it.cost).map((it) => ({ it, c: it.cost, nok: C.toNOK(it.cost, rates) }));
+    const sum = (f) => rows.filter(f).reduce((s, r) => s + (r.nok || 0), 0);
+    // Delvis betalt: paidAmount regnes som betalt, resten som gjenstående
+    const part = (r) => (r.c.paid ? 1 : r.c.paidAmount && r.c.amount ? Math.min(1, r.c.paidAmount / r.c.amount) : 0);
+    const paid = rows.reduce((s, r) => s + (r.nok || 0) * part(r), 0);
+    const due = rows.reduce((s, r) => s + (r.nok || 0) * (1 - part(r)), 0);
+    const unknown = rows.filter((r) => r.nok == null);
+    const noCost = m.items.filter((it) => it.status === 'booket' && it.type !== 'oppgave' && !it.cost && ['fly', 'hotell', 'restaurant', 'aktivitet', 'transport'].includes(it.type));
+    $('view-budsjett').innerHTML = `<div class="page">
+      <header class="page-head"><h1>Budsjett</h1><p>Det som står i bookingene, regnet om til kroner.</p></header>
+      <div class="stats">
+        <div class="stat"><span class="lbl">Totalt</span><span class="val">${nok(paid + due)}</span></div>
+        <div class="stat ok"><span class="lbl">Betalt</span><span class="val">${nok(paid)}</span></div>
+        <div class="stat warn"><span class="lbl">Gjenstår</span><span class="val">${nok(due)}</span></div>
+      </div>
+      <div class="table-wrap"><table class="budget">
+        <thead><tr><th scope="col">Hva</th><th scope="col" class="num">Beløp</th><th scope="col" class="num">NOK</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td><button type="button" class="link-btn" data-goto="${esc(r.it.id)}">${esc(r.it.title)}</button><small>${r.it.date ? esc(fmtShort(r.it.date)) : ''}</small><span class="pill ${r.c.paid ? 'ok' : 'warn'}">${r.c.paid ? 'Betalt' : r.c.paidAmount ? `Delvis betalt: ${esc(C.fmtMoney(r.c.paidAmount, r.c.currency))}` : esc(r.c.note || 'Ikke betalt')}</span>${!r.c.paid && r.c.paidAmount && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}${r.c.paid && r.c.note ? `<small>${esc(r.c.note)}</small>` : ''}</td>
+          <td class="num">${r.c.amount != null ? esc(C.fmtMoney(r.c.amount, r.c.currency)) : esc(r.c.text || '–')}</td>
+          <td class="num">${r.nok != null ? esc(nok(r.nok)) : '–'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+      ${unknown.length ? `<p class="hint">Uten beløp: ${unknown.map((r) => esc(r.it.title)).join(', ')}.</p>` : ''}
+      ${noCost.length ? `<p class="hint">Uten pris i planen: ${noCost.map((it) => esc(it.title)).join(', ')}.</p>` : ''}
+      <p class="hint">${rates ? `Kurs per ${esc(rates.date)} (${esc(rates.source || '')}): ${Object.entries(rates.toNOK || {}).map(([c, v]) => `1 ${esc(c)} = ${esc(String(v).replace('.', ','))} kr`).join(' · ')}.` : 'Ingen kurser i planen.'} Tips, mat og transport kommer i tillegg.</p>
+    </div>`;
+  }
+
+  // ---------- Nyttig ----------
+  const PHRASES = [
+    ['Hola / Buenos días', 'Hei / God morgen'],
+    ['Por favor · Gracias · De nada', 'Vær så snill · Takk · Bare hyggelig'],
+    ['Una mesa para dos, por favor', 'Et bord for to'],
+    ['Tengo una reservación a nombre de …', 'Jeg har et bord/rom på navnet …'],
+    ['La cuenta, por favor', 'Regningen, takk'],
+    ['¿Acepta tarjeta?', 'Tar dere kort?'],
+    ['¿Cuánto cuesta?', 'Hva koster det?'],
+    ['¿Dónde está el baño?', 'Hvor er toalettet?'],
+    ['¿Pica mucho? · Sin picante, por favor', 'Er det sterkt? · Uten chili'],
+    ['Agua sin gas / con gas', 'Vann uten / med kullsyre'],
+    ['Soy alérgico/alérgica a …', 'Jeg er allergisk mot …'],
+    ['¿Me puede pedir un taxi?', 'Kan du bestille en taxi til meg?'],
+    ['Lléveme a esta dirección, por favor', 'Kjør meg til denne adressen'],
+    ['No hablo mucho español', 'Jeg snakker lite spansk'],
+    ['¡Salud!', 'Skål!'],
+  ];
+  function renderUseful() {
+    const embassy = { name: 'Embajada de Noruega', addr: 'Boulevard de los Virreyes 1460, Lomas de Chapultepec V Sección, 11000 Ciudad de México' };
+    const theme = store.get(KEY.theme, 'auto');
+    const tiles = store.get(KEY.tiles, null);
+    const webcal = APP_URL.replace(/^https:/, 'webcal:') + 'kalender.ics';
+    $('view-nyttig').innerHTML = `<div class="page">
+      <header class="page-head"><h1>Nyttig</h1></header>
+      <section class="panel emergency">
+        <h2>Nødnummer</h2>
+        <a class="big-call" href="tel:911">911</a>
+        <p>Politi, ambulanse og brann i hele Mexico. Gratis fra alle telefoner.</p>
+      </section>
+      <section class="panel">
+        <h2>Norges ambassade i Mexico by</h2>
+        <p>${esc(embassy.addr)}</p>
+        <div class="actions">
+          <a href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Embajada de Noruega, ' + embassy.addr))}" target="_blank" rel="noopener">${ico('map')}Google Maps</a>
+          <button type="button" data-driver-raw='${esc(JSON.stringify(embassy))}'>${ico('taxi')}Vis til sjåføren</button>
+          <a href="https://www.norway.no/es/mexico/" target="_blank" rel="noopener">${ico('link')}norway.no</a>
+        </div>
+        <p class="hint">Telefon og åpningstider står på ambassadens side. Utenfor åpningstid svarer UDs operative senter døgnet rundt: se <a href="https://www.regjeringen.no/no/tema/utenrikssaker/reiseinformasjon/id2414034/" target="_blank" rel="noopener">reiseinformasjon på regjeringen.no</a>.</p>
+      </section>
+      <section class="panel">
+        <h2>Klokka</h2>
+        <div class="clocks-big" id="clocks-big"></div>
+        <p class="hint">Mexico by, Oaxaca og Puerto Escondido er på UTC−6 hele året (ingen sommertid). Norge er UTC+1 til 28. mars, altså 7 timer foran.</p>
+      </section>
+      <section class="panel">
+        <h2>Tips og driks</h2>
+        <ul class="plain">
+          <li><strong>Restaurant:</strong> 10–15 % er vanlig. Sjekk om regningen allerede har «servicio» eller «propina».</li>
+          <li><strong>Kafé og bar:</strong> 10 %, eller litt småmynt per drink.</li>
+          <li><strong>Hotell:</strong> 20–50 pesos per koffert til pikkoloen, litt per natt til renholdet.</li>
+          <li><strong>Taxi og Uber:</strong> ikke forventet, men rund gjerne opp.</li>
+          <li><strong>Guider og turer:</strong> 10–15 %.</li>
+          <li>Driks gis helst i kontanter (pesos), også når du betaler med kort.</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Spanske fraser</h2>
+        <dl class="phrases">${PHRASES.map(([es, no]) => `<div><dt lang="es">${esc(es)}</dt><dd>${esc(no)}</dd></div>`).join('')}</dl>
+      </section>
+      <section class="panel">
+        <h2>Kalender</h2>
+        <p>Abonner på planen i Kalender-appen. Nye bookinger dukker opp av seg selv.</p>
+        <div class="actions">
+          <a href="${esc(webcal)}">${ico('cal')}Legg til i kalender</a>
+          <a href="kalender.ics" download>${ico('download')}Last ned .ics</a>
+        </div>
+        <p class="hint">Tidene står i riktig tidssone, så kalenderen viser dem i den tiden telefonen står på. Bestillingskoder for fly er ikke med.</p>
+      </section>
+      <section class="panel">
+        <h2>Uten nett</h2>
+        <p id="offline-status">${navigator.serviceWorker && navigator.serviceWorker.controller ? 'Appen og planen er lagret på telefonen og virker uten dekning.' : 'Appen lagres på telefonen første gang den åpnes med nett.'}</p>
+        <p>Kartet trenger nett, men du kan laste ned kartet for stedene dere skal til på forhånd (ca. 30 MB). Gjør det på wifi.</p>
+        <div class="actions"><button type="button" id="dl-tiles">${ico('download')}${tiles ? 'Last ned kartet på nytt' : 'Last ned kartet'}</button></div>
+        <p class="hint" id="dl-status">${tiles ? `Sist lastet ned ${esc(new Date(tiles.at).toLocaleDateString('nb-NO'))} (${tiles.n} kartfliser).` : ''}</p>
+        <p class="hint">På iPhone: Del → «Legg til på Hjem-skjerm». Da åpnes planen som en egen app.</p>
+      </section>
+      <section class="panel">
+        <h2>Utseende</h2>
+        <div class="seg" role="radiogroup" aria-label="Tema">
+          ${[['auto', 'Som telefonen'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+        </div>
+      </section>
+      <section class="panel credits">
+        <h2>Kilder</h2>
+        <p>Kart: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data fra © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsytere</a>. Ruter: OSRM på routing.openstreetmap.de. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Valutakurser: Norges Bank. Kartmotor: MapLibre GL JS.</p>
+        <p>Planen ligger i <a href="${REPO}/blob/main/data/plan.json" target="_blank" rel="noopener">data/plan.json</a>. Nye bookinger legges inn via Claude.</p>
+      </section>
+    </div>`;
+    renderBigClocks();
+  }
+  function renderBigClocks() {
+    const el = $('clocks-big');
+    if (!el) return;
+    const t = now();
+    el.innerHTML = [['Mexico', C.MX_TZ], ['Norge', C.HOME_TZ]].map(([n, tz]) => {
+      const w = C.wall(t, tz);
+      return `<div><span class="lbl">${n}</span><span class="val">${w.time}</span><span class="sub">${esc(fmtShort(w.date))}</span></div>`;
+    }).join('');
+  }
+
+  // ---------- Last ned kartfliser ----------
+  async function downloadTiles() {
+    const btn = $('dl-tiles'), status = $('dl-status');
+    if (!window.TripMap) { status.textContent = 'Kartmotoren er ikke lastet. Prøv igjen med nett.'; return; }
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+      status.textContent = 'Offline-lagring er ikke klar ennå. Last inn siden på nytt og prøv igjen.';
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const tj = await (await fetch(`${TripMap.OFM}/planet`)).json();
+      const tmpl = tj.tiles[0];
+      const list = TripMap.tileList(state.model);
+      const fonts = [];
+      ['Noto Sans Regular', 'Noto Sans Bold', 'Noto Sans Italic'].forEach((f) => ['0-255', '256-511', '8192-8447'].forEach((r) => fonts.push(`${TripMap.OFM}/fonts/${encodeURIComponent(f)}/${r}.pbf`)));
+      const urls = fonts.concat(list.map((k) => { const [z, x, y] = k.split('/'); return tmpl.replace('{z}', z).replace('{x}', x).replace('{y}', y); }));
+      let done = 0, failed = 0, bytes = 0;
+      const queue = urls.slice();
+      const worker = async () => {
+        while (queue.length) {
+          const u = queue.shift();
+          try { const r = await fetch(u); if (!r.ok) throw new Error(); const b = await r.blob(); bytes += b.size; } catch (e) { failed++; }
+          done++;
+          if (done % 10 === 0 || done === urls.length) status.textContent = `Laster ned … ${done} av ${urls.length} (${(bytes / 1e6).toFixed(1).replace('.', ',')} MB)`;
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      store.set(KEY.tiles, { at: Date.now(), n: urls.length - failed });
+      status.textContent = failed ? `Ferdig, men ${failed} av ${urls.length} feilet. Prøv igjen senere.` : `Ferdig: ${urls.length} kartfliser (${(bytes / 1e6).toFixed(1).replace('.', ',')} MB) er lagret.`;
+    } catch (e) {
+      status.textContent = 'Fikk ikke lastet ned kartet. Er du på nett?';
+    }
+    btn.disabled = false;
+  }
+
+  // ---------- Faner ----------
+  const TABS = ['plan', 'huskeliste', 'pakking', 'budsjett', 'nyttig'];
+  function setTab(tab, opt) {
+    if (!TABS.includes(tab)) tab = 'plan';
+    const changed = state.tab !== tab;
+    state.tab = tab;
+    TABS.forEach((t) => {
+      const v = $(`view-${t}`);
+      if (v) v.hidden = t !== tab;
+      const b = document.querySelector(`.tabbar [data-tab="${t}"]`);
+      if (b) { b.setAttribute('aria-selected', String(t === tab)); b.tabIndex = t === tab ? 0 : -1; }
     });
-    $('day-picker').innerHTML = btns.join('');
-    const sel = $('day-picker').querySelector('[aria-pressed="true"]');
-    if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document.body.dataset.tab = tab;
+    if (tab === 'huskeliste') renderTasks();
+    if (tab === 'pakking') renderPack();
+    if (tab === 'budsjett') renderBudget();
+    if (tab === 'nyttig') renderUseful();
+    if (tab === 'plan' && state.map) { state.map.resize(); scheduleFocus(); }
+    if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
+    if (changed && !(opt && opt.keepScroll)) window.scrollTo(0, 0);
+  }
+  function gotoItem(id, instant) {
+    setTab('plan', { keepScroll: true, noHash: true });
+    history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
+    const el = document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`) || document.querySelector(`#timeline [data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    requestAnimationFrame(() => {
+      scrollToEl(el, !instant);
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1600);
+    });
   }
 
-  function renderFilters() {
-    $('tools').hidden = state.items.length === 0;
-    $('type-filter').innerHTML = TYPE_KEYS.map((t) => `<button type="button" class="chip t-${t}" data-type="${t}" aria-pressed="${state.types.has(t)}"><span class="dot"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${SVG[t]}"/></svg></span>${TYPES[t]}</button>`).join('');
+  // ---------- Tema ----------
+  function isDark() {
+    const t = store.get(KEY.theme, 'auto');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
-
-  function setDay(d) {
-    state.day = d === 'all' || state.days.includes(d) ? d : 'all';
-    try { localStorage.setItem(STORE_DAY, state.day); } catch (e) { /* privat modus */ }
-    renderDayPicker();
-    renderList();
-    renderMap();
-  }
-
-  function renderList() {
-    renderTimeline();
-    renderWishlist();
-  }
-
-  function renderAll() {
-    renderHeader();
-    renderDayPicker();
-    renderFilters();
-    renderList();
-    renderMap();
+  function applyTheme() {
+    const t = store.get(KEY.theme, 'auto');
+    document.documentElement.dataset.theme = t;
+    const dark = isDark();
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1a1320' : '#e4007c');
+    if (state.map) state.map.setTheme(dark);
   }
 
   // ---------- Hendelser ----------
   function bind() {
-    $('day-picker').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-day]');
-      if (b) setDay(b.dataset.day);
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      const tabBtn = t.closest('button[data-tab]');
+      if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
+      const tt = t.closest('[data-tab-target]');
+      if (tt) { setTab(tt.dataset.tabTarget); return; }
+      const jump = t.closest('[data-jump]');
+      if (jump) { jumpTo(jump.dataset.jump); return; }
+      const go = t.closest('[data-goto]');
+      if (go) { gotoItem(go.dataset.goto); return; }
+      const dr = t.closest('[data-driver]');
+      if (dr) { const it = state.model.byId.get(dr.dataset.driver); const dest = it && driverTarget(it); if (dest) openDriver(dest); return; }
+      const drr = t.closest('[data-driver-raw]');
+      if (drr) { openDriver(JSON.parse(drr.dataset.driverRaw)); return; }
+      if (t.closest('.dr-close')) { closeDriver(); return; }
+      if (t.closest('#dl-tiles')) { downloadTiles(); return; }
+      if (t.closest('#pack-reset')) { store.set(KEY.packed, {}); renderPack(); return; }
+      // Trykk på et kort eller en linje: vis det på kartet
+      const card2 = t.closest('#timeline [data-view], #nearby [data-view]');
+      if (card2 && !t.closest('a, button:not(.line)')) {
+        if (card2.dataset.view !== 'null') {
+          setFocus(card2);
+          if (!isWide()) {
+            const mp = $('map-pane').getBoundingClientRect();
+            if (mp.bottom < 40) $('map-pane').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('driver').hidden) { closeDriver(); return; }
+      if (e.key === 'Enter' && e.target.matches && e.target.matches('#timeline .card[data-view]')) { e.preventDefault(); setFocus(e.target); }
+      // Piltaster i fanelinja
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest && e.target.closest('[role="tablist"]')) {
+        const i = TABS.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : -1);
+        const tab = TABS[(i + TABS.length) % TABS.length];
+        setTab(tab);
+        document.querySelector(`.tabbar [data-tab="${tab}"]`).focus();
+      }
+    });
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.task) {
+        const map2 = doneMap();
+        if (t.checked) map2[t.dataset.task] = true; else delete map2[t.dataset.task];
+        store.set(KEY.done, map2);
+        renderTasks(); renderNow(); renderTimeline(); updateBadges();
+      } else if (t.dataset.pack) {
+        const p = store.get(KEY.packed, {});
+        if (t.checked) p[t.dataset.pack] = true; else delete p[t.dataset.pack];
+        store.set(KEY.packed, p);
+        renderPack();
+      } else if (t.name === 'theme') {
+        store.set(KEY.theme, t.value);
+        applyTheme();
+      }
+    });
+    let timer;
+    $('search').addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { state.q = e.target.value.trim(); renderTimeline(); renderNearby(); scheduleFocus(); }, 150);
     });
     $('type-filter').addEventListener('click', (e) => {
       const b = e.target.closest('[data-type]');
       if (!b) return;
       const t = b.dataset.type;
-      // Første klikk når alt er på: vis bare denne typen
       if (state.types.size === TYPE_KEYS.length) state.types = new Set([t]);
       else if (state.types.has(t)) { state.types.delete(t); if (!state.types.size) state.types = new Set(TYPE_KEYS); }
       else state.types.add(t);
-      renderFilters();
-      renderList();
-      renderMap();
+      renderFilters(); renderTimeline(); renderNearby(); scheduleFocus();
     });
-    let timer;
-    $('search').addEventListener('input', (e) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { state.q = e.target.value.trim(); renderList(); renderMap(); }, 150);
+    window.addEventListener('scroll', scheduleFocus, { passive: true });
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { observeFocus(); if (state.map) state.map.resize(); scheduleFocus(); }, 200); });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+    window.addEventListener('hashchange', () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (state.model.byId.has(h)) gotoItem(h);
+      else setTab(h || 'plan', { noHash: true });
     });
-    const listCol = $('list-col');
-    listCol.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return;
-      const el = e.target.closest('[data-id]');
-      if (el) highlight(el.dataset.id);
-    });
-    listCol.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.target.tagName === 'A' || e.target.tagName === 'INPUT') return;
-      const el = e.target.closest('.card[data-id]');
-      if (el) { e.preventDefault(); highlight(el.dataset.id); }
-    });
+    setInterval(() => { renderClocks(); renderBigClocks(); renderNow(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderClocks(); renderNow(); } });
   }
-
-  function chooseInitialDay() {
-    let saved = null;
-    try { saved = localStorage.getItem(STORE_DAY); } catch (e) { /* ignorer */ }
-    if (saved && (saved === 'all' || state.days.includes(saved))) return saved;
-    const today = nowLocal().date;
-    return state.days.includes(today) ? today : 'all';
+  function renderFilters() {
+    $('type-filter').innerHTML = TYPE_KEYS.map((t) => `<button type="button" class="chip t-${t}" data-type="${t}" aria-pressed="${state.types.has(t) && filtering()}">${ico(t)}${TYPES[t]}</button>`).join('');
+  }
+  function updateBadges() {
+    const n = state.model.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it))).length;
+    const b = document.querySelector(".tabbar [data-tab=\"huskeliste\"] .tab-badge");
+    if (b) { b.textContent = n || ''; b.hidden = !n; }
   }
 
   // ---------- Oppstart ----------
-  async function start() {
-    bind();
-    initMap();
+  async function getJSON(url, fallback) {
     try {
-      const res = await fetch('data/plan.json', { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const plan = await res.json();
-      load(plan);
+      return await res.json();
+    } catch (e) {
+      if (fallback !== undefined) return fallback;
+      throw e;
+    }
+  }
+  async function start() {
+    applyTheme();
+    bind();
+    let plan, airports, routes, klima;
+    try {
+      [plan, airports, routes, klima] = await Promise.all([
+        getJSON('data/plan.json'),
+        getJSON('data/airports.json', {}),
+        getJSON('data/routes.json', { routes: {} }),
+        getJSON('data/klima.json', { places: {} }),
+      ]);
     } catch (err) {
-      $('status').innerHTML = `<div class="empty error"><h2>Klarte ikke å lese planen</h2><p>Fikk ikke lastet <code>data/plan.json</code> (${esc(err.message)}). Sjekk nettforbindelsen, eller at filen er gyldig JSON.</p></div>`;
+      $('timeline').innerHTML = `<div class="empty error"><h2>Klarte ikke å lese planen</h2><p>Fikk ikke lastet <code>data/plan.json</code> (${esc(err.message)}). Sjekk nettforbindelsen, eller at filen er gyldig JSON.</p></div>`;
       return;
     }
-    state.day = chooseInitialDay();
-    renderAll();
-    if (map) setTimeout(() => map.invalidateSize(), 200);
+    state.model = C.build(plan, airports);
+    state.routes = (routes && routes.routes) || {};
+    state.klima = (klima && klima.places) || {};
+    renderHero();
+    renderDayNav();
+    renderFilters();
+    renderTimeline();
+    renderNearby();
+    updateBadges();
+    const hash = location.hash.slice(1);
+    if (TABS.includes(hash)) setTab(hash, { noHash: true });
+    else {
+      setTab('plan', { noHash: true });
+      // Under turen: åpne på i dag. Lenke til en oppføring (#id): gå dit.
+      const td = today();
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (hash && state.model.byId.has(decodeURIComponent(hash))) requestAnimationFrame(() => gotoItem(decodeURIComponent(hash), true));
+      else if (state.model.days.includes(td)) requestAnimationFrame(() => {
+        // Neste avtale i dag hvis det er en, ellers toppen av dagen
+        const nx = nextItems().find((x) => C.wall(x.at, x.it.tz).date === td);
+        const card = nx && document.querySelector(`#timeline .card[data-id="${CSS.escape(nx.it.id)}"]`);
+        const sec = card || document.getElementById(`dag-${td}`);
+        if (sec) scrollToEl(sec, false);
+      });
+    }
+    // Kartet lastes etter at tidslinjen er tegnet
+    const loadMap = () => initMap().then(() => setTimeout(pickFocus, 50));
+    if (window.maplibregl) loadMap();
+    else window.addEventListener('load', loadMap, { once: true });
+    loadWeather();
+    setTimeout(pickFocus, 120);
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
