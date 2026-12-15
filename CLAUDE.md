@@ -29,6 +29,8 @@ Brukeren limer inn en bekreftelses-e-post eller skriver noe som «middag på X f
    - Finnes avtalen fra før (samme `ref`, eller samme sted og dato), oppdater den i stedet for å lage en ny.
    - Behold rekkefølgen i filen omtrent kronologisk (udaterte idéer sist). Appen sorterer selv, så dette er bare for lesbarhet.
    - Ikke dikt opp noe. Felt du ikke vet, settes til `""` eller `null`.
+   - Ta alltid med prisen i `cost` når bekreftelsen har den (for fly står den ofte bare i kvitterings-PDF-en). Gjelder prisen per person, skriv både totalen og prisen per person.
+   - Har en bekreftelse for et sted på turen en dato **utenfor** `trip.start`–`trip.end`, er det trolig en feilbestilling. Ikke legg den inn; si fra til orkestratoren (se `ORKESTRERING.md`) så Ben får beskjed.
 4. **Kjør valideringen:** `node scripts/validate.js`. Rett feil. Se over advarslene.
 5. **Commit og push rett til `main`:**
    ```bash
