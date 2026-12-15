@@ -44,6 +44,7 @@ Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det sk
 ## Orkestrator
 
 - **Navn:** Mexico-tur: orkestrator. Oppdateres når orkestratoren flytter eller byttes ut.
+- **Id:** `session_01DBhL5xAunBX6a4z9vhbBzF`.
 - Kjører som sky-sesjon på dette repoet, slik at den virker selv når Bens Mac er av.
 
 ## Sesjoner
