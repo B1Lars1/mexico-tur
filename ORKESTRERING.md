@@ -92,6 +92,21 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
   12. Flystatus
   14. Ideer i nærheten
 
+## Nattarbeid 15.–16.12. (fullmakt fra Ben)
+
+Ben har bedt orkestratoren jobbe videre med appen gjennom natten, ta avgjørelsene selv og fikse det som bør fikses. Ny funksjonalitet bare der den trengs. **Appen skal forbli enkel.**
+
+Rammer for natten:
+- Ingen nye nettverkstilganger, ingen betalte tjenester, ingen sletting av avtaler i planen.
+- Bare én sesjon endrer appen om gangen. Sesjonene committer og pusher underveis.
+- Store designvalg tas av orkestratoren og står i rapporten til Ben om morgenen.
+
+Rekkefølge (neste startes når forrige er ferdig):
+1. Frontend, mobil og idéliste (pågår).
+2. **Kvalitetsrunde (Opus):** test alt fra ende til ende på mobil og desktop, med og uten nett. Se på lastetid og størrelse, tilgjengelighet og at kartet følger tidslinjen. Rett feil. Fjern eller slå sammen det som gjør appen rotete.
+3. **Datasjekk (Sonnet):** kontroller alle avtaler mot hverandre (tider, tidssoner, koordinater, frister, overganger mellom fly og hotell) og at «Nyttig» har riktig og kort praktisk info. Bare data og tekst.
+4. **Morgenrapport:** orkestratoren gir Ben en kort oppsummering: hva som er gjort, hva som ble bestemt, og hva han bør se på.
+
 ## Kø
 
 0. **Frontend, mobil og idéliste (bestilt av Ben 15.12., startet 15.12.):** Egen sesjon (Opus).
