@@ -28,10 +28,7 @@ Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det sk
 
   Sesjoner skal **ikke** be om nye tilganger. De skal velge en løsning som virker uten.
 - **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører hver time (kl. :23). Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
-- **Timessjekk:** den planlagte sky-oppgaven «Mexico-tur: tilsyn med sesjonene» kjører hver time kl. 07–23 mens appen bygges.
-  - Den ser over sesjonene i tabellen under og løser rutineting.
-  - Den sender en melding til orkestratoren når noe er ferdig eller trenger Ben.
-  - Når byggingen er ferdig, bør den settes til én gang om dagen eller slås av. Det gjøres på https://claude.ai/code/routines.
+- **Timessjekk:** den planlagte sky-oppgaven «Mexico-tur: tilsyn med sesjonene» er **slått av** (15.12.) fordi byggingen er ferdig. Orkestratoren følger selv med på sesjoner den starter. Skal den på igjen, gjør Ben det på https://claude.ai/code/routines.
 
 ## Valg av modell
 
