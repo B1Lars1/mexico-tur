@@ -96,6 +96,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 Ben har bedt orkestratoren jobbe videre med appen gjennom natten, ta avgjørelsene selv og fikse det som bør fikses. Ny funksjonalitet bare der den trengs. **Appen skal forbli enkel.**
 
+**Viktigst av alt: appen skal være oversiktlig.** Mari synes den er rotete. Oversikt går foran nye funksjoner: færre ting på skjermen, rolige kort, enkel navigasjon. Kutt heller enn å legge til. Alle sesjoner i natt skal ha dette som første mål.
+
 Rammer for natten:
 - Ingen nye nettverkstilganger, ingen betalte tjenester, ingen sletting av avtaler i planen.
 - Bare én sesjon endrer appen om gangen. Sesjonene committer og pusher underveis.
