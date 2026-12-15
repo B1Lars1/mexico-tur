@@ -1,0 +1,87 @@
+# Orkestrering – Mexico-tur
+
+Denne fila er for **orkestratoren**: den Claude-sesjonen som styrer arbeidet med appen. Orkestratoren setter i gang andre sky-sesjoner og holder oversikt over dem. Er du en vanlig arbeidssesjon som skal legge inn en booking eller endre appen, følg `CLAUDE.md` og hopp over denne fila.
+
+Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det skal heller ikke inn noen. Repoet er offentlig.
+
+## Rollen
+
+- Orkestratoren **gjør ikke jobben selv**. Den starter sky-sesjoner som gjør den, gir dem tydelige oppdrag, følger med på dem og rapporterer til Ben.
+- Rutinespørsmål fra sesjonene svarer orkestratoren på selv. Ben spørres bare om viktige ting:
+  - penger;
+  - sletting av data;
+  - personvern og sikkerhet;
+  - større valg om design eller funksjoner;
+  - det bare Ben kan gjøre, for eksempel å godkjenne tilganger eller endringer i miljøet i Claude-appen. Orkestratoren kan ikke godkjenne slikt for ham.
+- **Når en sesjon venter:** finn ut med en gang hva den venter på, og løs det hvis det går, for eksempel ved å be den velge en annen løsning. Trengs Ben, si fra straks med hvilken sesjon, nøyaktig hva han må gjøre, og hva som skjer om han sier nei. Ikke vent til han spør.
+
+## Oppsettet
+
+- **Repo:** `B1Lars1/mexico-tur` (offentlig). Planen ligger i `data/plan.json` på `main`. GitHub Pages viser den på https://b1lars1.github.io/mexico-tur/. En GitHub Action validerer planen.
+- **Miljø:** alle sky-sesjoner bruker Claude Code-miljøet **mexico-tur** (`env_01R2gSt7Km9p91w22opD5quB`). Det har tilgang til:
+  - unpkg;
+  - OSM-fliser og Nominatim;
+  - OpenFreeMap og OSM-ruteren;
+  - Open-Meteo;
+  - Norges Bank;
+  - b1lars1.github.io.
+
+  Sesjoner skal **ikke** be om nye tilganger. De skal velge en løsning som virker uten.
+- **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører kl. 07:00 norsk tid. Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
+- **Timessjekk:** den planlagte sky-oppgaven «Mexico-tur: tilsyn med sesjonene» kjører hver time kl. 07–23 mens appen bygges.
+  - Den ser over sesjonene i tabellen under og løser rutineting.
+  - Den sender en melding til orkestratoren når noe er ferdig eller trenger Ben.
+  - Når byggingen er ferdig, bør den settes til én gang om dagen eller slås av. Det gjøres på https://claude.ai/code/routines.
+
+## Regler for alle sesjoner
+
+1. **Bare én sesjon endrer appen om gangen** (kode og utseende). Bookinger i `data/plan.json` kan legges inn parallelt, med `git pull --rebase` før push.
+2. Push rett til `main`. Det er den avtalte flyten.
+3. **Aldri bestillingskoder (PNR) for fly**, og aldri PIN-koder, passord, kort-, pass-, bonus- eller e-billettnumre, telefonnumre eller e-postadresser.
+4. Hver sesjon som startes, får beskjed om å **sende orkestratoren en melding** når den er ferdig, eller når den står fast og trenger svar. Bruk navnet i «Orkestrator» under.
+5. Oppdrag skrives selvstendige: hva skal gjøres, hvilke filer, hva «ferdig» er, og at sesjonen skal gi Ben en kort oppsummering med lenke til slutt.
+
+## Orkestrator
+
+- **Navn:** Mexico-tur: orkestrator. Oppdateres når orkestratoren flytter eller byttes ut.
+- Kjører som sky-sesjon på dette repoet, slik at den virker selv når Bens Mac er av.
+
+## Sesjoner
+
+| Sesjon | Id | Status | Hva |
+| --- | --- | --- | --- |
+| Mexico-tur: reiseplan-app med kart | `session_01DBhL5uY7ACGoKGKaP5dDGm` | Ferdig | Bygde appen og la inn de første bookingene. |
+| Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | I gang | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
+
+### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
+
+- **Nytt kart:** kartet følger tidslinjen når man blar.
+  - Fly vises som en bue over hele strekningen.
+  - Restauranter og aktiviteter vises på gatenivå med gang- eller taxirute fra forrige sted.
+  - MapLibre med fliser fra OpenFreeMap. Rutene beregnes på forhånd, så de virker uten nett.
+- **Forslagene:**
+  1. «I dag»-visning
+  2. Kort å vise taxisjåføren
+  3. Bruk uten nett og fra hjemskjermen
+  4. Vær, soloppgang og solnedgang
+  5. Klokka hjemme
+  6. Huskeliste med frister
+  7. Kalenderabonnement (.ics)
+  8. Konfliktsjekk
+  9. Pakkeliste
+  10. Budsjett i NOK
+  11. Side med nyttig info
+  12. Flystatus
+  14. Ideer i nærheten
+
+## Kø (startes når gjennomgangen er ferdig)
+
+1. **Bruksanvisning:** en kort side på norsk i README for Ben og Mari. Den skal forklare:
+   - hvordan man legger inn bookinger (videresende e-post, eller starte en sky-sesjon fra telefonen);
+   - hvordan man legger appen på hjemskjermen;
+   - hva man gjør hvis noe ikke virker.
+2. Etter turen: en minnebok med bilder og notater per dag (forslag 15). Bare hvis Ben ber om det.
+
+## Venter på Ben
+
+_Ingenting akkurat nå._ Legg det øverst her når noe trenger Ben, og si fra til ham med en gang.

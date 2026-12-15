@@ -5,6 +5,8 @@ Statisk reiseplan-app for en tur til Mexico. Publiseres med GitHub Pages fra `ma
 
 Snakk norsk (bokmål) med brukeren. All tekst i appen er på norsk.
 
+Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjoner), les `ORKESTRERING.md`. Er du startet av orkestratoren, send den en melding når du er ferdig eller står fast. Navnet står i `ORKESTRERING.md`. Be aldri om nye nettverkstilganger i miljøet. Velg en løsning som virker uten.
+
 ## Filer
 
 | Fil | Hva |
