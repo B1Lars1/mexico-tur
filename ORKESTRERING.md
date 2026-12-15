@@ -67,6 +67,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | Ferdig | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
 | Mexico-tur: bruksanvisning | `session_01DBhL5wgawnWkioj6NTtFz6` | Ferdig | Bruksanvisning i README (Sonnet). |
+| Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | I gang | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
 
