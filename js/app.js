@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 23; // samme som ?v= i index.html
+  const ASSET_V = 24; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1960,12 +1960,12 @@
           <button type="button" class="link-btn" id="chat-new" hidden>${ico('plus')}Ny samtale</button>
         </header>
         <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})${AG.getWeb() ? ' · nettsøk på' : ''}</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
         <form id="chat-form" class="chat-form" autocomplete="off">
           <label class="sr" for="chat-q">Spørsmål</label>
           <textarea id="chat-q" name="q" rows="1" maxlength="2000" placeholder="Spør om turen …" enterkeyhint="send"></textarea>
           <button type="submit" id="chat-send" class="chat-send" aria-label="Send">${ico('send')}</button>
         </form>
-        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})${AG.getWeb() ? ' · nettsøk på' : ''}</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
       </div>`;
     } else {
       const m = AG.MODELS[AG.getModel()];
