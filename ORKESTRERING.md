@@ -27,7 +27,7 @@ Snakk norsk (bokmål) med Ben. Det står ingen personopplysninger her, og det sk
   - b1lars1.github.io.
 
   Sesjoner skal **ikke** be om nye tilganger. De skal velge en løsning som virker uten.
-- **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører én gang i døgnet (kl. 20:41 norsk tid) som reserve; idéer og planer legges ellers inn fra appen. Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
+- **Daglig Gmail-sjekk:** den planlagte sky-oppgaven «Mexico-tur: nye bookinger fra Gmail» (`trig_018Bw2LjNz9z7c99bpChuuS5`) kjører én gang i døgnet (kl. 06:53 norsk tid) som reserve; idéer og planer legges ellers inn fra appen. Den leser Gmail, legger nye bookinger inn i `data/plan.json` og pusher til `main`. Mari videresender ofte bekreftelser til Ben.
 - **Timessjekk:** den planlagte sky-oppgaven «Mexico-tur: tilsyn med sesjonene» er **slått av** (15.12.) fordi byggingen er ferdig. Orkestratoren følger selv med på sesjoner den starter. Skal den på igjen, gjør Ben det på https://claude.ai/code/routines.
 
 ## Valg av modell
@@ -71,6 +71,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | Ferdig | Punkt 0 i køen (Opus). |
 | Mexico-tur: kvalitetsrunde | `session_01DBhL5vfwjSpryuSuYArqRF` | Ferdig | Steg 2 i nattarbeidet (Opus). v10–v11, se docs/gjennomgang.md del 12. |
 | Mexico-tur: datasjekk | `session_01DBhL5vMnKs7GxGZSjiniYU` | Ferdig | Steg 3 i nattarbeidet (Sonnet). |
+| Mexico-tur: forslag mens man søker | `session_01DBhL5xzk89p4cpfXZXXXhs` | I gang | Autoutfylling i idésøket (Photon), Opus. |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
