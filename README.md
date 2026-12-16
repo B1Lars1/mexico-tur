@@ -13,14 +13,14 @@ Da åpnes den som en vanlig app, og planen virker også uten dekning.
 
 Åpne appen én gang med nett først, så lagrer den planen på telefonen.
 
-**Kart uten nett:** gå til **Nyttig → Uten nett** og trykk **Last ned kartet** (ca. 30 MB, gjør det på wifi). Da virker kartet for stedene i planen også uten dekning. Kommer det nye steder i planen, last ned kartet på nytt.
+**Kart uten nett:** gå til **Mer → Nyttig → Uten nett** og trykk **Last ned kartet** (ca. 30 MB, gjør det på wifi). Da virker kartet for stedene i planen også uten dekning. Kommer det nye steder i planen, last ned kartet på nytt.
 
 ## Idéer rett i appen
 
 Under fanen **Idéer** samler dere steder og ting dere har lyst til, uten booking og uten fast tid.
 
 1. Trykk **Ny idé** og skriv navnet, f.eks. «Hierve el Agua» eller «Museo Frida Kahlo». Velg byen det er nær, og trykk **Søk**.
-2. Velg riktig treff. Appen fyller inn adresse, kartpunkt, lenke og en kort beskrivelse (fra OpenStreetMap og Wikipedia). Rett det som er feil, velg type og skriv gjerne et eget notat.
+2. Velg riktig treff. Appen fyller inn adresse, kartpunkt, lenke, kategori og en kort beskrivelse (fra OpenStreetMap og Wikipedia). Rett det som er feil, og skriv gjerne et eget notat.
 3. Trykk **Lagre idé**. Idéen vises med en gang på telefonen din, i lista og som et hult punkt på kartet. Det tar 1–2 minutter før de andre ser den.
 4. Når dere bestemmer dere: trykk **Legg i tidslinjen** på idékortet og velg dag og klokkeslett. Da står den i tidslinjen som «Planlagt».
 5. Åpne kortet for å **endre**, flytte det **tilbake til idélista** eller **slette** det.
@@ -48,7 +48,7 @@ Del nøkkelen med Mari på en trygg måte (f.eks. AirDrop eller en passordbehand
 
 ### Legg nøkkelen inn på telefonen
 
-1. Åpne appen **fra hjemskjermen** og gå til **Nyttig → Idéer fra appen**. (På iPhone har hjemskjerm-appen og Safari hvert sitt lager. Legg nøkkelen inn der du bruker appen.)
+1. Åpne appen **fra hjemskjermen** og gå til **Mer → Nyttig → Idéer fra appen**. (På iPhone har hjemskjerm-appen og Safari hvert sitt lager. Legg nøkkelen inn der du bruker appen.)
 2. Lim inn nøkkelen og trykk **Lagre nøkkelen**. Appen sjekker at den virker.
 3. Gjør det samme på den andre telefonen. Nøkkelen lagres bare på telefonen (i nettleserens lager for appen). Legger du appen på hjemskjermen på nytt, må den inn igjen.
 
@@ -57,7 +57,7 @@ Del nøkkelen med Mari på en trygg måte (f.eks. AirDrop eller en passordbehand
 1. Gå til https://github.com/settings/personal-access-tokens, finn **mexico-tur-app** og trykk **Revoke** (trekk tilbake). Da virker den ikke lenger noe sted.
 2. Lag en ny nøkkel (se over) og legg den inn på telefonen(e) dere fortsatt har.
 
-På en telefon du har, kan du også trykke **Fjern fra telefonen** under Nyttig. Det sletter bare nøkkelen fra den telefonen.
+På en telefon du har, kan du også trykke **Fjern fra telefonen** under Mer → Nyttig. Det sletter bare nøkkelen fra den telefonen.
 
 Nøkkelen sendes bare til api.github.com. Med den kan man endre filer i dette repoet (ikke andre repoer, ikke kontoen). Alt i repoet er offentlig fra før, og alle endringer kan ses og rulles tilbake i historikken på GitHub.
 
@@ -79,14 +79,12 @@ Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
 
 ## Hva er hva i appen
 
-Fanene nederst:
+Fire faner nederst:
 
-- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med nedtelling og neste avtale. Her finner du også vær, soloppgang og solnedgang og klokka hjemme («NO»). Knappen nede til høyre på kartet gjør kartet større eller mindre.
-- **Idéer:** idélista med kart, gruppert etter by eller sortert etter hvor du er. Se «Idéer rett i appen».
-- **Huskeliste:** frister, f.eks. gratis avbestilling og å si fra om sen ankomst. Blir oransje og så rød når fristen nærmer seg. Avkryssing lagres bare på din telefon.
-- **Pakking:** pakkeliste fra bookingene (antrekk, bagasje), været og en standardliste.
-- **Budsjett:** alle priser omregnet til kroner, med betalt og gjenstående.
-- **Nyttig:** nødnummer, ambassaden, tips, spanske fraser, kalenderabonnement og nedlasting av kart.
+- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med neste avtale øverst. Trykk på et kort for detaljer: adresse, «Dra senest», notat, pris, klokka i Norge og knapper (kart, sjåfør, nettside). Knappen nede til høyre på kartet gjør kartet større.
+- **Idéer:** idélista med kart og én fane per kategori (Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet). Under turen står det nærmeste først. Se «Idéer rett i appen».
+- **Lister:** huskelista (frister som blir røde når de nærmer seg) og pakkelista. Avkryssing lagres bare på din telefon.
+- **Mer:** nyttig info (nødnummer, ambassaden, klokka, tips, spanske fraser, kalender, kart uten nett, GitHub-nøkkel, tema) og budsjettet i kroner.
 
 **Vis til sjåføren:** på hvert sted finnes en knapp som viser adressen i stor skrift («Por favor, lléveme a:»). Vis skjermen til taxisjåføren.
 
@@ -98,7 +96,7 @@ Alle tider er lokal tid på stedet. Norsk tid står ved siden av.
 
 Da dukker bookingene opp i telefonens egen kalender og oppdateres av seg selv.
 
-1. Gå til **Nyttig** og trykk **Legg til i kalender**.
+1. Gå til **Mer → Nyttig** og trykk **Legg til i kalender**.
 2. Bekreft at du vil abonnere. (Hvis det ikke åpner kalenderen: **Last ned .ics** og åpne filen.)
 
 Kalenderen viser tidene i riktig tidssone. Bestillingskoder for fly er ikke med.

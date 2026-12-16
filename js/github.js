@@ -51,7 +51,7 @@
     constructor(code, msg) { super(msg); this.code = code; }
   }
   function httpError(status, what) {
-    if (status === 401) return new SaveError('auth', 'GitHub godtok ikke nøkkelen. Den kan være utløpt eller trukket tilbake. Lag en ny (se veiledningen) og legg den inn under Nyttig.');
+    if (status === 401) return new SaveError('auth', 'GitHub godtok ikke nøkkelen. Den kan være utløpt eller trukket tilbake. Lag en ny (se veiledningen) og legg den inn under Mer → Nyttig.');
     if (status === 403) return new SaveError('forbidden', `Nøkkelen har ikke lov til å ${what}. Sjekk at den gjelder repoet mexico-tur med «Contents: Read and write».`);
     if (status === 404) return new SaveError('notfound', 'Fant ikke planen på GitHub. Sjekk at nøkkelen gjelder repoet B1Lars1/mexico-tur.');
     if (status === 422) return new SaveError('invalid', 'GitHub avviste endringen.');

@@ -75,6 +75,11 @@ const tests = {
     assert.strictEqual(i.wikidata, 'Q2663377');
     assert.doesNotMatch(JSON.stringify(i), /55545999/);
     assert.strictEqual(core.typeFromOsm({ category: 'amenity', type: 'restaurant' }), 'restaurant');
+    assert.strictEqual(core.typeFromOsm({ category: 'amenity', type: 'cafe' }), 'kafe');
+    assert.strictEqual(core.typeFromOsm({ category: 'amenity', type: 'pub' }), 'bar');
+    assert.strictEqual(core.typeFromOsm({ category: 'amenity', type: 'marketplace' }), 'marked');
+    assert.strictEqual(core.typeFromOsm({ category: 'shop', type: 'craft' }), 'marked');
+    assert.strictEqual(core.typeFromOsm({ category: 'tourism', type: 'museum' }), 'aktivitet');
     assert.ok(core.osmRank({ category: 'amenity', type: 'parking' }) > core.osmRank({ category: 'tourism', type: 'viewpoint' }));
   },
   'stabil id og riktig feltrekkefølge': () => {
@@ -88,6 +93,7 @@ const tests = {
   },
   'sjekken i appen stopper ugyldige idéer': () => {
     assert.deepStrictEqual(core.checkAppItem(idea(), plan), []);
+    for (const t of ['restaurant', 'kafe', 'bar', 'marked', 'aktivitet', 'annet']) assert.deepStrictEqual(core.checkAppItem({ ...idea(), type: t }, plan), [], t);
     const bad = (o) => core.checkAppItem({ ...idea(), ...o }, plan);
     assert.ok(bad({ title: ' ' }).length);
     assert.ok(bad({ type: 'hotell' }).length);
@@ -110,8 +116,11 @@ const tests = {
     let p = core.applyOp(plan, { kind: 'upsert', item: idea({ id: 'ide-a', title: 'A' }) });
     p = core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-b', title: 'B', date: '2027-02-26', time: '11:00', endTime: '12:00' }) });
     assert.strictEqual(p.items[p.items.length - 1].id, 'ide-a', 'idéer uten dato sist');
+    assert.ok(core.TYPE_KEYS.includes('kafe') && core.TYPES_PL.marked === 'Markeder');
     const iB = p.items.findIndex((x) => x.id === 'ide-b');
     assert.ok(p.items[iB - 1].date <= '2027-02-26' && (!p.items[iB + 1].date || p.items[iB + 1].date >= '2027-02-26'), 'planlagt omtrent kronologisk');
+    p = core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-kafe', title: 'Kafé', type: 'kafe' }) });
+    p = core.applyOp(p, { kind: 'upsert', item: idea({ id: 'ide-bar', title: 'Bar', type: 'bar', date: '2027-02-27', time: '22:30' }) });
     let r = validateText(core.planText(p));
     assert.strictEqual(r.code, 0, r.out);
     assert.doesNotMatch(r.out, /format/);

@@ -11,6 +11,9 @@
     fly: 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
     hotell: 'M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z',
     restaurant: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
+    kafe: 'M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z',
+    bar: 'M21 5V3H3v2l8 9v5H6v2h12v-2h-5v-5l8-9zM7.43 7L5.66 5h12.69l-1.78 2H7.43z',
+    marked: 'M17.21 9l-4.38-6.56c-.19-.28-.51-.42-.83-.42-.32 0-.64.14-.83.43L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L23 10c0-.55-.45-1-1-1h-4.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
     aktivitet: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
     transport: 'M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z',
     annet: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
@@ -127,7 +130,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 8; // samme som ?v= i index.html
+  const ASSET_V = 9; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -893,7 +896,7 @@
       </header>
       ${cats.length > 1 ? `<div class="cat-tabs" role="tablist" aria-label="Kategori">
         <button type="button" role="tab" data-idea-cat="alle" aria-selected="${cat === 'alle'}">Alle</button>
-        ${cats.map((t) => `<button type="button" role="tab" class="t-${t}" data-idea-cat="${t}" aria-selected="${cat === t}">${ico(t)}${esc(C.TYPES_PL ? C.TYPES_PL[t] : TYPES[t])}</button>`).join('')}
+        ${cats.map((t) => `<button type="button" role="tab" class="t-${t}" data-idea-cat="${t}" aria-selected="${cat === t}">${ico(t)}${esc(C.TYPES_PL[t])}</button>`).join('')}
       </div>` : ''}
       ${all.length && 'geolocation' in navigator ? `<button type="button" class="link-btn" id="idea-locate">${ico('near')}${state.nearPos ? 'Oppdater posisjonen' : 'Sorter etter hvor jeg er'}</button>` : ''}
       ${body}
@@ -995,7 +998,7 @@
   }
 
   // ---------- Skjema ----------
-  const TYPE_CHOICES = [['restaurant', 'Restaurant'], ['aktivitet', 'Aktivitet'], ['annet', 'Annet']];
+  const TYPE_CHOICES = C.APP_TYPES.map((t) => [t, TYPES[t]]);
   function dayOptions(sel) {
     const r = state.model.range;
     const days = r ? state.model.days.filter((d) => d >= r.start && d <= r.end) : [];
@@ -1014,7 +1017,7 @@
     const pos = f.lat != null && f.lng != null;
     return `<form class="idea-form" id="idea-form" novalidate>
       <label class="field"><span>Navn</span><input name="title" required maxlength="120" value="${esc(f.title || '')}" autocomplete="off" ${isNew && !f.title ? 'autofocus' : ''}></label>
-      <fieldset class="field"><legend>Type</legend><div class="seg">${TYPE_CHOICES.map(([v, l]) => `<label><input type="radio" name="type" value="${v}" ${f.type === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="field"><legend>Kategori</legend><div class="seg">${TYPE_CHOICES.map(([v, l]) => `<label><input type="radio" name="type" value="${v}" ${f.type === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>
       <label class="field"><span>Adresse</span><input name="place" maxlength="200" value="${esc(f.place || '')}" autocomplete="off"></label>
       <div class="pos ${pos ? '' : 'none'}" id="pos-box">
         ${pos ? `${ico('annet')}<span>På kartet: ${esc(f.lat.toFixed(5))}, ${esc(f.lng.toFixed(5))}</span>
@@ -1124,7 +1127,7 @@
   const shortTitle = (t) => String(t).replace(/[\r\n"«»]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   async function saveOp(op, message, done) {
     const token = GH.getToken();
-    if (!token) { toast('Ingen GitHub-nøkkel på denne telefonen. Legg den inn under Nyttig.', 'error'); return false; }
+    if (!token) { toast('Ingen GitHub-nøkkel på denne telefonen. Legg den inn under Mer → Nyttig.', 'error'); return false; }
     const foot = document.querySelector('#sheet:not([hidden]) .sheet-foot .btn-main, #sheet:not([hidden]) .confirm .btn-main');
     if (foot) { foot.disabled = true; foot.dataset.label = foot.textContent; foot.textContent = 'Lagrer …'; }
     toast('Lagrer …', 'busy', 0);
@@ -1600,7 +1603,7 @@
     const t = store.get(KEY.theme, 'auto');
     document.documentElement.dataset.theme = t;
     const dark = isDark();
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1a1320' : '#e4007c');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#17110e' : '#d10a6f');
     if (state.map) state.map.setTheme(dark);
   }
 

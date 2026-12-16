@@ -249,9 +249,44 @@ Ben og Mari syntes appen var rotete. Målet var at en som aldri har sett appen, 
   - «Legg i tidslinjen», «Endre» og «Slett» ligger i det åpne kortet.
 - **Lenkeknapp:** `url` vises som «Hotellets nettside» for hotell, «Bestillingen» for bookingsider og ellers «Nettside». Den åpnes i ny fane.
 
+## 11. Kategorier og fargeprofil (natt 16.12.2026)
+
+**Kategorier.** Restauranter, Kafeer, Barer, Markeder, Aktiviteter og Annet.
+- **Valg:** nye verdier i `type` (`kafe`, `bar`, `marked`), ikke et eget felt.
+  - Da virker kategoriene likt i tidslinjen, på kartet, i kalenderen, i valideringen og for Gmail-sjekken, som allerede velger `type` etter CLAUDE.md.
+  - Eksisterende data trengte ingen endring.
+- **Forslag fra OSM:**
+  - amenity=cafe, bakeri og iskrem → Kafé;
+  - bar, pub og nattklubb → Bar;
+  - marketplace og shop=* → Marked;
+  - restaurant og fast_food → Restaurant;
+  - tourism, leisure og historic → Aktivitet.
+- Hver kategori har eget ikon og egen farge. Idélista har én fane per kategori med lagrede idéer.
+- Under turen sorterer lista etter avstand fra dagens hotell, eller fra der man står («Sorter etter hvor jeg er»). Kartet viser bare punktene i fanen.
+
+**Fargeprofil: moderne meksikansk.** Alle farger er CSS-variabler øverst i `css/style.css`.
+- **Bakgrunn:** lys kalk (#faf5ec) og sand (#f3eadc) med varm mørkebrun tekst (#2b1d17).
+- **Aksent:** rosa mexicano (#d10a6f, mørkere enn før for AA-kontrast med hvit tekst).
+- **Toppen:** en flat rosa flate med terrakotta i hjørnet, som en Barragán-vegg. Under den en stripe i ringblomst, kobolt, agave og turkis.
+- **Kategorifarger:**
+
+  | Kategori | Farge |
+  | --- | --- |
+  | Fly | kobolt |
+  | Hotell | rosa |
+  | Restaurant | terrakotta |
+  | Kafé | kaffe |
+  | Bar | aubergine |
+  | Marked | ringblomst |
+  | Aktivitet | agave |
+  | Transport | turkis |
+
+- **Mørkt tema** følger telefonen, med varme brunsvarte flater. Kartstilen er justert til de samme varme tonene og er fortsatt dempet.
+- **Overskrifter:** Futura/Avenir Next, geometrisk modernisme som finnes på iPhone og Mac. Andre steder brukes systemfonten. Ingen nedlasting, så det virker uten nett.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)
-- [ ] 2. Kategorier: Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet
-- [ ] 3. Moderne meksikansk fargeprofil
+- [x] 2. Kategorier: Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet (v9)
+- [x] 3. Moderne meksikansk fargeprofil (v9)
 - [x] 4. Lenkeknapp for `url` (gjort sammen med 1)

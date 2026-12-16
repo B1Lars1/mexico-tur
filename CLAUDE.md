@@ -77,7 +77,7 @@ Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskort
 | Felt | Type | Beskrivelse |
 | --- | --- | --- |
 | `id` | tekst | Unik. Små bokstaver, tall og bindestrek. Lag den beskrivende og stabil, f.eks. `hotell-casa-luciana`, `fly-am1048`, `middag-pujol-0226`. Endre aldri id på en eksisterende avtale. |
-| `type` | `fly` \| `hotell` \| `restaurant` \| `aktivitet` \| `transport` \| `annet` \| `oppgave` | `oppgave` = noe på huskelista, se under. |
+| `type` | `fly` \| `hotell` \| `restaurant` \| `kafe` \| `bar` \| `marked` \| `aktivitet` \| `transport` \| `annet` \| `oppgave` | Kategorien. `kafe` = kafé, kaffebar, bakeri, iskrem. `bar` = bar, pub, mezcaleria, cantina. `marked` = marked, mercado, butikk. `restaurant` = måltid (lunsj, middag, taco-sted). `aktivitet` = museum, tur, severdighet, kurs. `oppgave` = noe på huskelista, se under. |
 | `status` | `booket` \| `planlagt` \| `ide` (oppgave: `aktiv` \| `gjort`) | `booket` = bestilt/bekreftet. `planlagt` = bestemt dag og tid, men ingen booking (lagt i tidslinjen fra idélista); krever `date`. `ide` = ikke bestemt; uten dato havner den i idélista. |
 | `title` | tekst | Kort og lesbar: «Middag på Pujol», «AM 1048 Mexico by – Oaxaca», «Casa Luciana Condesa». |
 | `date` | `YYYY-MM-DD` | Startdato. Hotell: innsjekksdato. Fly: avgangsdato. Tom = ønskeliste. |
@@ -87,7 +87,7 @@ Repoet er offentlig. Ikke legg inn PIN-koder, passord, e-billettnumre, bonuskort
 | `place` | tekst | Adresse. Fly: `"Mexico by (MEX), terminal 2 → Oaxaca (OAX)"` – IATA-kodene i parentes må stå der; appen finner flyplassene, tidssonene og flystatus ut fra dem. |
 | `lat`, `lng` | tall | Desimalgrader, 5 desimaler holder. Lengdegrad er negativ i Mexico. |
 | `ref` | tekst | Bekreftelses- eller bookingkode. |
-| `url` | tekst | Lenke til bookingen, må starte med `https://`. |
+| `url` | tekst | Lenke til bookingen eller stedets nettside (hotell: hotellets egen side), må starte med `https://`. Vises som knapp i det åpne kortet: «Hotellets nettside», «Bestillingen» (booking.com, OpenTable o.l.) eller «Nettside». |
 | `cost` | objekt \| `""` | `{ "amount": 14500.58, "currency": "MXN", "paid": true, "note": "" }`. `amount`: totalen som tall med punktum (eller `null` hvis ukjent). `currency`: `MXN`, `USD`, `EUR` eller `NOK`. `paid`: `true` hvis betalt, ellers `false`. `note`: kort tekst, f.eks. «Betales på hotellet» eller «For to (212,75 per person)». Delvis betalt: `"paid": false` og `"paidAmount": 33634` (det som er betalt så langt). `""` hvis ingen pris. |
 | `note` | tekst | Alt annet nyttig: sete, frokost, avbestillingsfrist, hva man må huske. Linjeskift med `\n`. |
 | `about` | tekst | Bare for `oppgave`: `id` til avtalen oppgaven gjelder (eller `""`). |
@@ -104,14 +104,14 @@ Gammel fritekst i `cost` (`"US$ 425,50, betalt"`) godtas: valideringen advarer, 
 - **Fly:** ett element per etappe. `date`/`time` = avgang, `end`/`endTime` = ankomst (lokal tid på ankomststedet). Tittel som «AM 26 Amsterdam – Mexico by».
   Koordinater: avgangsflyplassen hvis den er i Mexico. For fly *inn* til Mexico fra utlandet: ankomstflyplassen i Mexico. For etapper helt utenfor Mexico: `null`. Det holder kartet på Mexico.
 - **Hotell:** ett element per opphold. `date`/`time` = innsjekk, `end`/`endTime` = utsjekk. Appen regner ut «Sover på …» for hver natt og viser en utsjekk-linje på utsjekksdagen.
-- **Restaurant / aktivitet:** `date`, `time`, gjerne `endTime` hvis kjent.
+- **Restaurant / kafé / bar / marked / aktivitet:** `date`, `time`, gjerne `endTime` hvis kjent. Velg kategorien etter hva stedet er (et bord på en mezcaleria er `bar`, en kaffe på et bakeri er `kafe`). Hver kategori har egen farge og eget ikon i appen og egen fane i idélista.
 - **Transport:** leiebil, buss, transfer. Bruk `end`/`endTime` for retur hvis det går over flere dager.
-- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises i fanen «Idéer» (gruppert etter by, eller sortert etter avstand fra der man står) og som hule punkter på kartet. Id som `ide-hierve-el-agua`.
+- **Idéer uten dato:** `status: "ide"`, tom `date`. Vises i fanen «Idéer» med én fane per kategori (gruppert etter by før turen; under turen nærmest hotellet eller der man står først) og som hule punkter på kartet. Id som `ide-hierve-el-agua`.
 - **Planlagt:** `status: "planlagt"`, med `date` (og gjerne `time`/`endTime`). Vises i tidslinjen med merket «Planlagt» og regnes med i etapper, «Dra senest», konfliktsjekk og kalenderen, akkurat som en booking. Blir det booket senere (bekreftelse på e-post), sett `status: "booket"` på samme element og fyll inn `ref`, `cost` osv. Behold id-en.
 
 ### Idéer fra appen
 
-Appen skriver bare elementer av typen `restaurant`, `aktivitet` eller `annet` med status `ide` eller `planlagt`. Den endrer eller sletter aldri bookinger, fly, hotell eller oppgaver, og den nekter å slette en idé som en oppgave peker på (`about`).
+Appen skriver bare elementer av typen `restaurant`, `kafe`, `bar`, `marked`, `aktivitet` eller `annet` med status `ide` eller `planlagt`. Kategorien foreslås fra OSM-taggene ved søk (amenity=cafe → `kafe`, bar/pub → `bar`, marketplace og shop=* → `marked`, tourism/leisure/historic → `aktivitet`), og brukeren kan endre den. Den endrer eller sletter aldri bookinger, fly, hotell eller oppgaver, og den nekter å slette en idé som en oppgave peker på (`about`).
 - Før lagring sjekker appen elementet strengere enn `validate.js` (`TripCore.checkAppItem`): alle felt i riktig rekkefølge, gyldig id, dato innenfor turen, sluttid etter starttid, koordinater i Mexico, lenke med `https://`, og ingen telefonnumre eller e-postadresser.
 - Lagringen henter siste versjon av planen (med sha), gjør endringen på den, og lagrer med `JSON.stringify(plan, null, 2) + "\n"` (samme format som `format.js`). Har noen andre lagret i mellomtiden (409), hentes planen på nytt og endringen gjøres igjen. Andres endringer overskrives altså ikke.
 - GitHub Action kjører som vanlig etter en commit fra appen: validerer, lager ruter (anslag til da), klima og kalender.

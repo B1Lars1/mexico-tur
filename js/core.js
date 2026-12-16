@@ -12,12 +12,17 @@
     fly: 'Fly',
     hotell: 'Hotell',
     restaurant: 'Restaurant',
+    kafe: 'Kafé',
+    bar: 'Bar',
+    marked: 'Marked',
     aktivitet: 'Aktivitet',
     transport: 'Transport',
     annet: 'Annet',
     oppgave: 'Oppgave',
   };
   const TYPE_KEYS = Object.keys(TYPES);
+  // Flertall, til kategorifanene i idélista
+  const TYPES_PL = { fly: 'Fly', hotell: 'Hotell', restaurant: 'Restauranter', kafe: 'Kafeer', bar: 'Barer', marked: 'Markeder', aktivitet: 'Aktiviteter', transport: 'Transport', annet: 'Annet', oppgave: 'Oppgaver' };
   const MX_TZ = 'America/Mexico_City';
   const HOME_TZ = 'Europe/Oslo';
   const WALK_MAX_KM = 2.5;          // lengre enn dette: taxi
@@ -462,7 +467,7 @@
       if (it.type === 'hotell' || it.type === 'oppgave' || !isPlanned(it)) return null;
       let end = it.endAt;
       if (isNaN(end) || it.type !== 'fly' && !it.endTime) {
-        const dur = { restaurant: 120, aktivitet: 120, transport: 60, annet: 60, fly: 60 }[it.type] || 60;
+        const dur = { restaurant: 120, kafe: 60, bar: 120, marked: 90, aktivitet: 120, transport: 60, annet: 60, fly: 60 }[it.type] || 60;
         end = it.startAt + dur * 60000;
       }
       return { it, a: it.startAt, b: end };
@@ -501,7 +506,7 @@
   // Appen skriver bare idéer og planlagte avtaler (status «ide» eller «planlagt») av typene under.
   // Bookinger (fly, hotell, «booket») endres aldri fra appen.
   const ITEM_FIELDS = ['id', 'type', 'status', 'title', 'date', 'time', 'end', 'endTime', 'place', 'lat', 'lng', 'ref', 'url', 'cost', 'note', 'about', 'pack'];
-  const APP_TYPES = ['restaurant', 'aktivitet', 'annet'];
+  const APP_TYPES = ['restaurant', 'kafe', 'bar', 'marked', 'aktivitet', 'annet'];
   const APP_STATUSES = ['ide', 'planlagt'];
   const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/;
   const PHONE_RE = /(\+\d{1,3}[\s-]?)?\(?\d{2,4}\)?[\s-]\d{3,4}[\s-]\d{3,4}\b|\+\d{8,}/;
@@ -557,7 +562,7 @@
     keys.forEach((k) => { if (!ITEM_FIELDS.includes(k)) e.push(`Ukjent felt «${k}».`); });
     if (keys.join(',') !== ITEM_FIELDS.filter((k) => keys.includes(k)).join(',')) e.push('Feltene står i feil rekkefølge.');
     if (typeof it.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(it.id)) e.push('Ugyldig id.');
-    if (!APP_TYPES.includes(it.type)) e.push('Velg type: restaurant, aktivitet eller annet.');
+    if (!APP_TYPES.includes(it.type)) e.push('Velg en kategori.');
     if (!APP_STATUSES.includes(it.status)) e.push('Ugyldig status.');
     if (typeof it.title !== 'string' || !it.title.trim()) e.push('Skriv et navn.');
     else if (it.title.length > LIMITS.title) e.push(`Navnet er for langt (maks ${LIMITS.title} tegn).`);
@@ -644,13 +649,17 @@
     cave_entrance: 'Grotte', square: 'Torg', hotel: 'Hotell', hostel: 'Hostel', spa: 'Spa', golf_course: 'Golfbane',
     sports_centre: 'Idrettssenter', stadium: 'Stadion', mall: 'Kjøpesenter', supermarket: 'Supermarked', library: 'Bibliotek',
   };
-  const FOOD = ['restaurant', 'cafe', 'bar', 'pub', 'fast_food', 'ice_cream', 'bakery', 'food_court', 'biergarten'];
+  const FOOD = ['restaurant', 'cafe', 'bar', 'pub', 'fast_food', 'ice_cream', 'bakery', 'food_court', 'biergarten', 'nightclub', 'marketplace'];
   function osmKind(r) { return OSM_KIND[r && r.type] || ''; }
+  // Kategori fra OSM-taggene: amenity=cafe → kafé, bar/pub → bar, marketplace og butikker → marked osv.
   function typeFromOsm(r) {
     if (!r) return 'annet';
-    if (FOOD.includes(r.type)) return 'restaurant';
+    if (['cafe', 'ice_cream', 'bakery', 'coffee', 'tea', 'pastry', 'confectionery'].includes(r.type)) return 'kafe';
+    if (['bar', 'pub', 'biergarten', 'nightclub'].includes(r.type)) return 'bar';
+    if (['restaurant', 'fast_food', 'food_court'].includes(r.type)) return 'restaurant';
+    if (r.type === 'marketplace' || r.category === 'shop') return 'marked';
     if (['tourism', 'historic', 'leisure', 'natural'].includes(r.category)) return 'aktivitet';
-    if (['theatre', 'cinema', 'arts_centre', 'marketplace', 'place_of_worship'].includes(r.type)) return 'aktivitet';
+    if (['theatre', 'cinema', 'arts_centre', 'place_of_worship'].includes(r.type)) return 'aktivitet';
     return 'annet';
   }
   // Treff som ikke er selve stedet (parkering, busstopp, veier) havner nederst.
@@ -719,7 +728,7 @@
   }
 
   return {
-    TYPES, TYPE_KEYS, MX_TZ, HOME_TZ, WALK_MAX_KM, CAR_FACTOR, BUFFER,
+    TYPES, TYPE_KEYS, TYPES_PL, MX_TZ, HOME_TZ, WALK_MAX_KM, CAR_FACTOR, BUFFER,
     utc, isDate, isTime, addDays, diffDays, pad, toMin, fromMin, wall, tzOffset, zoned,
     km, inMexico, tzForPoint, fold, normalize, normalizeCost, fmtMoney, parseFlight,
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,

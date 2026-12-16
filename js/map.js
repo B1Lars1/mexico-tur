@@ -17,15 +17,15 @@
       motorway: '#fde3a7', motorwayCase: '#e9c473', path: '#d9cbb7', rail: '#d3c6b6', boundary: '#bba7bd', aeroway: '#e9e2d8',
       text: '#4f4556', textStrong: '#2c2333', halo: '#f8f3ec', waterText: '#55798a',
       sky: '#dbe8f0', horizon: '#f4eee5', space: '#f4eee5',
-      leg: '#e4007c', legCase: '#ffffff', legDay: '#b0457e', arc: '#0047ab', arcActive: '#e4007c',
+      leg: '#d10a6f', legCase: '#ffffff', legDay: '#b0457e', arc: '#1e4fb0', arcActive: '#d10a6f',
     },
     dark: {
-      bg: '#18141d', water: '#0e2531', waterLine: '#14313f', park: '#1b2620', wood: '#19231d', residential: '#1d1922',
-      building: '#26202d', building3d: '#2b2434', road: '#2c2632', roadCase: '#1f1a25', major: '#3a3242', majorCase: '#241e2b',
+      bg: '#1a1411', water: '#0e2531', waterLine: '#14313f', park: '#1b2620', wood: '#19231d', residential: '#211a16',
+      building: '#2a211c', building3d: '#30261f', road: '#2f2722', roadCase: '#211a16', major: '#3d322b', majorCase: '#261e19',
       motorway: '#5b4423', motorwayCase: '#30251a', path: '#3a3240', rail: '#3a3342', boundary: '#5d4b63', aeroway: '#231e29',
-      text: '#bdb2c8', textStrong: '#ece4f3', halo: '#18141d', waterText: '#6f9fb3',
+      text: '#bdb2c8', textStrong: '#ece4f3', halo: '#1a1411', waterText: '#6f9fb3',
       sky: '#0c0a10', horizon: '#241b2c', space: '#07060a',
-      leg: '#ff4fa7', legCase: '#18141d', legDay: '#c2669a', arc: '#8db2ff', arcActive: '#ff4fa7',
+      leg: '#ff4fa7', legCase: '#1a1411', legDay: '#c2669a', arc: '#8db2ff', arcActive: '#ff4fa7',
     },
   };
 

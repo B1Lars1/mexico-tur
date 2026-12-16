@@ -5,7 +5,7 @@
   'use strict';
 
   const C = window.TripCore;
-  const COL = { arc: '#0047ab', active: '#e4007c', day: '#b0457e' };
+  const COL = { arc: '#1e4fb0', active: '#d10a6f', day: '#b0457e' };
   const ll = (p) => [p.lat, p.lng];
   const flip = (c) => [c[1], c[0]]; // [lng, lat] -> [lat, lng]
 
