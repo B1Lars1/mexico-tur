@@ -456,6 +456,15 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Testet:** Playwright (Chromium, iPhone 14 Pro, WebKit finnes ikke) med safe-area 47 og 59 px, lyst og mørkt, før og under turen; Plan, rulling, lite/stort/fullskjerm-kart, Idéer, Lister, Spør, Mer. Ingen feil i konsollen. `scripts/test.js` OK.
 - **Ikke testet:** ekte iOS-statuslinje. Ben/Mari må fjerne og legge til hjemskjerm-appen på nytt hvis statuslinja ikke blir hvit (iOS leser `status-bar-style` når appen legges til).
 
+## 20. Uskarp tittel under statuslinja (16.12.2026, v23)
+
+- **Mari (iOS 27.2.1, hjemskjerm):** de øverste 40–50 % av «Mexico 2027» er uskarpe. Hos Ben (27.3) ser det fint ut.
+- **Årsak (fra kilder, ikke bekreftet på ekte iPhone):** iOS 26/27 legger en progressiv uskarp sone («scroll pocket», Liquid Glass) over toppen av hjemskjerm-apper, ca. 40–46 pt ned forbi statuslinja. Med `black-translucent` kan siden ikke slå den av; WebKit sin farge-utvidelse fra et fast element øverst (som ville skjult den) er slått av når toppen ikke regnes som dekket av statuslinja. `.sb-cover` er altså ikke årsaken, men hjelper heller ikke. Kilder: github.com/rexdotsh/ios-pwa-top-blur, WebKit-feil 301994 og 329103, nesquena/hermes-webui#8365, RaunoT/rewindarr#487.
+- **Standard («Mer luft»):** bare i hjemskjerm-appen (`html.pwa`, satt før første tegning) får toppen 34 px mer brun luft over tittelen (`--sb-luft`), og det samme over sidene Lister, Spør, Mer, idélista uten kart og knappene i fullskjermkartet. Det uskarpe treffer da bare den brune flaten. Stripen er beholdt.
+- **Midlertidig testbryter:** Mer → Nyttig → «Toppvisning (hvis tittelen er uskarp)»: Mer luft / Uten fast stripe / Som før (`mexico-tur:toppvisning`, klasse `top-…` på `<html>`). Fjernes når Mari har bekreftet.
+- **Varig løsning hvis luft ikke holder:** bytte til `status-bar-style` `default` og legge appen til på nytt (iOS leser taggen bare da), men da må GitHub- og Claude-nøkkelen legges inn på nytt, og statuslinja blir ikke hvit på brunt.
+- **Testet:** Playwright (Chromium, iPhone 14 Pro, safe-area 59 px, lyst/mørkt, hjemskjerm og nettleser, alle tre varianter): tittelen starter 107 px fra toppen (før 73), ingen glipe, stripe i toppfargen, ingen vannrett rulling, ingen feil. Selve uskarpheten kan ikke gjenskapes uten ekte iOS.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

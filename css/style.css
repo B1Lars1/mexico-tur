@@ -131,7 +131,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; } }
 /* Statuslinja (iOS, black-translucent: hvit tekst) ligger alltid over en flate i toppfargen, også når man ruller og i de andre fanene */
 .sb-cover { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--hero-bg); z-index: 6500; pointer-events: none; }
-.hero-in { position: relative; z-index: 1; padding: 14px 16px 9px; max-width: 760px; }
+/* v23: iOS 26/27 legger en uskarp sone («scroll pocket») over toppen av hjemskjerm-apper med black-translucent,
+   ca. 40–46 pt ned forbi statuslinja. Den kan ikke slås av fra siden. Standard (html.pwa:not(.top-som-for):not(.top-uten-stripe)):
+   mer luft over tittelen, så det uskarpe bare treffer den brune flaten. Midlertidig testbryter i Mer → Nyttig («Toppvisning»). */
+:root { --sb-luft: 0px; }
+html.pwa:not(.top-som-for):not(.top-uten-stripe) { --sb-luft: 34px; }
+html.top-uten-stripe .sb-cover { display: none; }
+.hero-in { position: relative; z-index: 1; padding: calc(14px + var(--sb-luft)) 16px 9px; max-width: 760px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hero-title { min-width: 0; }
 .clocks { display: grid; gap: 3px; justify-items: end; font-variant-numeric: tabular-nums; font-weight: 600; font-size: .8rem; flex: none; margin-top: 2px; color: var(--muted); }
@@ -205,7 +211,7 @@ body.map-big .map-handle .ico { transform: rotate(180deg); }
 body.map-full .map-pane { z-index: 3000; }
 body.map-full .map-box { position: fixed; inset: 0; z-index: 3000; background: var(--surface-2); }
 body.map-full .map-handle { display: none; }
-body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; }
+body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top) + var(--sb-luft)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; }
 .map-error { padding: 20px; color: var(--muted); }
 .map-caption {
   position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 70px);
@@ -253,7 +259,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 /* Mobil: man kniper for å zoome, så zoom- og kompassknappene tas bort */
 @media (max-width: 959px) {
   .maplibregl-ctrl-top-right .maplibregl-ctrl-group, .map-lite .leaflet-control-zoom { display: none; }
-  body.map-full .map-caption { top: calc(10px + env(safe-area-inset-top)); }
+  body.map-full .map-caption { top: calc(10px + env(safe-area-inset-top) + var(--sb-luft)); }
   /* Lite kart: tekstboksen på én linje, så kartet får plass */
   body:not(.map-big):not(.map-full) .map-caption { top: 6px; left: 6px; padding: 4px 10px 5px; border-radius: 11px; max-width: calc(100% - 64px); }
   body:not(.map-big):not(.map-full) .map-caption span { display: none; }
@@ -514,7 +520,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--on-danger); font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
 /* ---------- Spør (AI-assistent) ---------- */
-.chat { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px 0; min-height: calc(100svh - var(--tabbar-h)); display: flex; flex-direction: column; }
+.chat { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top) + var(--sb-luft)) 16px 0; min-height: calc(100svh - var(--tabbar-h)); display: flex; flex-direction: column; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .chat-head h1 { margin: 4px 0 2px; font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; font-weight: var(--display-w); }
 .chat-head .link-btn { display: inline-flex; align-items: center; gap: 4px; }
@@ -572,7 +578,7 @@ body[data-tab="sporsmal"] .toast { bottom: calc(var(--tabbar-h) + 84px); }
 @media (min-width: 960px) { .chat-form { bottom: 64px; } body[data-tab="sporsmal"] .toast { bottom: 148px; } .chat { min-height: calc(100svh - 64px); } }
 
 /* ---------- Andre sider ---------- */
-.page { max-width: 720px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px 26px; }
+.page { max-width: 720px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top) + var(--sb-luft)) 16px 26px; }
 .page-head h1 { margin: 4px 0 2px; font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; font-weight: var(--display-w); }
 .page-head p { margin: 0 0 14px; color: var(--muted); }
 .sub-h { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 650; color: var(--muted); margin: 18px 4px 6px; }
@@ -652,7 +658,7 @@ body[data-tab="sporsmal"] .toast { bottom: calc(var(--tabbar-h) + 84px); }
 .credits p { font-size: .88rem; color: var(--muted); }
 
 /* ---------- Idélista (egen fane, med kartet) ---------- */
-@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + env(safe-area-inset-top)); } }
+@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + env(safe-area-inset-top) + var(--sb-luft)); } }
 @media (max-width: 959px) { body[data-tab="ideer"]:not(.no-idea-map) .map-pane { margin-top: env(safe-area-inset-top); } }
 body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ideas), body[data-tab="ideer"] .day-nav { display: none !important; }
 .ideas { padding-top: 6px; }

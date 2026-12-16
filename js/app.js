@@ -68,7 +68,7 @@
   const MON_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   const REPO = 'https://github.com/B1Lars1/mexico-tur';
   const APP_URL = 'https://b1lars1.github.io/mexico-tur/';
-  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori', ideaCity: 'mexico-tur:ide-by' };
+  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori', ideaCity: 'mexico-tur:ide-by', topView: 'mexico-tur:toppvisning' };
   const GH = window.TripGitHub;
 
   const $ = (id) => document.getElementById(id);
@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 22; // samme som ?v= i index.html
+  const ASSET_V = 23; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1686,6 +1686,7 @@
   function renderUseful() {
     const embassy = { name: 'Embajada de Noruega', addr: 'Boulevard de los Virreyes 1460, Lomas de Chapultepec V Sección, 11000 Ciudad de México' };
     const theme = store.get(KEY.theme, 'auto');
+    const topView = store.get(KEY.topView, 'luft');
     const tiles = store.get(KEY.tiles, null);
     const webcal = APP_URL.replace(/^https:/, 'webcal:') + 'kalender.ics';
     $('view-nyttig').innerHTML = `<div class="page">
@@ -1749,6 +1750,13 @@
         <div class="seg" role="radiogroup" aria-label="Tema">
           ${[['auto', 'Som telefonen'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
         </div>
+      </section>
+      <section class="panel">
+        <h2>Toppvisning (hvis tittelen er uskarp)</h2>
+        <div class="seg" role="radiogroup" aria-label="Toppvisning">
+          ${TOP_VIEWS.map(([v, l]) => `<label><input type="radio" name="top-view" value="${v}" ${topView === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+        </div>
+        <p class="hint">Midlertidig test. «Mer luft» flytter tittelen ned forbi den uskarpe kanten øverst. Gjelder bare appen på Hjem-skjermen.</p>
       </section>
       <details class="panel fold credits">
         <summary><h2>Kilder</h2></summary>
@@ -2242,6 +2250,14 @@
     if (t === 'light') return false;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
+  // Midlertidig testbryter (v23): uskarp kant øverst i hjemskjerm-appen på iOS 26/27, se .sb-cover i css/style.css
+  const TOP_VIEWS = [['luft', 'Mer luft'], ['uten-stripe', 'Uten fast stripe'], ['som-for', 'Som før']];
+  function applyTopView() {
+    const v = store.get(KEY.topView, 'luft');
+    const cl = document.documentElement.classList;
+    TOP_VIEWS.forEach(([k]) => cl.remove('top-' + k));
+    if (v !== 'luft') cl.add('top-' + v);
+  }
   function applyTheme() {
     const t = store.get(KEY.theme, 'auto');
     document.documentElement.dataset.theme = t;
@@ -2396,6 +2412,9 @@
       } else if (t.name === 'theme') {
         store.set(KEY.theme, t.value);
         applyTheme();
+      } else if (t.name === 'top-view') {
+        store.set(KEY.topView, t.value);
+        applyTopView();
       } else if (t.name === 'near' && t.form && t.form.id === 'idea-search') {
         if (String(new FormData(t.form).get('q') || '').trim().length >= 2) onSearchInput(t.form);
       } else if (t.name === 'ai-web') {
