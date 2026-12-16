@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 28; // samme som ?v= i index.html
+  const ASSET_V = 29; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -645,12 +645,16 @@
   // Kartets høyde i lista (i fullskjerm: høyden det har når det ligger i lista)
   const paneH = () => (state.dockH && document.body.classList.contains('map-full') ? state.dockH : $('map-pane').offsetHeight);
   const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : paneH() + 14 + (document.querySelector('.sb-cover')?.offsetHeight || 0)); // kartet står under statuslinja
+  // Det som ruller: vinduet, eller <main> i testmodusen «Indre rulling» (html.top-indre, v29, se css/style.css)
+  const scroller = () => (document.documentElement.classList.contains('top-indre') ? $('main') : null);
+  const scrollY = () => { const s = scroller(); return s ? s.scrollTop : window.scrollY; };
+  function scrollToY(top, smooth) { (scroller() || window).scrollTo({ top, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
   function scrollToEl(el, smooth) {
-    const y = el.getBoundingClientRect().top + window.scrollY - landingY();
-    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
+    const y = el.getBoundingClientRect().top + scrollY() - landingY();
+    scrollToY(Math.max(0, y), smooth);
   }
   function jumpTo(d) {
-    if (d === 'top') { window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; }
+    if (d === 'top') { scrollToY(0, true); return; }
     const sec = document.getElementById(`dag-${d}`);
     if (sec) scrollToEl(sec, true);
   }
@@ -685,7 +689,7 @@
     const hero = $('hero').getBoundingClientRect();
     let el = null;
     // Mobil: toppen ligger over kartet og når aldri fokuslinja, så helt øverst gjelder også som «hele turen»
-    if (state.tab === 'plan' && (hero.bottom > y || window.scrollY < 8)) el = $('hero');
+    if (state.tab === 'plan' && (hero.bottom > y || scrollY() < 8)) el = $('hero');
     else {
       const cands = document.querySelectorAll(listSel());
       for (const c of cands) {
@@ -1414,7 +1418,7 @@
     if (text === state.planText) return;
     state.plan = plan;
     state.planText = text;
-    const y = window.scrollY;
+    const y = scrollY();
     const focusId = state.focusEl && state.focusEl.dataset && state.focusEl.dataset.key;
     state.model = C.build(plan, state.airports);
     state.focusEl = null;
@@ -1423,7 +1427,7 @@
     if (state.tab === 'huskeliste') renderTasks();
     if (state.tab === 'budsjett') renderBudget();
     if (state.map) state.map.setData(state.model, state.routes);
-    window.scrollTo(0, y);
+    scrollToY(y);
     if (focusId) { const el = document.querySelector(`[data-key="${CSS.escape(focusId)}"]`); if (el) setFocus(el); }
     scheduleFocus();
   }
@@ -1753,10 +1757,10 @@
       </section>
       <section class="panel">
         <h2>Toppvisning (hvis tittelen er uskarp)</h2>
-        <div class="seg" role="radiogroup" aria-label="Toppvisning">
+        <div class="seg seg-wrap" role="radiogroup" aria-label="Toppvisning">
           ${TOP_VIEWS.map(([v, l]) => `<label><input type="radio" name="top-view" value="${v}" ${topView === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
         </div>
-        <p class="hint">Midlertidig test. «Mer luft» flytter tittelen ned forbi den uskarpe kanten øverst. Gjelder bare appen på Hjem-skjermen.</p>
+        <p class="hint">Midlertidig test. «Mer luft» flytter tittelen ned forbi den uskarpe kanten øverst (bare appen på Hjem-skjermen). «Indre rulling» lar siden rulle inni appen i stedet for i hele vinduet, så innholdet forsvinner bak den brune stripen øverst. Lukk og åpne appen etter bytte hvis noe ser rart ut.</p>
       </section>
       ${window.TripVP ? `<section class="panel" id="fl-panel">
         <h2>Fanelinja (hvis den ligger for høyt i Spør)</h2>
@@ -2206,7 +2210,7 @@
     if (!TABS.includes(tab)) tab = 'plan';
     const prev = state.tab;
     const changed = prev !== tab;
-    if (changed) scrollPos[prev] = window.scrollY;
+    if (changed) scrollPos[prev] = scrollY();
     state.tab = tab;
     const mapTab = tab === 'plan' || tab === 'ideer';
     TABS.forEach((t) => {
@@ -2231,7 +2235,7 @@
     if (tab === 'nyttig') renderUseful();
     if (tab === 'sporsmal') renderChat();
     if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
-    if (changed && !(opt && opt.keepScroll)) window.scrollTo(0, (mapTab && scrollPos[tab]) || 0);
+    if (changed && !(opt && opt.keepScroll)) scrollToY((mapTab && scrollPos[tab]) || 0);
     if (window.TripVP) window.TripVP.measure('fane');
     if (mapTab) {
       if (changed) { state.focusEl = null; observeFocus(); }
@@ -2261,12 +2265,18 @@
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
   // Midlertidig testbryter (v23): uskarp kant øverst i hjemskjerm-appen på iOS 26/27, se .sb-cover i css/style.css
-  const TOP_VIEWS = [['luft', 'Mer luft'], ['uten-stripe', 'Uten fast stripe'], ['som-for', 'Som før']];
+  // v29: «Indre rulling» (top-indre): siden ruller i <main> i stedet for i dokumentet, se css/style.css
+  const TOP_VIEWS = [['luft', 'Mer luft'], ['uten-stripe', 'Uten fast stripe'], ['som-for', 'Som før'], ['indre', 'Indre rulling']];
   function applyTopView() {
     const v = store.get(KEY.topView, 'luft');
     const cl = document.documentElement.classList;
+    const y = scrollY();
     TOP_VIEWS.forEach(([k]) => cl.remove('top-' + k));
-    if (v !== 'luft') cl.add('top-' + v);
+    if (v !== 'luft' && TOP_VIEWS.some(([k]) => k === v)) cl.add('top-' + v);
+    // Behold stedet på siden når det som ruller, byttes
+    scrollToY(y);
+    if (state.map) state.map.resize();
+    if (window.TripVP) window.TripVP.measure('toppvisning');
   }
   function applyTheme() {
     const t = store.get(KEY.theme, 'auto');
@@ -2315,10 +2325,10 @@
         return;
       }
       const ic = t.closest('[data-idea-cat]');
-      if (ic) { store.set(KEY.ideaCat, ic.dataset.ideaCat); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
+      if (ic) { store.set(KEY.ideaCat, ic.dataset.ideaCat); renderIdeas(); state.focusEl = null; scrollToY(0); scheduleFocus(); return; }
       if (t.closest('#idea-locate')) { locate(); return; }
       const icy = t.closest('[data-idea-city]');
-      if (icy) { setIdeaCity(icy.dataset.ideaCity); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
+      if (icy) { setIdeaCity(icy.dataset.ideaCity); renderIdeas(); state.focusEl = null; scrollToY(0); scheduleFocus(); return; }
       if (t.closest('#map-handle')) { if (!drag.moved) setBigMap(!document.body.classList.contains('map-big')); drag.moved = false; return; }
       if (t.closest('#map-full')) { setFullMap(!document.body.classList.contains('map-full')); return; }
       // Spør
@@ -2408,7 +2418,7 @@
     });
     document.addEventListener('change', (e) => {
       const t = e.target;
-      if (t.id === 'idea-city') { setIdeaCity(t.value); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
+      if (t.id === 'idea-city') { setIdeaCity(t.value); renderIdeas(); state.focusEl = null; scrollToY(0); scheduleFocus(); return; }
       if (t.dataset.task) {
         const map2 = doneMap();
         if (t.checked) map2[t.dataset.task] = true; else delete map2[t.dataset.task];
@@ -2481,6 +2491,7 @@
       }
     });
     window.addEventListener('scroll', scheduleFocus, { passive: true });
+    $('main').addEventListener('scroll', scheduleFocus, { passive: true }); // «Indre rulling»
     bindMapHandle();
     // Tilbake-knappen (Android) lukker fullskjermkartet
     window.addEventListener('popstate', () => { if (document.body.classList.contains('map-full')) setFullMap(false, true); });

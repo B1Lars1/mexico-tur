@@ -141,6 +141,7 @@
       ['visualVP', vv ? `h ${r0(vv.height)} · offTop ${r0(vv.offsetTop)} · pageTop ${r0(vv.pageTop)} · skala ${r0(vv.scale)}` : '–'],
       ['html client', `${de.clientWidth} × ${de.clientHeight}`],
       ['scrollH / Y', `${de.scrollHeight} / ${r0(window.scrollY)}`],
+      ['toppvisning', (Array.from(root.classList).find((c) => c.startsWith('top-')) || 'top-luft') + (root.classList.contains('top-indre') ? ` · main ${document.getElementById('main').scrollHeight} / ${r0(document.getElementById('main').scrollTop)}` : '')],
       ['svh dvh lvh vh', `${r0(svh.offsetHeight)} · ${r0(dvh.offsetHeight)} · ${r0(lvh.offsetHeight)} · ${r0(vh.offsetHeight)}`],
       ['safe top/bunn', `${cs.paddingTop} / ${cs.paddingBottom}`],
       ['fixed bunn=0', rect(getProbe())],
@@ -166,7 +167,7 @@
     o.className = 'diag';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'Måletall');
-    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v28) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v29) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
     o.addEventListener('click', hideDiag);
     document.body.appendChild(o);
   }

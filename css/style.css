@@ -125,7 +125,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   --danger: #8f2c22; --danger-bg: #f7e2dc;
   color: var(--text);
   background: var(--hero-bg);
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--sat-in);
 }
 :root[data-theme="dark"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; } }
@@ -135,8 +135,23 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
    ca. 40–46 pt ned forbi statuslinja. Den kan ikke slås av fra siden. Standard (html.pwa:not(.top-som-for):not(.top-uten-stripe)):
    mer luft over tittelen, så det uskarpe bare treffer den brune flaten. Midlertidig testbryter i Mer → Nyttig («Toppvisning»). */
 :root { --sb-luft: 0px; }
-html.pwa:not(.top-som-for):not(.top-uten-stripe) { --sb-luft: 34px; }
+html.pwa:not(.top-som-for):not(.top-uten-stripe):not(.top-indre) { --sb-luft: 34px; }
 html.top-uten-stripe .sb-cover { display: none; }
+/* v29: «Indre rulling» (html.top-indre, testbryteren over). Dokumentet ruller ikke lenger, så WebView-ens egen rullevisning
+   (der iOS legger den uskarpe kanten) har ingenting å rulle. I stedet ruller <main>, som starter rett under statuslinja
+   (.sb-cover). Innholdet forsvinner da bak den faste brune stripen. <main> er position: absolute uten z-index, så den lager
+   ingen egen stabel: fullskjermkartet (z-index 3000) ligger fortsatt over fanelinja. --sat-in er toppmargen for innhold
+   i flyten (0 her, fordi <main> allerede starter under statuslinja). Rullingen styres i js/app.js (scroller()). */
+:root { --sat-in: env(safe-area-inset-top); }
+html.top-indre { --sat-in: 0px; }
+html.top-indre, html.top-indre body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.top-indre body { padding-bottom: 0 !important; }
+html.top-indre #main {
+  position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; bottom: 0; min-height: 0 !important;
+  overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: var(--tabbar-h); box-sizing: border-box;
+}
+html.top-indre body.no-scroll #main { overflow-y: hidden; }
 .hero-in { position: relative; z-index: 1; padding: calc(14px + var(--sb-luft)) 16px 9px; max-width: 760px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hero-title { min-width: 0; }
@@ -171,7 +186,7 @@ html.top-uten-stripe .sb-cover { display: none; }
 
 /* ---------- Kartet ---------- */
 .map-pane {
-  position: sticky; top: env(safe-area-inset-top); z-index: 20;
+  position: sticky; top: var(--sat-in); z-index: 20;
   height: calc(var(--map-h) + var(--nav-h, 0px));
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: var(--surface-2);
@@ -599,7 +614,7 @@ html.kb-open .chat-form { padding-bottom: 8px; }
 @media (min-width: 960px) { body[data-tab="sporsmal"] .toast { bottom: 148px; } .chat { height: calc(100dvh - 64px); } html.fl-auto .chat, html.fl-fast .chat { bottom: 64px; height: auto; } }
 
 /* ---------- Andre sider ---------- */
-.page { max-width: 720px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top) + var(--sb-luft)) 16px 26px; }
+.page { max-width: 720px; margin: 0 auto; padding: calc(12px + var(--sat-in) + var(--sb-luft)) 16px 26px; }
 .page-head h1 { margin: 4px 0 2px; font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; font-weight: var(--display-w); }
 .page-head p { margin: 0 0 14px; color: var(--muted); }
 .sub-h { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 650; color: var(--muted); margin: 18px 4px 6px; }
@@ -679,8 +694,8 @@ html.kb-open .chat-form { padding-bottom: 8px; }
 .credits p { font-size: .88rem; color: var(--muted); }
 
 /* ---------- Idélista (egen fane, med kartet) ---------- */
-@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + env(safe-area-inset-top) + var(--sb-luft)); } }
-@media (max-width: 959px) { body[data-tab="ideer"]:not(.no-idea-map) .map-pane { margin-top: env(safe-area-inset-top); } }
+@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + var(--sat-in) + var(--sb-luft)); } }
+@media (max-width: 959px) { body[data-tab="ideer"]:not(.no-idea-map) .map-pane { margin-top: var(--sat-in); } }
 body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ideas), body[data-tab="ideer"] .day-nav { display: none !important; }
 .ideas { padding-top: 6px; }
 .ideas-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 6px; }
@@ -851,6 +866,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .tabbar { right: auto; width: var(--left); height: 64px; padding-bottom: 0; border-right: 1px solid var(--border); }
   .tabbar button { font-size: .76rem; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) { padding-bottom: 64px; }
+  html.top-indre body:not([data-tab="plan"]):not([data-tab="ideer"]) #main { padding-bottom: 64px; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) .tabbar { width: 100%; max-width: none; padding-inline: max(0px, calc((100% - 720px) / 2)); }
   .card-body { padding: 12px 15px; }
 }
