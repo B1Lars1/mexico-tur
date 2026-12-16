@@ -4,7 +4,7 @@
      men lagres uten versjonsnummeret, så de som er lastet ned fortsatt virker når OpenFreeMap
      lager en ny versjon. Kartlageret beholdes når appen oppdateres.
    Bump APP-navnet når appen endres, og ?v= på css/js i index.html og ASSET_V i js/app.js (de må følge hverandre). */
-const APP = 'mexico-tur-app-v21';
+const APP = 'mexico-tur-app-v22';
 const MAP = 'mexico-tur-kart-v1';
 const MAP_MAX = 6000; // maks antall fliser/filer i kartlageret
 const TIMEOUT = 3500;
@@ -26,6 +26,7 @@ const SHELL = [
   'vendor/maplibre-gl-5.24.2/maplibre-gl.css',
   'icon.svg',
   'apple-touch-icon.png',
+  'apple-touch-icon-v21.png',
   'icon-192.png',
   'manifest.webmanifest',
   'kalender.ics',
