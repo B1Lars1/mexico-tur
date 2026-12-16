@@ -3,7 +3,8 @@
    kan ligge ca. 59 pt (= statuslinja) for høyt, særlig når dokumentet ikke kan rulle (det er <main> som ruller, se .rull-inne
    i css/style.css) og etter at tastaturet har vært oppe. Rettelsen: mål hvor et usynlig position: fixed; bottom: 0-punkt havner
    og sammenlign med skjermhøyden. Mangler det noe, strekkes <main>, fanelinja, Spør, arket og fullskjermkartet ned så mye
-   (--vp-fix). Dokumentet er like høyt som skjermen (--scr-h), og med tastaturet oppe i Spør følger rammen visualViewport (kb-open). */
+   (--vp-fix). Dokumentet er like høyt som skjermen (--scr-h), og med tastaturet oppe følger Spør (kb-open) og <main> og arkene
+   (kb-up, v35) visualViewport. */
 (function () {
   'use strict';
   const root = document.documentElement;
@@ -58,7 +59,8 @@
   const later = (ms) => { clearTimeout(t1); t1 = setTimeout(measure, ms); };
   window.addEventListener('resize', () => later(120));
   // Dokumentet kan være høyere enn viewporten (--scr-h), men skal aldri rulle (bare <main> ruller)
-  window.addEventListener('scroll', () => { if (indre() && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }, { passive: true });
+  // Med tastaturet oppe får iOS flytte siden (v35), ellers kjemper vi mot den når den viser feltet.
+  window.addEventListener('scroll', () => { if (indre() && !typing() && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }, { passive: true });
   window.addEventListener('orientationchange', () => later(400));
   window.addEventListener('pageshow', () => later(50));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) later(300); });
@@ -82,15 +84,68 @@
     root.classList.toggle('kb-open', on);
     if (on) requestAnimationFrame(() => { const l = document.getElementById('chat-log'); if (l) l.scrollTop = l.scrollHeight; });
   }
-  document.addEventListener('focusin', (e) => { if (inChat(e.target)) kb(true); });
+  // v35: tastaturet oppe i et tekstfelt utenfor Spør (søk og skjema i arkene, nøkler i Mer o.l.). html.kb-up: fanelinja bort,
+  // <main> og arket følger den synlige delen av skjermen (visualViewport), og feltet rulles inn øverst i det synlige
+  // (så forslagslista under søkefeltet også synes). Dokumentet er låst (det er <main> og arkene som ruller), så iOS klarer ikke dette selv.
+  const NO_KB = /^(checkbox|radio|button|submit|reset|range|color|file|hidden|image)$/;
+  const textField = (el) => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !NO_KB.test(el.type))) && !inChat(el);
+  // Bare når tastaturet faktisk er oppe (den synlige delen er klart lavere enn siden), ellers endres ingenting
+  const kbVisible = () => !!window.visualViewport && window.visualViewport.height < window.innerHeight * 0.85;
+  let upEl = null, upOn = false, revealT = [];
+  function up(on, el) {
+    upEl = on && coarse() ? el || upEl : null;
+    upSync();
+  }
+  function upSync() {
+    const on = !!upEl && kbVisible();
+    if (on) vvVars();
+    if (on !== upOn) {
+      upOn = on;
+      root.classList.toggle('kb-up', on);
+      revealT.forEach(clearTimeout); revealT = [];
+      if (on) { const el = upEl; revealT = [0, 300, 600].map((ms) => setTimeout(() => reveal(el), ms)); }
+      else setTimeout(() => { if (indre() && !typing() && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }, 50);
+    }
+  }
+  // Rull feltet inn i den synlige delen av beholderen (arket eller <main>), litt under toppen
+  function reveal(el) {
+    if (!upOn || !el || !el.isConnected || document.activeElement !== el) return;
+    const box = el.closest('.sheet-body') || el.closest('#main');
+    if (!box) return;
+    const vv = window.visualViewport;
+    const vTop = vv ? vv.offsetTop : 0, vBot = vTop + (vv ? vv.height : window.innerHeight);
+    const b = box.getBoundingClientRect();
+    let top = Math.max(b.top, vTop);
+    // Kartet står fast øverst i <main> på Plan og Idéer
+    const pane = box.id === 'main' && document.getElementById('map-pane');
+    if (pane && pane.offsetHeight) { const pr = pane.getBoundingClientRect(); if (pr.bottom > top && pr.top <= top + 1) top = pr.bottom; }
+    const bot = Math.min(b.bottom, vBot);
+    const r = el.getBoundingClientRect();
+    if (r.top >= top + 8 && r.bottom <= top + (bot - top) * 0.6) return;
+    box.scrollTop += r.top - (top + 16);
+  }
+  document.addEventListener('focusin', (e) => {
+    if (inChat(e.target)) kb(true);
+    else if (textField(e.target)) up(true, e.target);
+  });
   document.addEventListener('focusout', (e) => {
     if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    setTimeout(() => { if (!inChat(document.activeElement)) kb(false); }, 100);
+    setTimeout(() => {
+      if (!inChat(document.activeElement)) kb(false);
+      if (!textField(document.activeElement)) up(false);
+    }, 100);
     setTimeout(nudge, 350);
   });
   if (window.visualViewport) {
     // Lå samtalen nederst, blir den liggende nederst når rammen krymper (tastaturet kommer opp)
+    let rf = 0;
     const follow = () => {
+      upSync();
+      if (upOn) {
+        vvVars();
+        cancelAnimationFrame(rf);
+        rf = requestAnimationFrame(() => reveal(document.activeElement));
+      }
       if (!kbOn) return;
       const l = document.getElementById('chat-log');
       const atEnd = l && l.scrollHeight - l.scrollTop - l.clientHeight < 80;
@@ -107,5 +162,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.TripVP = { measure, kb };
+  window.TripVP = { measure, kb, up };
 })();

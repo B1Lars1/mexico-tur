@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 34; // samme som ?v= i index.html
+  const ASSET_V = 35; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
