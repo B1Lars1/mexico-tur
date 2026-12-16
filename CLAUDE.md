@@ -43,6 +43,7 @@ Brukeren limer inn en bekreftelses-e-post eller skriver noe som «middag på X f
    - Står det en frist i bekreftelsen (gratis avbestilling, betaling, noe man må si fra om), legg den gjerne inn som en `oppgave` på huskelista (se under).
    - Står det noe som må pakkes eller tas på (antrekk, bagasjegrenser), legg det i `pack`.
    - Har en bekreftelse for et sted på turen en dato **utenfor** `trip.start`–`trip.end`, er det trolig en feilbestilling. Ikke legg den inn; si fra til orkestratoren (se `ORKESTRERING.md`) så Ben får beskjed.
+     **Allerede håndtert, ikke meld igjen:** Alfonsina (Oaxaca) bekreftelse nr. 2010 for 28. januar 2027 var en feilbestilling. Den er avbestilt, og riktig bestilling (nr. 2012, 28. februar kl. 13:30) ligger i planen som `lunsj-alfonsina-0228`.
 4. **Kjør valideringen og oppdater de genererte filene:** `node scripts/oppdater.js`. Rett feil. Se over advarslene, særlig konfliktsjekken (overlapp, for kort tid etter landing, netter uten hotell).
    Feiler et nettkall i skriptet (ruter eller klima), går det likevel bra: appen viser et anslag, og GitHub Action prøver igjen etter push. Bare `node scripts/validate.js` holder også; da lager Action resten.
 5. **Commit og push rett til `main`:**
