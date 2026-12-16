@@ -72,7 +72,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: kvalitetsrunde | `session_01DBhL5vfwjSpryuSuYArqRF` | Ferdig | Steg 2 i nattarbeidet (Opus). v10–v11, se docs/gjennomgang.md del 12. |
 | Mexico-tur: datasjekk | `session_01DBhL5vMnKs7GxGZSjiniYU` | Ferdig | Steg 3 i nattarbeidet (Sonnet). |
 | Mexico-tur: forslag mens man søker | `session_01DBhL5xzk89p4cpfXZXXXhs` | Ferdig (v12; ekte Photon ikke testet) | Autoutfylling i idésøket (Photon), Opus. |
-| Mexico-tur: AI-agent i appen | `session_01DBhL5z7YRyRU57s6k4Cms8` | I gang | Kø punkt 1 (Opus). |
+| Mexico-tur: AI-agent i appen | `session_01DBhL5z7YRyRU57s6k4Cms8` | Ferdig (v13; ekte API ikke testet) | Kø punkt 1 (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
@@ -124,7 +124,7 @@ Logg for natten:
 
 ## Kø
 
-1. **AI-agent i appen (bestilt av Ben 16.12., startet 16.12.):** egen sesjon (Opus). Ben valgte alternativ 1. Han har 28 $ på Claude Console.
+1. **AI-agent i appen (ferdig 16.12., v13, fanen «Spør»):** egen sesjon (Opus). Ben valgte alternativ 1. Han har 28 $ på Claude Console.
    - Ny fane med chat. Kaller Claude API rett fra nettleseren (`anthropic-dangerous-direct-browser-access: true`). Nøkkelen legges inn én gang per telefon og lagres lokalt, som GitHub-nøkkelen. Aldri i repoet.
    - Planen sendes med som kontekst. Bruk en rask og billig modell som standard (Haiku/Sonnet), med prompt-caching av planen. Vis gjerne omtrentlig kostnad.
    - Svarer på alt om turen. **Kan bare endre idéer og planlagte avtaler** (samme regler som idéer fra appen, `checkAppItem`). Fly, hotell, bookinger og oppgaver: bare lese.

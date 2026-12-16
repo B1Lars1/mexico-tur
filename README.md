@@ -106,8 +106,8 @@ Appen viser omtrentlig pris under hvert svar og for hele økten (nede i fanen).
 Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
 
 **1. Videresend bekreftelsen til Bens Gmail**
-- En automatisk sjekk går hver time og legger bookingen inn.
-- Det tar opptil en time, pluss 1–2 minutter før siden er oppdatert.
+- En automatisk sjekk går hver morgen kl. 06:53 og legger bookingen inn.
+- Haster det, skriv heller til Claude (punkt 2). Idéer og planer legger dere inn selv i appen.
 
 **2. Skriv til Claude**
 - Åpne Claude-appen på telefonen og start en sky-sesjon (Code) på repoet **mexico-tur**.
