@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 18; // samme som ?v= i index.html
+  const ASSET_V = 19; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -644,7 +644,7 @@
   // Hvor toppen av et kort skal ligge etter et hopp: rett under kartet (mobil) eller litt ned (PC)
   // Kartets høyde i lista (i fullskjerm: høyden det har når det ligger i lista)
   const paneH = () => (state.dockH && document.body.classList.contains('map-full') ? state.dockH : $('map-pane').offsetHeight);
-  const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : paneH() + 14);
+  const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : paneH() + 14 + (document.querySelector('.sb-cover')?.offsetHeight || 0)); // kartet står under statuslinja
   function scrollToEl(el, smooth) {
     const y = el.getBoundingClientRect().top + window.scrollY - landingY();
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
@@ -2246,7 +2246,7 @@
     const t = store.get(KEY.theme, 'auto');
     document.documentElement.dataset.theme = t;
     const dark = isDark();
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1a1613' : '#f5f1ea');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#3b2a22' : '#5c3b2e'); // = --hero-bg
     if (state.map) state.map.setTheme(dark);
   }
 

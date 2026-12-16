@@ -32,7 +32,7 @@
   --on-danger: #ffffff;
   --on-ok: #ffffff;
   --mk-ring: #fdfbf8;    /* ring rundt kartmarkørene */
-  --hero-bg: var(--bg);   /* toppen */
+  --hero-bg: #5c3b2e;     /* toppen (v19): dempet leirebrun, går helt opp under statuslinja */
   --sun: #c9973a; --cloud: #b4b9bf; --rain: #5f82a8; /* værikoner */
   --shadow-sm: 0 1px 2px rgba(50, 35, 25, .05);
   --shadow: 0 1px 2px rgba(50, 35, 25, .04), 0 4px 14px -6px rgba(50, 35, 25, .10);
@@ -72,7 +72,7 @@
     --text: #f1eae2; --muted: #b8aca1; --faint: #8f8378; --border: #362e28; --line: #3f3630;
     --accent: #d68b6b; --accent-ink: #e6a68a; --link: #e6a68a; --focus: #e6a68a;
     --ok: #93c29d; --ok-bg: #1f2b21; --warn: #e0b46a; --warn-bg: #33281a; --danger: #ea8b7c; --danger-bg: #3a201b;
-    --hero-bg: var(--bg); --sun: #d8b062; --cloud: #8d939a; --rain: #86a6c8;
+    --hero-bg: #3b2a22; --sun: #d8b062; --cloud: #8d939a; --rain: #86a6c8;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -10px rgba(0, 0, 0, .55); --shadow-lg: 0 16px 44px -12px rgba(0, 0, 0, .75);
     --t-fly: #8ea5c4; --t-hotell: #c38d9f; --t-restaurant: #d6906f; --t-kafe: #b9987e; --t-bar: #aa92bd; --t-marked: #d4b26a; --t-aktivitet: #98b38f; --t-transport: #82b2b0; --t-annet: #a3a4a9; --t-oppgave: #ea8b7c;
     /* Lyse kategorifarger i mørkt tema: mørk tekst på dem */
@@ -85,7 +85,7 @@
   --text: #f1eae2; --muted: #b8aca1; --faint: #8f8378; --border: #362e28; --line: #3f3630;
   --accent: #d68b6b; --accent-ink: #e6a68a; --link: #e6a68a; --focus: #e6a68a;
   --ok: #93c29d; --ok-bg: #1f2b21; --warn: #e0b46a; --warn-bg: #33281a; --danger: #ea8b7c; --danger-bg: #3a201b;
-  --hero-bg: var(--bg); --sun: #d8b062; --cloud: #8d939a; --rain: #86a6c8;
+  --hero-bg: #3b2a22; --sun: #d8b062; --cloud: #8d939a; --rain: #86a6c8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35); --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -10px rgba(0, 0, 0, .55); --shadow-lg: 0 16px 44px -12px rgba(0, 0, 0, .75);
   --t-fly: #8ea5c4; --t-hotell: #c38d9f; --t-restaurant: #d6906f; --t-kafe: #b9987e; --t-bar: #aa92bd; --t-marked: #d4b26a; --t-aktivitet: #98b38f; --t-transport: #82b2b0; --t-annet: #a3a4a9; --t-oppgave: #ea8b7c;
   --t-fly-ink: #141a24; --t-hotell-ink: #24141a; --t-restaurant-ink: #261510; --t-kafe-ink: #22180f; --t-bar-ink: #1e1624; --t-marked-ink: #241c0b; --t-aktivitet-ink: #141d12; --t-transport-ink: #0f1e1e; --t-annet-ink: #1c1916; --t-oppgave-ink: #2a0f0b;
@@ -118,12 +118,20 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 /* ---------- Toppen ---------- */
 .hero {
   position: relative;
+  /* Toppen har egen farge i begge temaer, så tekstfargene settes på nytt her (WCAG AA mot --hero-bg) */
+  --text: #f8f0e8; --muted: #dccbbd; --faint: #d2bfb1;
+  --surface: #694536; --surface-2: #6f4a3b; --border: #84604f;
+  --accent-ink: #f2c2a8; --focus: #f2c2a8;
+  --danger: #8f2c22; --danger-bg: #f7e2dc;
   color: var(--text);
   background: var(--hero-bg);
   padding-top: env(safe-area-inset-top);
-  border-bottom: 1px solid var(--border);
 }
-.hero-in { position: relative; z-index: 1; padding: 10px 16px 11px; max-width: 760px; }
+:root[data-theme="dark"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; } }
+/* Statuslinja (iOS, black-translucent: hvit tekst) ligger alltid over en flate i toppfargen, også når man ruller og i de andre fanene */
+.sb-cover { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--hero-bg); z-index: 6500; pointer-events: none; }
+.hero-in { position: relative; z-index: 1; padding: 14px 16px 9px; max-width: 760px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hero-title { min-width: 0; }
 .clocks { display: grid; gap: 3px; justify-items: end; font-variant-numeric: tabular-nums; font-weight: 600; font-size: .8rem; flex: none; margin-top: 2px; color: var(--muted); }
@@ -133,7 +141,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .trip-dates { margin: 1px 0 0; color: var(--muted); font-size: .9rem; }
 .stripe { display: none; }
 
-.now { margin-top: 8px; display: grid; gap: 6px; }
+.now { margin-top: 6px; display: grid; gap: 6px; }
 .now:empty { display: none; }
 .now-status { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: .95rem; color: var(--muted); }
 .now-status .big { font-family: var(--display); font-size: 1.2rem; font-weight: var(--display-w); letter-spacing: -.01em; color: var(--text); }
@@ -157,7 +165,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 
 /* ---------- Kartet ---------- */
 .map-pane {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: env(safe-area-inset-top); z-index: 20;
   height: calc(var(--map-h) + var(--nav-h, 0px));
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: var(--surface-2);
@@ -645,6 +653,7 @@ body[data-tab="sporsmal"] .toast { bottom: calc(var(--tabbar-h) + 84px); }
 
 /* ---------- Idélista (egen fane, med kartet) ---------- */
 @media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + env(safe-area-inset-top)); } }
+@media (max-width: 959px) { body[data-tab="ideer"]:not(.no-idea-map) .map-pane { margin-top: env(safe-area-inset-top); } }
 body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ideas), body[data-tab="ideer"] .day-nav { display: none !important; }
 .ideas { padding-top: 6px; }
 .ideas-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 6px; }
@@ -830,7 +839,8 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 @media print {
   .map-pane, .tabbar, .tools, .actions, .nearby, .driver, .sheet, .toast { display: none !important; }
   body { padding: 0; background: #fff; }
-  .hero { color: #000; background: none; }
+  .hero { color: #000; background: none; --text: #000; --muted: #333; --accent-ink: #000; }
+  .sb-cover { display: none; }
 }
 
 /* ---------- Ro og oversikt (v8): færre elementer, mer luft ---------- */

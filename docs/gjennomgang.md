@@ -447,6 +447,15 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Testet:** `scripts/test.js` (forespørselen, sperrelista, systemprompten, SSE i ujevne biter også midt i æøå, tenkeblokker, kutt og feil i strømmen, 400 for nettsøk av, kilder, søkefeil, ventende søk, kostnad, historikk uendret, `pause_turn`, bryteren). Playwright med Chromium og iPhone 13-emulering (WebKit finnes ikke i miljøet) mot falskt API (`scripts/fake-claude.js`): søk med kilder, oppfølging med uendret historikk, `pause_turn`, `max_uses_exceeded`, søk + `sok_sted` i samme runde, nettsøk av i Console → «Slå av og prøv igjen», bryteren. Ingen vannrett rulling, ingen feil i konsollen.
 - **Ikke testet:** det ekte API-et (miljøet slipper ikke gjennom `api.anthropic.com`). Ben bør prøve på telefonen: «kaffe i Roma Norte», «hva skjer i Oaxaca 28. februar», og se at kildene og prisen ser rimelige ut.
 
+## 19. Toppen: farget blokk og luft under statuslinja (16.12.2026, v19)
+
+- **Mari:** «Mer luft over «MEXICO 2027», for nå blir den blurry i toppen. Og det over kartet på en farget, dempet bakgrunn.»
+- **Farge:** toppen (tittel, datoer, nedtelling/«Neste») har egen dempet leirebrun bakgrunn i begge temaer: `--hero-bg` `#5c3b2e` (lyst) og `#3b2a22` (mørkt). Tekstfargene settes på nytt inne i `.hero` (tekst 8,8:1, dempet 6,3:1, aksent 6,2:1 i lyst; høyere i mørkt). Fargen slutter rett over kartet (ingen kant, ingen glipe).
+- **Statuslinja:** `apple-mobile-web-app-status-bar-style` er nå `black-translucent` (hvit tekst), og innholdet går helt opp. En fast stripe (`.sb-cover`, høyde `env(safe-area-inset-top)`) i toppfargen ligger alltid under klokka, også når man ruller, i de andre fanene og over fullskjermkartet. Kartet står fast rett under stripa (`top: env(safe-area-inset-top)`), og hopp til en dag tar hensyn til det. `theme-color` (meta, før første tegning og ved temabytte) og `theme_color` i manifestet er toppfargen.
+- **Luft:** 14 px fra statuslinja til tittelen (før 10); 2 px kortere under og over nedtellingen, så toppen er like høy som før.
+- **Testet:** Playwright (Chromium, iPhone 14 Pro, WebKit finnes ikke) med safe-area 47 og 59 px, lyst og mørkt, før og under turen; Plan, rulling, lite/stort/fullskjerm-kart, Idéer, Lister, Spør, Mer. Ingen feil i konsollen. `scripts/test.js` OK.
+- **Ikke testet:** ekte iOS-statuslinje. Ben/Mari må fjerne og legge til hjemskjerm-appen på nytt hvis statuslinja ikke blir hvit (iOS leser `status-bar-style` når appen legges til).
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)
