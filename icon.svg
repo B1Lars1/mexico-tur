@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#5c3b2e"/>
-  <ellipse cx="32" cy="52" rx="13" ry="3" fill="#c9973a"/>
-  <path d="M32 8c-8.8 0-16 7.2-16 16 0 12 16 25 16 25s16-13 16-25c0-8.8-7.2-16-16-16zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12z" fill="#f5f1ea" fill-rule="evenodd"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath></defs><g clip-path="url(#c)"><rect width="22" height="64" fill="#006847"/><rect x="21.33" width="21.34" height="64" fill="#ffffff"/><rect x="42.67" width="21.33" height="64" fill="#ce1126"/></g><path d="M32 9c-8.8 0-16 7.2-16 16 0 12 16 25 16 25s16-13 16-25c0-8.8-7.2-16-16-16z" fill="#ffffff" stroke="#14301f" stroke-width="2.2"/><g transform="translate(32 24) rotate(45) scale(.55)"><path d="M0 -17 L3.2 -4 L16 3 L16 6.5 L3.2 3 L2.4 12 L7 15 L7 18 L0 16 L-7 18 L-7 15 L-2.4 12 L-3.2 3 L-16 6.5 L-16 3 L-3.2 -4 Z" fill="#ce1126"/></g><path d="M8 56 C 22 50, 42 58, 56 52" fill="none" stroke="#14301f" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
