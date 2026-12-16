@@ -51,7 +51,7 @@
     return d >= 8 && d <= 140 ? d : 0;
   }
   function measure(why) {
-    if (!document.body) return;
+    if (!document.body || typing()) return; // med tastaturet oppe beholdes forrige retting
     log.runs++; log.last = why || '';
     log.maxH = Math.max(log.maxH, window.innerHeight);
     const fix = get() === 'auto' ? missing() : 0;
@@ -71,9 +71,43 @@
   window.addEventListener('pageshow', () => later('pageshow', 50));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) later('tilbake', 300); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => later('vv-resize', 150));
+
+  // v28: tastaturet oppe i Spør (fokus i skrivefeltet, bare berøringsskjerm, strategi «Mål og rett» eller «Fast ramme»):
+  // html.kb-open skjuler fanelinja og modell-linja, og rammen følger visualViewport (--vv-top, --vv-h).
+  const inChat = (el) => !!(el && el.closest && el.closest('.chat') && /^(TEXTAREA|INPUT)$/.test(el.tagName));
+  const coarse = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  let kbOn = false;
+  function vvVars() {
+    const vv = window.visualViewport;
+    root.style.setProperty('--vv-top', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    root.style.setProperty('--vv-h', Math.round(vv ? vv.height : window.innerHeight) + 'px');
+  }
+  function kb(on) {
+    on = !!on && coarse() && (get() === 'auto' || get() === 'fast');
+    if (on) vvVars();
+    if (on === kbOn) return;
+    kbOn = on;
+    root.classList.toggle('kb-open', on);
+    if (on) requestAnimationFrame(() => { const l = document.getElementById('chat-log'); if (l) l.scrollTop = l.scrollHeight; });
+  }
+  document.addEventListener('focusin', (e) => { if (inChat(e.target)) kb(true); });
   document.addEventListener('focusout', (e) => {
-    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(nudge, 350);
+    if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    setTimeout(() => { if (!inChat(document.activeElement)) kb(false); }, 100);
+    setTimeout(nudge, 350);
   });
+  if (window.visualViewport) {
+    // Lå samtalen nederst, blir den liggende nederst når rammen krymper (tastaturet kommer opp)
+    const follow = () => {
+      if (!kbOn) return;
+      const l = document.getElementById('chat-log');
+      const atEnd = l && l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+      vvVars();
+      if (atEnd) requestAnimationFrame(() => { l.scrollTop = l.scrollHeight; });
+    };
+    window.visualViewport.addEventListener('resize', follow);
+    window.visualViewport.addEventListener('scroll', follow);
+  }
 
   // ---------- Diagnose (midlertidig) ----------
   function mk(css) {
@@ -115,6 +149,7 @@
       ['.chat-form', rect('.chat-form')],
       ['.sb-cover', rect('.sb-cover')],
       ['body', rect(document.body)],
+      ['tastatur', kbOn ? `oppe (vv-top ${getComputedStyle(root).getPropertyValue('--vv-top').trim()}, vv-h ${getComputedStyle(root).getPropertyValue('--vv-h').trim()})` : 'nede'],
       ['aktivt felt', document.activeElement ? document.activeElement.tagName.toLowerCase() + (document.activeElement.id ? '#' + document.activeElement.id : '') : '–'],
       ['målinger', `${log.runs} (sist: ${log.last})`],
       ['iOS', (navigator.userAgent.match(/OS (\d+[_\d]*)/) || ['', '?'])[1].replace(/_/g, '.')],
@@ -131,7 +166,7 @@
     o.className = 'diag';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'Måletall');
-    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v27) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v28) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
     o.addEventListener('click', hideDiag);
     document.body.appendChild(o);
   }
@@ -170,5 +205,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.TripVP = { STRATS, get, set, measure, showDiag, diagOn, setDiagOn };
+  window.TripVP = { STRATS, get, set, measure, showDiag, diagOn, setDiagOn, kb };
 })();

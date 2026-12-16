@@ -587,7 +587,14 @@ html.fl-auto body[data-tab="sporsmal"] #main, html.fl-rull body[data-tab="sporsm
 .chat-send .ico { width: 22px; height: 22px; }
 .chat-send.is-stop { background: var(--text); color: var(--bg); }
 body[data-tab="sporsmal"] .toast { bottom: calc(var(--tabbar-h) + 84px - var(--vp-fix)); }
-.chat-foot { margin: 0; padding: 0 0 4px; font-size: .78rem; }
+.chat-foot { margin: 0; padding: 0 0 4px; font-size: .78rem; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.chat-foot .cf-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.chat-foot .link-btn { flex: none; }
+/* v28: tastaturet oppe i Spør (html.kb-open, satt av js/fanelinje.js): fanelinja og modell-linja bort, og rammen følger
+   den synlige delen av skjermen (visualViewport), så skrivefeltet ligger rett over tastaturet. */
+html.kb-open .tabbar, html.kb-open .chat-foot, html.kb-open .diag-btn { display: none; }
+html.kb-open .chat { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
+html.kb-open .chat-form { padding-bottom: 8px; }
 .chat-foot .link-btn.inline { font-size: inherit; }
 @media (min-width: 960px) { body[data-tab="sporsmal"] .toast { bottom: 148px; } .chat { height: calc(100dvh - 64px); } html.fl-auto .chat, html.fl-fast .chat { bottom: 64px; height: auto; } }
 

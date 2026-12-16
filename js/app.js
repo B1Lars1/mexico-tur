@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 27; // samme som ?v= i index.html
+  const ASSET_V = 28; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1936,7 +1936,7 @@
       b.classList.toggle('is-stop', chat.busy);
     }
     const sum = $('chat-sum');
-    if (sum) sum.textContent = chat.cost ? `Denne økten: ca. ${AG.fmtCost(chat.cost, usdNok())}` : '';
+    if (sum) { sum.textContent = chat.cost ? ` · ca. ${AG.fmtCost(chat.cost, usdNok())}` : ''; sum.title = chat.cost ? 'Denne økten' : ''; }
     const nw = $('chat-new');
     if (nw) nw.hidden = !chat.view.length;
     if (scroll !== false) requestAnimationFrame(() => { const last = log.lastElementChild; if (last) last.scrollIntoView({ block: 'end', behavior: reduced() ? 'auto' : 'smooth' }); });
@@ -1969,7 +1969,7 @@
           <button type="button" class="link-btn" id="chat-new" hidden>${ico('plus')}Ny samtale</button>
         </header>
         <div class="chat-log" id="chat-log" aria-live="polite"></div>
-        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})${AG.getWeb() ? ' · nettsøk på' : ''}</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
+        <p class="chat-foot hint"><span class="cf-txt"><span id="chat-model" title="${esc(m.name)}">${esc(m.label)}${AG.getWeb() ? ' · nettsøk på' : ''}</span><span id="chat-sum"></span></span><button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
         <form id="chat-form" class="chat-form" autocomplete="off">
           <label class="sr" for="chat-q">Spørsmål</label>
           <textarea id="chat-q" name="q" rows="1" maxlength="2000" placeholder="Spør om turen …" enterkeyhint="send"></textarea>
@@ -1978,7 +1978,7 @@
       </div>`;
     } else {
       const m = AG.MODELS[AG.getModel()];
-      $('chat-model').textContent = `${m.label} (${m.name})${AG.getWeb() ? ' · nettsøk på' : ''}`;
+      { const cm = $('chat-model'); cm.textContent = `${m.label}${AG.getWeb() ? ' · nettsøk på' : ''}`; cm.title = m.name; }
     }
     renderLog(false);
   }
@@ -2439,7 +2439,7 @@
         AG.setModel(t.value);
         const m = AG.MODELS[AG.getModel()];
         $('ai-status').textContent = `Bruker nå ${m.label.toLowerCase()} (${m.name}).`;
-        if ($('chat-model')) $('chat-model').textContent = `${m.label} (${m.name})${AG.getWeb() ? ' · nettsøk på' : ''}`;
+        if ($('chat-model')) { const cm = $('chat-model'); cm.textContent = `${m.label}${AG.getWeb() ? ' · nettsøk på' : ''}`; cm.title = m.name; }
       } else if (t.name === 'idea-sort') {
         store.set(KEY.ideaSort, t.value);
         renderIdeas();
