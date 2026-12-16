@@ -279,6 +279,23 @@
       "note": "Booket direkte med hotellet, bekreftet på e-post 17. nov 2026.\nInnsjekk 15:00 og utsjekk 11:00 er vanlig tid (ikke bekreftet). Flyet lander ca. 07:40, så spør om tidlig innsjekk eller bagasjeoppbevaring."
     },
     {
+      "id": "maris-bursdag-0303",
+      "type": "annet",
+      "status": "planlagt",
+      "title": "Maris bursdag",
+      "date": "2027-03-03",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Gratulerer med dagen, Mari! Vi er i Puerto Escondido."
+    },
+    {
       "id": "frist-avbestilling-circulo",
       "type": "oppgave",
       "status": "aktiv",
