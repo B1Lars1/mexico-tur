@@ -145,6 +145,10 @@ html.top-uten-stripe .sb-cover { display: none; }
 :root { --sat-in: env(safe-area-inset-top); }
 html.top-indre { --sat-in: 0px; }
 html.top-indre, html.top-indre body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* v31: iOS maler bare siden innenfor layout-viewporten (793 av 852 hos Ben) når dokumentet er kortere enn skjermen, så de nederste
+   59 pt ble systemgrått og kuttet fanelinja. Dokumentet er derfor like høyt som skjermen (--scr-h, satt av js/fanelinje.js på
+   iPhone som hjemskjerm-app), men kan ikke rulles (overflow: hidden, og scrollY holdes på 0). Det er <main> som ruller. */
+html.top-indre, html.top-indre body { height: var(--scr-h, 100%); }
 html.top-indre body { padding-bottom: 0 !important; }
 html.top-indre #main {
   position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; bottom: calc(-1 * var(--vp-fix)); min-height: 0 !important;

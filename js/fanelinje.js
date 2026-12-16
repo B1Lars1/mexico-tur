@@ -53,7 +53,13 @@
     const d = Math.round(expect - bottom);
     return d >= 8 && d <= 140 ? d : 0;
   }
+  // v31: dokumentets høyde i «Indre rulling» = skjermhøyden (fast tall, så målingen under ikke kan gå i ring)
+  function scrH() {
+    const v = indre() && portrait() && window.screen ? Math.max(screen.width, screen.height) + 'px' : '';
+    if (root.style.getPropertyValue('--scr-h') !== v) { if (v) root.style.setProperty('--scr-h', v); else root.style.removeProperty('--scr-h'); }
+  }
   function measure(why) {
+    scrH();
     if (!document.body || typing()) return; // med tastaturet oppe beholdes forrige retting
     log.runs++; log.last = why || '';
     log.maxH = Math.max(log.maxH, window.innerHeight);
@@ -70,6 +76,8 @@
   let t1 = 0;
   const later = (why, ms) => { clearTimeout(t1); t1 = setTimeout(() => measure(why), ms); };
   window.addEventListener('resize', () => later('resize', 120));
+  // «Indre rulling»: dokumentet er høyere enn viewporten, men skal aldri rulle (bare <main> ruller)
+  window.addEventListener('scroll', () => { if (indre() && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }, { passive: true });
   window.addEventListener('orientationchange', () => later('rotasjon', 400));
   window.addEventListener('pageshow', () => later('pageshow', 50));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) later('tilbake', 300); });
@@ -144,6 +152,7 @@
       ['visualVP', vv ? `h ${r0(vv.height)} · offTop ${r0(vv.offsetTop)} · pageTop ${r0(vv.pageTop)} · skala ${r0(vv.scale)}` : '–'],
       ['html client', `${de.clientWidth} × ${de.clientHeight}`],
       ['scrollH / Y', `${de.scrollHeight} / ${r0(window.scrollY)}`],
+      ['--scr-h', getComputedStyle(root).getPropertyValue('--scr-h').trim() || '–'],
       ['toppvisning', (Array.from(root.classList).find((c) => c.startsWith('top-')) || 'top-luft') + (root.classList.contains('top-indre') ? ` · main ${document.getElementById('main').scrollHeight} / ${r0(document.getElementById('main').scrollTop)}` : '')],
       ['svh dvh lvh vh', `${r0(svh.offsetHeight)} · ${r0(dvh.offsetHeight)} · ${r0(lvh.offsetHeight)} · ${r0(vh.offsetHeight)}`],
       ['safe top/bunn', `${cs.paddingTop} / ${cs.paddingBottom}`],
@@ -170,7 +179,7 @@
     o.className = 'diag';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'Måletall');
-    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v30) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v31) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
     o.addEventListener('click', hideDiag);
     document.body.appendChild(o);
   }
