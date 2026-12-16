@@ -487,6 +487,28 @@
       </div>
     </section>`;
   }
+  // Flere frie dager etter hverandre på samme hotell
+  function renderFreeDays(ds) {
+    const m = state.model;
+    const a = ds[0], b = ds[ds.length - 1];
+    const pa = parts(a), pb = parts(b);
+    const title = pa.m === pb.m ? `${cap(WD_LONG[pa.wd])} ${pa.d}. – ${WD_LONG[pb.wd]} ${pb.d}. ${MON_LONG[pb.m]}` : `${cap(fmtLong(a))} – ${fmtLong(b)}`;
+    const n = m.night(a);
+    const place = dayPlace(a);
+    const city = place ? cityOf(place) : '';
+    const no = (d) => C.diffDays(m.range.start, d) + 1;
+    return `<section class="day day-range" data-day="${a}" id="dag-${a}">
+      ${ds.slice(1).map((d) => `<span class="day-anchor" id="dag-${d}" aria-hidden="true"></span>`).join('')}
+      <header class="day-head" data-view='${esc(JSON.stringify({ type: 'day', day: a }))}'>
+        <div class="dh-top"><h2>${esc(title)}</h2></div>
+        <div class="dh-sub"><span>Dag ${no(a)}–${no(b)}</span>${city ? `<span>${esc(city)}</span>` : ''}<span class="day-wx">${weatherText(a)}</span></div>
+      </header>
+      <div class="entries">
+        <p class="day-empty">${ds.length} frie dager. Ingenting planlagt ennå.</p>
+        ${line('night', n.hotel, a, { html: `Sover på <strong>${esc(n.hotel.title)}</strong>` }, '', { type: 'night', id: n.hotel.id, day: a })}
+      </div>
+    </section>`;
+  }
   function cityOf(it) {
     const s = it.place || '';
     if (/Ciudad de México|CDMX|Mexico by/i.test(s)) return 'Mexico by';
@@ -503,7 +525,22 @@
       tl.innerHTML = emptyState();
       return;
     }
-    const html = m.days.map(renderDay).join('');
+    // Påfølgende frie dager på samme hotell blir én blokk («3.–8. mars: fri, sover på …»), ikke seks like
+    const td = today();
+    const freeKey = (d) => {
+      if (d === td || d === m.range.start || d === m.range.end) return null;
+      if (m.entries(d).some((e) => e.kind !== 'task')) return null;
+      const n = m.night(d);
+      return n.hotel && !n.onPlane ? n.hotel.id : null;
+    };
+    const parts2 = [];
+    m.days.forEach((d) => {
+      const k = freeKey(d);
+      const last = parts2[parts2.length - 1];
+      if (k && last && last.key === k && C.addDays(last.days[last.days.length - 1], 1) === d) last.days.push(d);
+      else parts2.push({ key: k, days: [d] });
+    });
+    const html = parts2.map((g) => (g.key && g.days.length > 1 ? renderFreeDays(g.days) : g.days.map(renderDay).join(''))).join('');
     tl.innerHTML = html || '<p class="day-empty">Ingen avtaler passer filteret.</p>';
     observeFocus();
   }
@@ -671,7 +708,8 @@
     // Øverst på siden: hele turen (idélista: alle idéene)
     const hero = $('hero').getBoundingClientRect();
     let el = null;
-    if (state.tab === 'plan' && hero.bottom > y) el = $('hero');
+    // Mobil: toppen ligger over kartet og når aldri fokuslinja, så helt øverst gjelder også som «hele turen»
+    if (state.tab === 'plan' && (hero.bottom > y || window.scrollY < 8)) el = $('hero');
     else {
       const cands = document.querySelectorAll(listSel());
       for (const c of cands) {

@@ -35,7 +35,8 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(APP).then((c) => Promise.all(SHELL.map((path) => {
       const url = new URL(path, self.registration.scope);
-      return fetch(url, { cache: 'no-store' })
+      // no-cache: spør serveren, men får 304 (nesten ingenting) for filer siden nettopp lastet ned
+      return fetch(url, { cache: 'no-cache' })
         .then((res) => (res.ok ? c.put(url.origin + url.pathname, res) : null))
         .catch(() => null);
     }))).then(() => self.skipWaiting())

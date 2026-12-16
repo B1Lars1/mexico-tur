@@ -132,6 +132,13 @@
       if (st.view) apply(st.view, true);
     }
     map.on('load', addOverlay);
+    // Uten nett feiler kartfliser som ikke er lagret. Det er ventet: kartet viser det det har.
+    // (Uten denne logger MapLibre én konsollfeil per flis.) Andre feil logges som advarsel.
+    map.on('error', (e) => {
+      const err = e && e.error;
+      if (err && (err.name === 'AJAXError' || /Failed to fetch|NetworkError|Load failed/i.test(err.message || ''))) return;
+      if (window.console) console.warn('Kart:', err && err.message ? err.message : err);
+    });
     // Kildehenvisningen starter sammenslått (i-knappen), så den ikke dekker kartet
     map.once('load', () => { const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
     map.on('style.load', () => { if (st.ready) addOverlay(); });
@@ -255,8 +262,9 @@
       const small = r.width < 640;
       // Dagvelgeren ligger utenfor kartet. Mobil: tekstboksen øverst, ingen zoomknapper.
       // PC: tekstboksen nederst til venstre og zoomknappene oppe til høyre.
-      const top = small ? 70 : 40, bottom = small ? 26 : 80;
-      const side = Math.min(60, Math.max(22, r.width * 0.07));
+      // Minst en markørbredde (aktiv markør er ca. 40 px) inn fra kanten, så ingen kuttes.
+      const top = small ? 86 : 44, bottom = small ? 44 : 84;
+      const side = Math.min(64, Math.max(44, r.width * 0.07));
       return { top, bottom, left: side, right: small ? side : side + 40 };
     }
     function camera(coords, opt) {

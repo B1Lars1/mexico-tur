@@ -34,6 +34,9 @@
   --warn-bg: #fdeccc;
   --danger: #b3261e;
   --danger-bg: #fbe3de;
+  --on-accent: #ffffff;   /* tekst på aksentflater */
+  --on-danger: #ffffff;
+  --on-ok: #ffffff;
   --shadow-sm: 0 1px 2px rgba(60, 30, 20, .06);
   --shadow: 0 1px 2px rgba(60, 30, 20, .05), 0 6px 18px -6px rgba(60, 30, 20, .12);
   --shadow-lg: 0 12px 40px -12px rgba(60, 30, 20, .35);
@@ -73,6 +76,9 @@
     --ok: #6fd3a0; --ok-bg: #16301f; --warn: #ffc461; --warn-bg: #3a290c; --danger: #ff7a6e; --danger-bg: #3f1612;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -10px rgba(0, 0, 0, .6); --shadow-lg: 0 16px 44px -12px rgba(0, 0, 0, .8);
     --t-fly: #6d97f2; --t-hotell: #ff4fa0; --t-restaurant: #ef7a55; --t-kafe: #c9936b; --t-kafe-ink: #2b1a0f; --t-bar: #c27ad0; --t-marked: #ffc04a; --t-aktivitet: #4fc08d; --t-aktivitet-ink: #062b1a; --t-transport: #3cc2d1; --t-transport-ink: #04262b; --t-annet: #9a928b; --t-oppgave: #ff7a6e;
+    /* Lyse kategorifarger i mørkt tema: mørk tekst på dem (hvit ga for lav kontrast) */
+    --t-fly-ink: #0b1630; --t-hotell-ink: #2a0717; --t-restaurant-ink: #2a0d04; --t-bar-ink: #24062a; --t-annet-ink: #1a1613; --t-oppgave-ink: #2a0904;
+    --on-accent: #2a0717; --on-danger: #2a0904; --on-ok: #062b1a;
   }
 }
 :root[data-theme="dark"] {
@@ -82,6 +88,9 @@
   --ok: #6fd3a0; --ok-bg: #16301f; --warn: #ffc461; --warn-bg: #3a290c; --danger: #ff7a6e; --danger-bg: #3f1612;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -10px rgba(0, 0, 0, .6); --shadow-lg: 0 16px 44px -12px rgba(0, 0, 0, .8);
   --t-fly: #6d97f2; --t-hotell: #ff4fa0; --t-restaurant: #ef7a55; --t-kafe: #c9936b; --t-kafe-ink: #2b1a0f; --t-bar: #c27ad0; --t-marked: #ffc04a; --t-aktivitet: #4fc08d; --t-aktivitet-ink: #062b1a; --t-transport: #3cc2d1; --t-transport-ink: #04262b; --t-annet: #9a928b; --t-oppgave: #ff7a6e;
+    /* Lyse kategorifarger i mørkt tema: mørk tekst på dem (hvit ga for lav kontrast) */
+    --t-fly-ink: #0b1630; --t-hotell-ink: #2a0717; --t-restaurant-ink: #2a0d04; --t-bar-ink: #24062a; --t-annet-ink: #1a1613; --t-oppgave-ink: #2a0904;
+    --on-accent: #2a0717; --on-danger: #2a0904; --on-ok: #062b1a;
 }
 
 * { box-sizing: border-box; }
@@ -102,7 +111,7 @@ button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .ico { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-.skip { position: absolute; left: 8px; top: -60px; z-index: 5000; background: var(--surface); padding: 10px 14px; border-radius: 10px; box-shadow: var(--shadow); }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 5000; background: var(--surface); padding: 12px 14px; border-radius: 10px; box-shadow: var(--shadow); }
 .skip:focus { top: 8px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
 
@@ -155,7 +164,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; font-size: .9rem; min-height: 44px;
   background: rgba(20, 0, 15, .28); color: #fff; border: 0; text-align: left; width: 100%;
 }
-.now-leave.is-urgent, .now-tasks.is-urgent { background: #fff; color: var(--danger); font-weight: 650; }
+.now-leave.is-urgent, .now-tasks.is-urgent { background: #fff; color: #b3261e; font-weight: 650; } /* toppen er rosa i begge temaer */
 .now-tasks { cursor: pointer; }
 
 /* ---------- Kartet ---------- */
@@ -296,7 +305,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 }
 .dh-top { display: flex; align-items: center; gap: 8px; }
 .day-head h2 { margin: 0; font-family: var(--display); font-size: 1.3rem; letter-spacing: -.015em; font-weight: 800; }
-.today-pill { background: var(--accent); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+.today-pill { background: var(--accent); color: var(--on-accent); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
 .dh-sub { display: flex; gap: 8px; color: var(--muted); font-size: .88rem; font-weight: 550; }
 .dh-sub span + span::before { content: "·"; margin-right: 8px; }
 .weather { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: .86rem; color: var(--muted); }
@@ -368,8 +377,9 @@ body.map-big .map-size .ico-shrink { display: block; }
 .more { margin-top: 4px; cursor: auto; }
 .more[hidden] { display: none; }
 .more-btn {
-  margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -4px; margin-right: -6px;
-  border: 0; border-radius: 50%; background: var(--surface-2); color: var(--muted); cursor: pointer;
+  /* 44 px trykkflate, men en rolig sirkel på 32 px */
+  margin: -10px -12px -10px auto; display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 0; border-radius: 50%; background: radial-gradient(circle, var(--surface-2) 15.5px, transparent 16.5px); color: var(--muted); cursor: pointer;
 }
 .more-btn .ico { width: 22px; height: 22px; transition: transform .2s; }
 .card.is-open .more-btn .ico { transform: rotate(180deg); }
@@ -415,14 +425,14 @@ body.map-big .map-size .ico-shrink { display: block; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: var(--muted); font-size: .86rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .actions a, .actions button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 11px; border-radius: 11px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px 11px; border-radius: 11px; cursor: pointer;
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: .88rem; font-weight: 650; text-decoration: none;
   transition: background .15s, transform .1s;
 }
 .actions a:active, .actions button:active { transform: scale(.97); }
 .actions .ico { color: var(--accent); }
-.actions .primary, .btn-main { background: var(--accent); border-color: var(--accent); color: #fff; }
-.actions .primary .ico, .btn-main .ico { color: #fff; }
+.actions .primary, .btn-main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.actions .primary .ico, .btn-main .ico { color: var(--on-accent); }
 .actions .danger .ico { color: var(--danger); }
 .actions .danger { color: var(--danger); }
 .face-actions { margin-top: 10px; }
@@ -430,7 +440,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 
 /* Linjer i tidslinjen: ankomst, utsjekk, natt, frister */
 .line {
-  display: grid; grid-template-columns: 62px 1fr; align-items: center; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; min-height: 40px;
+  display: grid; grid-template-columns: 62px 1fr; align-items: center; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; min-height: 44px;
 }
 .line .lt { text-align: right; padding-right: 22px; font-weight: 750; font-size: .95rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .line .lx { display: flex; align-items: center; gap: 8px; margin-left: 10px; padding: 9px 12px; border-radius: 12px; font-size: .92rem; color: var(--muted); background: transparent; border: 1px dashed var(--border); }
@@ -479,7 +489,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .tabbar .ico { width: 24px; height: 24px; transition: transform .2s; }
 .tabbar [aria-selected="true"] { color: var(--accent); }
 .tabbar [aria-selected="true"] .ico { transform: translateY(-1px) scale(1.06); }
-.tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
+.tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--on-danger); font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
 /* ---------- Andre sider ---------- */
 .page { max-width: 720px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 30px; }
@@ -499,7 +509,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .check { flex: 1 1 240px; display: flex; gap: 12px; align-items: flex-start; padding: 10px; cursor: pointer; min-height: 48px; }
 .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .check .box { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--faint); background: var(--surface); margin-top: 1px; transition: background .15s, border-color .15s; }
-.check .box .ico { width: 18px; height: 18px; opacity: 0; fill: #fff; }
+.check .box .ico { width: 18px; height: 18px; opacity: 0; fill: var(--on-ok); }
 .check input:checked + .box { background: var(--ok); border-color: var(--ok); }
 .check input:checked + .box .ico { opacity: 1; }
 .check input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -507,7 +517,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .task-title { font-weight: 650; }
 .task-due { font-size: .86rem; color: var(--muted); }
 .task-note { font-size: .86rem; color: var(--muted); }
-.link-btn { border: 0; background: none; color: var(--link); cursor: pointer; padding: 8px 10px; font-size: .88rem; font-weight: 600; text-align: left; }
+.link-btn { border: 0; background: none; color: var(--link); cursor: pointer; padding: 8px 10px; min-height: 44px; font-size: .88rem; font-weight: 600; text-align: left; }
 .progress { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-bottom: 8px; }
 .progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gul)); border-radius: 4px; transition: width .4s; }
 
@@ -524,7 +534,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .budget th { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .budget .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .budget td small { display: block; color: var(--muted); padding-left: 0; }
-.budget .link-btn { padding: 0; text-align: left; }
+.budget .link-btn { padding: 12px 0; margin: -12px 0; min-height: 0; text-align: left; } /* 44 px trykkflate uten høyere rader */
 .budget td .pill { display: inline-block; margin-top: 6px; border-radius: 8px; }
 
 .panel { padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); margin-bottom: 12px; box-shadow: var(--shadow-sm); }
@@ -548,7 +558,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .seg { display: inline-grid; grid-auto-flow: column; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 .seg label { position: relative; }
 .seg input { position: absolute; opacity: 0; }
-.seg span { display: block; padding: 8px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: .9rem; }
+.seg span { display: grid; place-items: center; min-height: 44px; padding: 8px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: .9rem; }
 .seg input:checked + span { background: var(--surface); box-shadow: var(--shadow-sm); }
 .seg input:focus-visible + span { outline: 3px solid var(--focus); }
 .credits p { font-size: .88rem; color: var(--muted); }
@@ -584,7 +594,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   border: 1px solid var(--accent); font-weight: 750; font-size: .95rem; white-space: nowrap; box-shadow: var(--shadow-sm);
 }
 .btn-main:disabled { opacity: .6; cursor: progress; }
-.btn-main.danger { background: var(--danger); border-color: var(--danger); }
+.btn-main.danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
 .btn-soft { min-height: 44px; }
 .nearby h2 .ico { color: var(--gul); width: 1em; height: 1em; }
 
@@ -656,7 +666,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 }
 .toast .ico { flex: none; width: 22px; height: 22px; }
 .toast.ok .ico { color: #5fd39c; }
-.toast.error { background: var(--danger); color: #fff; }
+.toast.error { background: var(--danger); color: var(--on-danger); }
 .toast.busy::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -712,7 +722,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .tabbar { right: auto; width: var(--left); height: 64px; padding-bottom: 0; border-right: 1px solid var(--border); }
   .tabbar button { font-size: .74rem; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) { padding-bottom: 64px; }
-  body:not([data-tab="plan"]):not([data-tab="ideer"]) .tabbar { width: 100%; max-width: none; }
+  body:not([data-tab="plan"]):not([data-tab="ideer"]) .tabbar { width: 100%; max-width: none; padding-inline: max(0px, calc((100% - 720px) / 2)); }
   .card-body { padding: 14px 16px; }
 }
 @media (min-width: 1280px) { :root { --left: 540px; } }
@@ -733,7 +743,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 /* ---------- Ro og oversikt (v8): færre elementer, mer luft ---------- */
 .card-top { display: flex; align-items: flex-start; gap: 10px; }
 .card-top h3 { flex: 1; min-width: 0; padding-top: 2px; }
-.card-top .more-btn { margin: -4px -6px 0 0; background: transparent; width: 36px; height: 36px; }
+.card-top .more-btn { margin: -8px -10px -8px 0; background: transparent; width: 44px; height: 44px; }
 .card-top .more-btn .ico { width: 22px; height: 22px; }
 .t-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: color-mix(in srgb, var(--c) 85%, var(--text)); }
 .t-ico .ico { width: 18px; height: 18px; }
@@ -745,6 +755,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 .entries { gap: 12px; }
 .day { padding-top: 26px; }
 .day + .day { border-top: 1px solid var(--border); margin-top: 18px; }
+.day-anchor { display: block; height: 0; }
 .day-head { padding: 0 4px 12px; }
 .day-head h2 { font-size: 1.25rem; }
 .dh-sub { font-weight: 500; }

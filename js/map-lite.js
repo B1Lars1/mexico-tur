@@ -93,7 +93,7 @@
 
     function pad() {
       const small = el.getBoundingClientRect().width < 640;
-      return { paddingTopLeft: [small ? 24 : 30, small ? 70 : 40], paddingBottomRight: [small ? 24 : 80, small ? 26 : 80] };
+      return { paddingTopLeft: [small ? 44 : 50, small ? 86 : 44], paddingBottomRight: [small ? 44 : 90, small ? 44 : 84] };
     }
     function fit(latlngs, maxZoom) {
       if (!latlngs.length) return;
