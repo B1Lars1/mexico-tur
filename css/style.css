@@ -603,14 +603,14 @@ body[data-tab="sporsmal"] .toast { bottom: calc(var(--tabbar-h) + 84px - var(--v
 html.kb-open .tabbar, html.kb-open .chat-foot { display: none; }
 html.kb-open .chat { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
 html.kb-open .chat-form { padding-bottom: 8px; }
-/* v35: tastaturet oppe i et annet tekstfelt (html.kb-up, satt av js/fanelinje.js): fanelinja bort, og <main>, arket og
-   stripa øverst følger den synlige delen av skjermen (visualViewport). Ekstra luft nederst, så feltet kan rulles opp. */
+/* v35–v36: tastaturet oppe i et annet tekstfelt (html.kb-up, satt av js/fanelinje.js): fanelinja bort, og <main> og arket slutter
+   rett over tastaturet og autofyll-linja (--kb = det av layout-viewporten som er dekket). Arkets bunnrad står dermed rett over
+   tastaturet. Ingen ekstra luft (v35 hadde det, og da fløt bunnraden midt i skjemaet). */
 html.kb-up .tabbar { display: none; }
 html.kb-up .sb-cover { top: var(--vv-top, 0px); }
-html.rull-inne.kb-up #main { top: calc(var(--vv-top, 0px) + env(safe-area-inset-top)); bottom: auto; height: calc(var(--vv-h, 100%) - env(safe-area-inset-top)); padding-bottom: calc(var(--vv-h, 100vh) * .45); }
-html.kb-up .sheet { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
+html.rull-inne.kb-up #main { bottom: var(--kb, 0px); }
+html.kb-up .sheet { bottom: var(--kb, 0px); }
 html.kb-up .sheet-panel { max-height: calc(var(--vv-h, 100dvh) - 12px - env(safe-area-inset-top)); padding-bottom: 0; }
-html.kb-up .sheet-body { padding-bottom: calc(var(--vv-h, 100vh) * .45); }
 .chat-foot .link-btn.inline { font-size: inherit; }
 @media (min-width: 960px) { body[data-tab="sporsmal"] .toast { bottom: 148px; } .chat { height: calc(100dvh - 64px); } html.rull-inne .chat { bottom: 64px; height: auto; } }
 
