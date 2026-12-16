@@ -123,12 +123,16 @@ Logg for natten:
 
 ## Kø
 
-0. **Frontend, mobil og idéliste (bestilt av Ben 15.12., startet 15.12.):** Egen sesjon (Opus).
-   - **Frontend:** gå gjennom hele frontend-en med vekt på telefon: ryddig, brukervennlig, god lesbarhet, store trykkflater, enkel navigasjon. Kartet skal beholdes og gjerne ta plass. Ben liker det. Bygg videre på de enkle kortene som kan trykkes på, og på prisene i NOK.
-   - **Idéliste i appen:** Ben og Mari vil legge inn idéer som egne kort rett i appen, uten booking og uten fast tid. Info om stedet skal fylles inn så automatisk som mulig (søk på navn → adresse, koordinater, gjerne lenke og kort beskrivelse). Når de bestemmer seg, legger de til dato og tid, og kortet flyttes til tidslinjen. Lagring: skriv til `data/plan.json` via GitHub sitt API med en finkornet GitHub-nøkkel (bare «Contents: write» på dette repoet), som legges inn én gang per telefon og lagres lokalt. Ben må lage nøkkelen; sesjonen skriver en enkel steg-for-steg-veiledning. Valideringen må fortsatt gå (Action kjører etter push).
+1. **AI-agent i appen (bestilt av Ben 16.12.; start når «forslag mens man søker» er ferdig):** egen sesjon (Opus). Ben valgte alternativ 1. Han har 28 $ på Claude Console.
+   - Ny fane med chat. Kaller Claude API rett fra nettleseren (`anthropic-dangerous-direct-browser-access: true`). Nøkkelen legges inn én gang per telefon og lagres lokalt, som GitHub-nøkkelen. Aldri i repoet.
+   - Planen sendes med som kontekst. Bruk en rask og billig modell som standard (Haiku/Sonnet), med prompt-caching av planen. Vis gjerne omtrentlig kostnad.
+   - Svarer på alt om turen. **Kan bare endre idéer og planlagte avtaler** (samme regler som idéer fra appen, `checkAppItem`). Fly, hotell, bookinger og oppgaver: bare lese.
+   - Endringer vises som forslag, og lagres via GitHub-nøkkelen først når brukeren trykker «Lagre». Sletting krever egen bekreftelse.
+   - Enkel og ryddig, mobil først. Skriv veiledning for API-nøkkelen (console.anthropic.com, egen nøkkel, utgiftsgrense) i README.
 
 ## Tidligere kø
 
+0. **Frontend, mobil og idéliste (ferdig 16.12., v7–v11).**
 1. **Bruksanvisning (ferdig 15.12., ligger i README.md):** en kort side på norsk i README for Ben og Mari. Den skal forklare:
    - hvordan man legger inn bookinger (videresende e-post, eller starte en sky-sesjon fra telefonen);
    - hvordan man legger appen på hjemskjermen;
