@@ -419,6 +419,19 @@ Mari: «Om du kan sortere på CDMX og Oaxaca her, for når vi nå er i Oaxaca m�
 - **Tom by:** «Ingen idéer i Puerto Escondido ennå. Vis alle byer».
 - **Testet** (Playwright): iPhone 13 og 360 px, lyst og mørkt, før turen, `?nå=2027-02-28T12:00-06:00` (Oaxaca) og `?nå=2027-03-05T12:00-06:00` (Puerto Escondido), uten posisjon og med falsk posisjon i Norge og i Oaxaca. Bytte by og kategori, at valget huskes etter ny lasting og nullstilles i ny by, «Vis alle byer», ingen vannrett rulling (320–390 px). Ingen feil i konsollen.
 
+## 17. Roligere og lysere uttrykk (16.12.2026, v16)
+
+Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og at det fort ble rotete.
+- **Farger (lyst):** papir/lin-bakgrunn (`#f5f1ea`), nesten hvite kort med tynne kanter, brunsvart tekst. Én aksent: brent leire (`#9a4a2f`), brukt på knapper, aktiv fane og lenker. Toppen er ikke lenger en rosa flate, men samme lyse bakgrunn med serif-tittel; stripa og prikkmønsteret er fjernet.
+- **Mørkt:** varm mørkebrun (`#1a1613`), lys varm tekst, leire i lysere variant (`#d68b6b`).
+- **Kategorier:** støvete palett: fly skiferblå, hotell dempet vinrød, restaurant terrakotta, kafé kaffe, bar aubergine, marked oker, aktivitet salvie, transport petrol, annet nøytral grå, oppgave dempet rød. Frist-farger (oransje/rød) er dempet, men like tydelige.
+- **Typografi:** overskrifter i systemets serif (`ui-serif`: New York på iPhone/Mac, Georgia som reserve), vekt 600. Brødtekst i systemets sans-serif. Ingen fontfiler.
+- **Mindre og tettere:** grunnstørrelse 14,5 px (fra 16), mindre overskrifter, mindre luft i kort, dager og paneler, litt lavere fanelinje. Trykkflatene er fortsatt minst 44 px; skjemafelt beholder 16 px (ellers zoomer iPhone).
+- **Kart:** ny stil i MapLibre (lyst og mørkt) og dempede fliser i reservekartet; ruta er leire, flybuene skiferblå. Markørene har tynnere ring.
+- **Statuslinja på iPhone** (hjemskjerm-app) er nå `default` i stedet for svart-gjennomsiktig, siden toppen er lys. `theme-color` følger bakgrunnen. Ikonene er beholdt.
+- Alle farger er variabler øverst i `css/style.css` (`--leire`, `--bg`, `--t-*` osv.) og i `PAL` i `js/map.js`.
+- **Testet** (Playwright): iPhone 13, 360 px og PC 1280 px, lyst og mørkt; Plan, åpent kort, Idéer, Ny idé, Lister, Spør, Mer, Budsjett, kart lite/stort/fullskjerm, reservekartet. Kontrastskript: all tekst ≥ 4,5:1 (WCAG AA), kategorifargene ≥ 3:1 mot kortene og godt adskilt (ΔE ≥ 15 for par som vises på kartet). Ingen feil i konsollen. Før/etter: `docs/for-etter-*.webp`.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

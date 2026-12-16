@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 15; // samme som ?v= i index.html
+  const ASSET_V = 16; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -2210,7 +2210,7 @@
     const t = store.get(KEY.theme, 'auto');
     document.documentElement.dataset.theme = t;
     const dark = isDark();
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#17110e' : '#d10a6f');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1a1613' : '#f5f1ea');
     if (state.map) state.map.setTheme(dark);
   }
 

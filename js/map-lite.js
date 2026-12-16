@@ -5,7 +5,7 @@
   'use strict';
 
   const C = window.TripCore;
-  const COL = { arc: '#1e4fb0', active: '#d10a6f', day: '#b0457e' };
+  const COL = { arc: '#6a7f9c', active: '#b45f3d', day: '#a9806f', casing: '#fdfbf8' }; // dempet, virker i både lyst og mørkt (v16)
   const ll = (p) => [p.lat, p.lng];
   const flip = (c) => [c[1], c[0]]; // [lng, lat] -> [lat, lng]
 
@@ -111,7 +111,7 @@
       if (!leg || !leg.coords) return;
       const c = leg.coords.map(flip);
       const t = leg.travel || C.legTravel(leg, st.routes);
-      L.polyline(c, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(activeLayer);
+      L.polyline(c, { color: COL.casing, weight: 8, opacity: 0.9, interactive: false }).addTo(activeLayer);
       L.polyline(c, { color: COL.active, weight: 4.5, dashArray: t.mode === 'foot' ? '1 8' : null, lineCap: 'round', interactive: false }).addTo(activeLayer);
     }
 

@@ -10,22 +10,23 @@
   const FONT_B = ['Noto Sans Bold'];
   const NAME = ['coalesce', ['get', 'name:latin'], ['get', 'name']];
 
+  // Kartfargene følger paletten i css/style.css (v16): papir og lin, dempet vann, brent leire for ruta.
   const PAL = {
     light: {
-      bg: '#f4eee5', water: '#bcd6df', waterLine: '#a9c9d4', park: '#e2e8d3', wood: '#dde5cd', residential: '#efe7dc',
-      building: '#e7ddcf', building3d: '#e4d6c3', road: '#ffffff', roadCase: '#e3d6c4', major: '#fffaf1', majorCase: '#dccab2',
-      motorway: '#fde3a7', motorwayCase: '#e9c473', path: '#d9cbb7', rail: '#d3c6b6', boundary: '#bba7bd', aeroway: '#e9e2d8',
-      text: '#4f4556', textStrong: '#2c2333', halo: '#f8f3ec', waterText: '#55798a',
-      sky: '#dbe8f0', horizon: '#f4eee5', space: '#f4eee5',
-      leg: '#d10a6f', legCase: '#ffffff', legDay: '#b0457e', arc: '#1e4fb0', arcActive: '#d10a6f',
+      bg: '#f2eee7', water: '#c6d4d7', waterLine: '#b4c5c9', park: '#e0e4d2', wood: '#dce0ce', residential: '#ece6dc',
+      building: '#e5ddd1', building3d: '#e0d6c8', road: '#fbf9f5', roadCase: '#e0d7ca', major: '#fdfbf7', majorCase: '#d6cbbb',
+      motorway: '#efe0c6', motorwayCase: '#d9c4a2', path: '#d4c9b9', rail: '#d0c7bb', boundary: '#b9aba5', aeroway: '#e8e2d9',
+      text: '#5a5049', textStrong: '#2c241f', halo: '#f7f4ef', waterText: '#5f7c87',
+      sky: '#e4e6e5', horizon: '#f2eee7', space: '#f2eee7',
+      leg: '#9a4a2f', legCase: '#fdfbf8', legDay: '#b98a76', arc: '#4d6788', arcActive: '#9a4a2f',
     },
     dark: {
-      bg: '#1a1411', water: '#0e2531', waterLine: '#14313f', park: '#1b2620', wood: '#19231d', residential: '#211a16',
-      building: '#2a211c', building3d: '#30261f', road: '#2f2722', roadCase: '#211a16', major: '#3d322b', majorCase: '#261e19',
-      motorway: '#5b4423', motorwayCase: '#30251a', path: '#3a3240', rail: '#3a3342', boundary: '#5d4b63', aeroway: '#231e29',
-      text: '#bdb2c8', textStrong: '#ece4f3', halo: '#1a1411', waterText: '#6f9fb3',
-      sky: '#0c0a10', horizon: '#241b2c', space: '#07060a',
-      leg: '#ff4fa7', legCase: '#1a1411', legDay: '#c2669a', arc: '#8db2ff', arcActive: '#ff4fa7',
+      bg: '#1b1714', water: '#19262a', waterLine: '#22323a', park: '#1f241d', wood: '#1d221b', residential: '#221d19',
+      building: '#2a241f', building3d: '#302822', road: '#302925', roadCase: '#221d19', major: '#3b332d', majorCase: '#28211c',
+      motorway: '#4a3d2c', motorwayCase: '#2e261c', path: '#3a332d', rail: '#38312c', boundary: '#5a4f49', aeroway: '#26211d',
+      text: '#b5aba1', textStrong: '#ede5dc', halo: '#1b1714', waterText: '#7a98a2',
+      sky: '#100e0c', horizon: '#26201b', space: '#0a0908',
+      leg: '#d68b6b', legCase: '#1b1714', legDay: '#a87a66', arc: '#8ea5c4', arcActive: '#d68b6b',
     },
   };
 
