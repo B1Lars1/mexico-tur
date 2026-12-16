@@ -79,7 +79,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: adresser og nettsider for Stines tips | `session_01DBhL5zK4j3JvFPMX1WPnDT` | Ferdig (21 rettet, 7 fortsatt usikre) | Nøyaktige adresser/url (Sonnet). |
 | Mexico-tur: kart i tre størrelser | `session_01DBhL5yEufJN5gobUkSDy5s` | Ferdig (v14) | Lite/stort/fullskjerm på mobil (Opus). |
 | Mexico-tur: byvalg i idélista | `session_01DBhL5yM4zsmE8MFudRzDe7` | Ferdig (v15) | Maris ønske: velg by i Idéer (Opus). |
-| Mexico-tur: ny fargeprofil og mindre skrift | `session_01DBhL5vCL4418DWNx4W5mmF` | I gang | Kø punkt 0 (Opus). |
+| Mexico-tur: ny fargeprofil og mindre skrift | `session_01DBhL5vCL4418DWNx4W5mmF` | Ferdig (v16) | Kø punkt 0 (Opus). |
+| Mexico-tur: nettsøk og idéer først i Spør | (se under) | I gang | Kø punkt 2 (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
