@@ -83,6 +83,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: nettsøk og idéer først i Spør | `session_01DBhL5xtAz8xe4EGXtvUE2i` | Ferdig (v18; ekte API ikke testet) | Kø punkt 2 (Opus). |
 | Mexico-tur: topp med luft og dempet farge | `session_01DBhL5vHJSx1ySc5fa5pa2z` | Ferdig (v19) | Maris tilbakemelding på toppen av Plan (Opus). |
 | Mexico-tur: uskarp tittel i toppen (iOS) | `session_01DBhL5xQJgfGKB1T9jUXDSx` | Ferdig (v23; venter på Maris test) | Maris iPhone: tittelen blir uskarp; mistanke scroll-edge-effekt på fixed .sb-cover (Opus). |
+| Mexico-tur: fanelinja hopper opp i Spør (iOS) | `session_01DBhL5ykUffQ3f46fTwRUhj` | I gang | Fanelinja ~59 pt for høyt i Spør på Bens iPhone; v24/v25 hjalp ikke (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
