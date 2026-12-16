@@ -1430,6 +1430,23 @@
       "url": "",
       "cost": "",
       "note": "Restaurant - peruviansk"
+    },
+    {
+      "id": "ide-glou-glou",
+      "type": "restaurant",
+      "status": "ide",
+      "title": "Glou Glou",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Ukjent",
+      "lat": 20.01934,
+      "lng": -102.60476,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Fin restaurant"
     }
   ]
 }
