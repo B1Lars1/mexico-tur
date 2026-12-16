@@ -70,7 +70,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | Ferdig | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
 | Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | Ferdig | Punkt 0 i køen (Opus). |
 | Mexico-tur: kvalitetsrunde | `session_01DBhL5vfwjSpryuSuYArqRF` | Ferdig | Steg 2 i nattarbeidet (Opus). v10–v11, se docs/gjennomgang.md del 12. |
-| Mexico-tur: datasjekk | `session_01DBhL5vMnKs7GxGZSjiniYU` | I gang | Steg 3 i nattarbeidet (Sonnet). |
+| Mexico-tur: datasjekk | `session_01DBhL5vMnKs7GxGZSjiniYU` | Ferdig | Steg 3 i nattarbeidet (Sonnet). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
@@ -116,6 +116,7 @@ Logg for natten:
 - 00:55 UTC: grensen nullstilt. Frontend-sesjonen bedt om å fortsette med oversikt, kategorier, fargeprofil og lenkeknapp. Neste nullstilling 05:50 UTC.
 - 01:05 UTC: frontend-sesjonen ferdig (v7–v9: fire faner, kategorier, meksikansk fargeprofil, lenkeknapp). Kvalitetsrunden startet.
 - 01:34 UTC: kvalitetsrunden ferdig (v11, ingen kjente feil; Safari ikke testet). Datasjekken startet.
+- 01:36 UTC: datasjekken ferdig. Koordinater, flytider, frister og «Nyttig» OK. Lagt inn anslag: Aerotucán landing ca. 07:40, Casa Joseph inn 15:00/ut 11:00 (står som anslag i note). Gjenstår: morgenrapport.
 
 ## Kø
 
