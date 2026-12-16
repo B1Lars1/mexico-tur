@@ -108,6 +108,8 @@
     if (h < 48) return r ? `${h} t ${r} min` : `${h} t`;
     return `${Math.round(m / 1440)} dager`;
   }
+  // «13 min gange» / «ca. 1 t 40 min med taxi»
+  const travelText = (t, min) => (t.mode === 'foot' ? `${fmtDur(min)} gange` : `ca. ${fmtDur(min)} med taxi`);
   function untilText(ms) {
     if (ms <= 0) return 'nå';
     const min = ms / 60000;
@@ -130,7 +132,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 9; // samme som ?v= i index.html
+  const ASSET_V = 10; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -156,7 +158,7 @@
     if (!L) return '';
     const { leg, t, min, leave } = L;
     const fromName = leg.from.airport ? `flyplassen (${leg.from.airport})` : leg.from.title;
-    const how = t.mode === 'foot' ? `${min} min gange` : `ca. ${min} min med taxi`;
+    const how = travelText(t, min);
     const what = leg.arriveBy && leg.arriveBy.what === 'avgang'
       ? `Vær på flyplassen ${leg.arriveBy.buffer >= 180 ? '3 timer' : '1½ time'} før avgang`
       : '';
@@ -182,6 +184,7 @@
     if (isDone(it) || !it.date) return '';
     const due = C.zoned(it.date, it.time || '23:59', taskTz(it));
     const days = (due - now()) / 864e5;
+    if (days < -1) return 'is-expired'; // gått ut for over et døgn siden: ikke lenger noe å gjøre med
     if (days < 0) return 'is-overdue';
     if (days <= 3) return 'is-urgent';
     if (days <= 14) return 'is-soon';
@@ -450,7 +453,7 @@
           return;
         }
         if (it.type === 'hotell') {
-          out.push(line('end-hotell', it, d, { html: `Utsjekk · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'checkout', id: it.id, day: d }));
+          out.push(line('end-hotell', it, d, { html: `Utsjekk · <strong>${esc(it.title)}</strong>` }, e.early ? '' : it.endTime, { type: 'checkout', id: it.id, day: d }));
           return;
         }
         out.push(line('end-other', it, d, { html: `Slutt · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'day', day: d }));
@@ -593,7 +596,7 @@
       if (L && L.leave && t > start - 864e5) {
         const leaveAt = C.zoned(it.date, L.leave, it.tz);
         const ms = leaveAt - t;
-        leave = `<div class="now-leave ${ms < 30 * 60000 ? 'is-urgent' : ''}">${ico(L.t.mode === 'foot' ? 'walk' : 'car')}<span>Dra senest <strong>${esc(L.leave)}</strong> (${esc(ms > 0 ? untilText(ms) : 'nå')}) · ${L.t.mode === 'foot' ? `${L.min} min gange` : `ca. ${L.min} min med taxi`}</span></div>`;
+        leave = `<div class="now-leave ${ms < 30 * 60000 ? 'is-urgent' : ''}">${ico(L.t.mode === 'foot' ? 'walk' : 'car')}<span>Dra senest <strong>${esc(L.leave)}</strong> (${esc(ms > 0 ? untilText(ms) : 'nå')}) · ${esc(travelText(L.t, L.min))}</span></div>`;
       }
       nextHtml = `<button type="button" class="now-next" data-goto="${esc(it.id)}">
           <span class="lbl">Neste · ${esc(untilText(next.at - t))}</span>
@@ -602,7 +605,7 @@
         </button>${leave}`;
     }
     const urgent = m.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it)));
-    const taskHtml = urgent.length ? `<button type="button" class="now-tasks is-urgent" data-tab-target="huskeliste">${ico('oppgave')}<span>${urgent.length === 1 ? esc(urgent[0].title) : `${urgent.length} frister snart`} · ${esc(dueText(urgent[0]).split(' · ').pop())}</span></button>` : '';
+    const taskHtml = urgent.length ? `<button type="button" class="now-tasks is-urgent" data-tab-target="huskeliste">${ico('oppgave')}<span>${urgent.length === 1 ? esc(urgent[0].title) : `${urgent.length} frister`} · ${esc(dueText(urgent[0]).split(' · ').pop())}</span></button>` : '';
     box.innerHTML = `<div class="now-status">${status}</div>${nextHtml}${taskHtml}`;
   }
 
@@ -718,7 +721,7 @@
     } else if (it) {
       const L = view.leg ? legInfo(view.leg) : null;
       const nh = view.type === 'point' && it.hasPos ? nearestHotel(it) : null;
-      const sub = L ? `${L.t.mode === 'foot' ? `${L.min} min gange` : `ca. ${L.min} min med taxi`} · ${fmtKm(L.t.km)}` : view.type === 'night' ? 'Sover her' : view.type === 'checkout' ? 'Utsjekk' : view.type === 'arrival' ? 'Ankomst' : nh ? `${fmtKm(nh.km)} fra ${nh.hotel.title}` : '';
+      const sub = L ? `${travelText(L.t, L.min)} · ${fmtKm(L.t.km)}` : view.type === 'night' ? 'Sover her' : view.type === 'checkout' ? 'Utsjekk' : view.type === 'arrival' ? 'Ankomst' : nh ? `${fmtKm(nh.km)} fra ${nh.hotel.title}` : '';
       cap2.innerHTML = `<strong>${esc(it.title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     }
   }
@@ -866,8 +869,10 @@
     const cats = C.TYPE_KEYS.filter((t) => all.some((it) => it.type === t));
     const origin = ideaOrigin();
     let body = '';
+    // Uten idéer på kartet er kartet bare i veien (mobil)
+    document.body.classList.toggle('no-idea-map', !ideas.some((it) => it.hasPos));
     if (!all.length) {
-      body = `<div class="empty"><h2>Ingen idéer ennå</h2><p>Samle steder dere har lyst til å besøke. Når dere bestemmer dere, legger dere dem i tidslinjen.</p>${editable ? '' : '<p class="small">For å legge inn idéer trengs en GitHub-nøkkel: <strong>Mer → Nyttig</strong>.</p>'}</div>`;
+      body = `<div class="empty"><h2>Ingen idéer ennå</h2><p>Samle steder dere har lyst til å besøke. Når dere bestemmer dere, legger dere dem i tidslinjen.</p></div>`;
     } else if (!ideas.length) {
       body = '<p class="day-empty">Ingen idéer i denne kategorien.</p>';
     } else if (origin) {
@@ -1284,7 +1289,11 @@
   function renderTasks() {
     const m = state.model;
     const tasks = m.items.filter((it) => it.type === 'oppgave');
-    const open = tasks.filter((t) => !isDone(t)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || ''));
+    const byDue = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || '');
+    const notDone = tasks.filter((t) => !isDone(t)).sort(byDue);
+    // Frister som gikk ut for over et døgn siden står for seg selv nederst, uten rødt
+    const expired = notDone.filter((t) => deadlineClass(t) === 'is-expired');
+    const open = notDone.filter((t) => deadlineClass(t) !== 'is-expired');
     const done = tasks.filter(isDone);
     const row = (t) => {
       const rel = m.byId.get(t.about);
@@ -1303,8 +1312,9 @@
       </li>`;
     };
     $('view-huskeliste').innerHTML = `<div class="page">
-      ${subnav('huskeliste')}<header class="page-head"><h1 class="sr">Huskeliste</h1><p>${open.length ? `${open.length} ting igjen.` : 'Alt er gjort.'}</p></header>
-      ${open.length ? `<ul class="tasks">${open.map(row).join('')}</ul>` : '<p class="day-empty">Ingen åpne oppgaver.</p>'}
+      ${subnav('huskeliste')}<header class="page-head"><h1 class="sr">Huskeliste</h1><p>${open.length ? `${open.length} ting igjen.` : expired.length ? 'Ingen frister igjen.' : 'Alt er gjort.'}</p></header>
+      ${open.length ? `<ul class="tasks">${open.map(row).join('')}</ul>` : ''}
+      ${expired.length ? `<h2 class="sub-h">Fristen er ute</h2><ul class="tasks">${expired.map(row).join('')}</ul>` : ''}
       ${done.length ? `<h2 class="sub-h">Gjort</h2><ul class="tasks">${done.map(row).join('')}</ul>` : ''}
       <p class="hint">Avhukingen lagres på denne telefonen. Nye frister legges inn via Claude.</p>
     </div>`;

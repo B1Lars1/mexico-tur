@@ -112,8 +112,6 @@
       const t = leg.travel || C.legTravel(leg, st.routes);
       L.polyline(c, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(activeLayer);
       L.polyline(c, { color: COL.active, weight: 4.5, dashArray: t.mode === 'foot' ? '1 8' : null, lineCap: 'round', interactive: false }).addTo(activeLayer);
-      const txt = `${t.mode === 'foot' ? 'Gange' : 'Taxi'} · ${C.roundTravel(t)} min · ${t.km < 10 ? t.km.toFixed(1).replace('.', ',') : Math.round(t.km)} km${t.estimated ? ' (anslag)' : ''}`;
-      L.marker(c[Math.floor(c.length / 2)], { interactive: false, icon: L.divIcon({ className: 'leg-label-wrap', html: `<span class="leg-label mode-${t.mode}">${txt}</span>`, iconSize: null }) }).addTo(activeLayer);
     }
 
     function apply(view) {
@@ -122,6 +120,9 @@
       const model = st.model;
       const it = view.id ? model.byId.get(view.id) : null;
       activeLayer.clearLayers();
+      const hideArcs = view.type === 'ideas' || view.type === 'point';
+      if (hideArcs && map.hasLayer(arcLayer)) map.removeLayer(arcLayer);
+      if (!hideArcs && !map.hasLayer(arcLayer)) arcLayer.addTo(map);
       const arcPts = (fl) => fl.flatMap((f) => st.arcs.get(f.id) || []);
       switch (view.type) {
         case 'trip': {

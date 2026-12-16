@@ -316,14 +316,7 @@
       if (!leg) { src.setData(fc([])); return; }
       const t = leg.travel || C.legTravel(leg, st.routes);
       src.setData(fc([line(leg.coords, { mode: t.mode })]));
-      const mid = leg.coords[Math.floor(leg.coords.length / 2)];
-      const div = document.createElement('div');
-      div.className = 'leg-label-wrap';
-      const pill = document.createElement('span');
-      pill.className = 'leg-label mode-' + t.mode;
-      div.appendChild(pill);
-      pill.textContent = `${t.mode === 'foot' ? 'Gange' : 'Taxi'} · ${C.roundTravel(t)} min · ${t.km < 10 ? t.km.toFixed(1).replace('.', ',') : Math.round(t.km)} km${t.estimated ? ' (anslag)' : ''}`;
-      st.label = new maplibregl.Marker({ element: div, anchor: 'bottom', offset: [0, -6] }).setLngLat(mid).addTo(map);
+      // Reisetiden står i teksten øverst i kartet, ikke som egen etikett på linja (det ble dobbelt opp)
     }
 
     function setDay(day) {
@@ -344,6 +337,8 @@
       const it = view.id ? model.byId.get(view.id) : null;
       cancelAnimationFrame(st.anim);
       setDay(view.day || null);
+      // Idélista handler om steder, ikke reisen: skjul flybuene der
+      if (map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', view.type === 'ideas' || view.type === 'point' ? 'none' : 'visible');
       const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
       const dayPts = (d) => {
         const pts = [];

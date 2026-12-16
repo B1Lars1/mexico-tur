@@ -293,6 +293,12 @@
       list.forEach((e) => {
         if (e.sort == null) e.sort = e.time || (arrivals.length ? arrivals[arrivals.length - 1] + '+' : '15:00');
       });
+      // Utsjekk før dagens første fly: man sjekker ut før man drar, selv om fristen er senere.
+      // Linja står da først og uten klokkeslett (fristen står i hotellkortet).
+      const firstDep = list.filter((e) => e.kind === 'item' && e.it.type === 'fly' && e.time).map((e) => e.time).sort()[0];
+      list.forEach((e) => {
+        if (e.kind === 'end' && e.it.type === 'hotell' && firstDep && e.sort > firstDep) { e.sort = firstDep; e.early = true; }
+      });
       const rank = { end: 0, item: 1, task: 2 };
       list.sort((a, b) => a.sort.localeCompare(b.sort) || rank[a.kind] - rank[b.kind] || a.it.title.localeCompare(b.it.title, 'nb'));
     });
@@ -362,7 +368,8 @@
     }
     const walk = leg.kind !== 'car' && leg.straight * 1.3 <= WALK_MAX_KM;
     const dist = leg.straight * (walk ? 1.3 : 1.4);
-    const min = walk ? (dist / 4.8) * 60 : (dist / 28) * 60 * CAR_FACTOR + 5;
+    // Bil: bytrafikk på korte turer, landevei på lengre (over 20 km)
+    const min = walk ? (dist / 4.8) * 60 : (dist / (dist > 20 ? 50 : 28)) * 60 * CAR_FACTOR + 5;
     return { mode: walk ? 'foot' : 'car', km: dist, min: Math.max(1, Math.round(min)), geom: '', estimated: true };
   }
 

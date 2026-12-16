@@ -236,8 +236,6 @@ body.map-big .map-size .ico-shrink { display: block; }
 .map-lite { isolation: isolate; z-index: 0; background: var(--surface-2); font: inherit; }
 .map-lite .leaflet-div-icon, .map-lite .mk-wrap { background: none; border: 0; }
 .map-lite .mk-wrap { display: grid; place-items: center; width: 0 !important; height: 0 !important; overflow: visible; }
-.map-lite .leg-label-wrap { width: 0 !important; height: 0 !important; overflow: visible; white-space: nowrap; display: flex; justify-content: center; align-items: flex-end; }
-.map-lite .leg-label-wrap .leg-label { transform: translateY(-8px); }
 .map-lite-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
 .mk-wrap.is-hidden { visibility: hidden; }
 .mk {
@@ -260,13 +258,6 @@ body.map-big .map-size .ico-shrink { display: block; }
 .mk.is-active { transform: scale(1.3); opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 4px 12px rgba(0, 0, 0, .4); }
 .mk-hotel.is-active::after { content: ""; position: absolute; inset: -8px; border-radius: 16px; border: 2px solid var(--c); animation: pulse 2s ease-out infinite; }
 @keyframes pulse { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.6); } }
-.leg-label-wrap { pointer-events: none; }
-.leg-label {
-  display: block; line-height: 1.3; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
-  background: var(--text); color: var(--bg); box-shadow: var(--shadow); pointer-events: none;
-  animation: pop .35s cubic-bezier(.3, 1.5, .5, 1);
-}
-@keyframes pop { from { transform: scale(.6); opacity: 0; } }
 
 /* ---------- Liste og verktøy ---------- */
 .list { padding: 0 12px 24px; max-width: 760px; margin: 0 auto; }
@@ -501,6 +492,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .task.is-soon { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
 .task.is-urgent, .task.is-overdue { border-color: var(--danger); background: var(--danger-bg); }
 .task.is-urgent .task-due, .task.is-overdue .task-due { color: var(--danger); font-weight: 700; }
+.task.is-expired { opacity: .72; }
 .task.is-soon .task-due { color: var(--warn); font-weight: 650; }
 .task.is-done { opacity: .62; }
 .task.is-done .task-title { text-decoration: line-through; }
@@ -562,6 +554,7 @@ body.map-big .map-size .ico-shrink { display: block; }
 .credits p { font-size: .88rem; color: var(--muted); }
 
 /* ---------- Idélista (egen fane, med kartet) ---------- */
+@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } }
 body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ideas), body[data-tab="ideer"] .day-nav { display: none !important; }
 .ideas { padding-top: 6px; }
 .ideas-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px 10px; }
