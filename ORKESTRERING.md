@@ -47,6 +47,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 ## Regler for alle sesjoner
 
+- **Bare mobil (Ben 16.12.):** Appen brukes bare på telefon (iPhone). Ikke bruk tid på å gjøre den fin på PC. Test og design for 360–430 px. PC skal bare virke (ingenting skal knekke, ingen vannrett rulling), uten egen design, ekstra layout eller skjermbilder i bred modus.
+
 1. **Bare én sesjon endrer appen om gangen** (kode og utseende). Bookinger i `data/plan.json` kan legges inn parallelt, med `git pull --rebase` før push.
 2. Push rett til `main`. Det er den avtalte flyten.
 3. **Aldri bestillingskoder (PNR) for fly**, og aldri PIN-koder, passord, kort-, pass-, bonus- eller e-billettnumre, telefonnumre eller e-postadresser.
