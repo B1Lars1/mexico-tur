@@ -68,7 +68,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
 | Mexico-tur: bruksanvisning | `session_01DBhL5wgawnWkioj6NTtFz6` | Ferdig | Bruksanvisning i README (Sonnet). |
 | Mexico-tur: test og feilretting av appen | `session_01DBhL5uWYeqHhSMnKjJqN8c` | Ferdig | Tester appen med Playwright og retter feil. Ben ser ikke flyene på kartet (Opus). |
-| Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | I gang | Punkt 0 i køen (Opus). |
+| Mexico-tur: frontend, mobil og idéliste | `session_01DBhL5wwhYFAW2bAc6BNZ5Y` | Ferdig | Punkt 0 i køen (Opus). |
+| Mexico-tur: kvalitetsrunde | `session_01DBhL5vfwjSpryuSuYArqRF` | I gang | Steg 2 i nattarbeidet (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
@@ -112,6 +113,7 @@ Rekkefølge (neste startes når forrige er ferdig):
 Logg for natten:
 - 21:29 UTC: v7 pushet (idéliste, ryddigere mobil). Frontend-sesjonen stoppet 21:32 på bruksgrensen. Gmail-sjekken 22:10 feilet av samme grunn.
 - 00:55 UTC: grensen nullstilt. Frontend-sesjonen bedt om å fortsette med oversikt, kategorier, fargeprofil og lenkeknapp. Neste nullstilling 05:50 UTC.
+- 01:05 UTC: frontend-sesjonen ferdig (v7–v9: fire faner, kategorier, meksikansk fargeprofil, lenkeknapp). Kvalitetsrunden startet.
 
 ## Kø
 
