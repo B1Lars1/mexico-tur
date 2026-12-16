@@ -84,6 +84,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: topp med luft og dempet farge | `session_01DBhL5vHJSx1ySc5fa5pa2z` | Ferdig (v19) | Maris tilbakemelding på toppen av Plan (Opus). |
 | Mexico-tur: uskarp tittel i toppen (iOS) | `session_01DBhL5xQJgfGKB1T9jUXDSx` | Ferdig (v23; venter på Maris test) | Maris iPhone: tittelen blir uskarp; mistanke scroll-edge-effekt på fixed .sb-cover (Opus). |
 | Mexico-tur: uskarp topp ved blaing (iOS), indre rulleflate | `session_01DBhL5wDJsTjMWi1zYfi6Sd` | Ferdig (v31–v32, testet OK av Ben og Mari). Ryddet: Toppvisning-valgene og måleknappen borte (v33–v34) | Ben: blur kommer når man blar. Ny testmodus «Indre rulling» i Toppvisning-bryteren (Opus). |
+| Mexico-tur: finn de 7 usikre Stine-stedene | `session_01DBhL5w9erGLFwm2ZHM5Zue` | Kjører | Adresser og koordinater til Proyecto República, Casa 1900, Compay Café, Barra Popular, Bodæga, Centro de Abasto, Calle Colima (Sonnet). |
 | Mexico-tur: fanelinja hopper opp i Spør (iOS) | `session_01DBhL5ykUffQ3f46fTwRUhj` | Ferdig (v26; venter på Bens test) | Fanelinja ~59 pt for høyt i Spør på Bens iPhone; v24/v25 hjalp ikke (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
