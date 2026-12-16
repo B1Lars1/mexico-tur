@@ -172,32 +172,6 @@
     window.visualViewport.addEventListener('scroll', follow);
   }
 
-  // MIDLERTIDIG (v36): skjult diagnose for tastaturet. Trykk 5 ganger fort på tittelen i et ark (f.eks. «Ny idé»).
-  // Viser tallene i et lite felt øverst; trykk på feltet for å lukke. Fjernes når tastaturet er kalibrert på iPhone.
-  let taps = [];
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest || !e.target.closest('#sheet-title')) return;
-    const t = Date.now();
-    taps = taps.filter((x) => t - x < 2500).concat(t);
-    if (taps.length < 5) return;
-    taps = [];
-    const vv = window.visualViewport, cs = getComputedStyle(root);
-    const rr = (sel) => { const el = document.querySelector(sel); if (!el || !el.offsetHeight) return '–'; const r = el.getBoundingClientRect(); return Math.round(r.top) + '–' + Math.round(r.bottom); };
-    const lines = [
-      'v36 tastatur',
-      `vv h ${vv ? Math.round(vv.height) : '–'} top ${vv ? Math.round(vv.offsetTop) : '–'} pageTop ${vv ? Math.round(vv.pageTop) : '–'}`,
-      `inner ${window.innerHeight} screen ${screen.height} scrollY ${Math.round(window.scrollY)}`,
-      `--kb ${cs.getPropertyValue('--kb').trim()} --vp-fix ${cs.getPropertyValue('--vp-fix').trim()}`,
-      `klasser ${['kb-up', 'kb-open'].filter((c) => root.classList.contains(c)).join(' ') || '–'}`,
-      `ark ${rr('.sheet-panel')} bunnrad ${rr('#sheet .sheet-foot')}`,
-      `main ${rr('#main')} fokus ${document.activeElement && document.activeElement !== document.body ? (() => { const r = document.activeElement.getBoundingClientRect(); return Math.round(r.top) + '–' + Math.round(r.bottom); })() : '–'}`,
-    ];
-    let d = document.getElementById('kb-diag');
-    if (!d) { d = document.createElement('pre'); d.id = 'kb-diag'; d.addEventListener('click', () => d.remove()); document.body.appendChild(d); }
-    d.style.cssText = `position:fixed;left:8px;right:8px;top:${Math.round((vv ? vv.offsetTop : 0)) + 50}px;z-index:9999;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.88);color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;`;
-    d.textContent = lines.join('\n');
-  });
-
   function start() {
     measure();
     setTimeout(measure, 500);
