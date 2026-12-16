@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
   <script>
     // Tema før første tegning, så det ikke blinker
     try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t;
@@ -25,7 +25,7 @@
       document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#3b2a22' : '#5c3b2e'); } catch (e) {}
     // Hjemskjerm-app (iOS) og testbryteren «Toppvisning» (midlertidig, v23), se .sb-cover i css/style.css
     try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('pwa');
-      var tv = JSON.parse(localStorage.getItem('mexico-tur:toppvisning') || '"luft"'); if (tv !== 'luft') document.documentElement.classList.add('top-' + tv);
+      var tv = JSON.parse(localStorage.getItem('mexico-tur:toppvisning') || '"indre"'); if (tv !== 'luft') document.documentElement.classList.add('top-' + tv);
       // «Indre rulling» (v31): dokumentet like høyt som skjermen, så iOS maler helt ned (se js/fanelinje.js)
       if (tv === 'indre' && navigator.standalone === true && innerHeight >= innerWidth) document.documentElement.style.setProperty('--scr-h', Math.max(screen.width, screen.height) + 'px'); } catch (e) {}
     // Testbryteren «Fanelinja» (midlertidig, v26), se js/fanelinje.js
@@ -129,11 +129,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
-  <script src="js/core.js?v=31" defer></script>
-  <script src="js/github.js?v=31" defer></script>
-  <script src="js/agent.js?v=31" defer></script>
-  <script src="js/map.js?v=31" defer></script>
-  <script src="js/fanelinje.js?v=31" defer></script>
-  <script src="js/app.js?v=31" defer></script>
+  <script src="js/core.js?v=32" defer></script>
+  <script src="js/github.js?v=32" defer></script>
+  <script src="js/agent.js?v=32" defer></script>
+  <script src="js/map.js?v=32" defer></script>
+  <script src="js/fanelinje.js?v=32" defer></script>
+  <script src="js/app.js?v=32" defer></script>
 </body>
 </html>

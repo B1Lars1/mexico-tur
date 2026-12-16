@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 31; // samme som ?v= i index.html
+  const ASSET_V = 32; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1690,7 +1690,7 @@
   function renderUseful() {
     const embassy = { name: 'Embajada de Noruega', addr: 'Boulevard de los Virreyes 1460, Lomas de Chapultepec V Sección, 11000 Ciudad de México' };
     const theme = store.get(KEY.theme, 'auto');
-    const topView = store.get(KEY.topView, 'luft');
+    const topView = store.get(KEY.topView, 'indre');
     const tiles = store.get(KEY.tiles, null);
     const webcal = APP_URL.replace(/^https:/, 'webcal:') + 'kalender.ics';
     $('view-nyttig').innerHTML = `<div class="page">
@@ -2268,7 +2268,7 @@
   // v29: «Indre rulling» (top-indre): siden ruller i <main> i stedet for i dokumentet, se css/style.css
   const TOP_VIEWS = [['luft', 'Mer luft'], ['uten-stripe', 'Uten fast stripe'], ['som-for', 'Som før'], ['indre', 'Indre rulling']];
   function applyTopView() {
-    const v = store.get(KEY.topView, 'luft');
+    const v = store.get(KEY.topView, 'indre');
     const cl = document.documentElement.classList;
     const y = scrollY();
     TOP_VIEWS.forEach(([k]) => cl.remove('top-' + k));
