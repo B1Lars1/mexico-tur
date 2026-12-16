@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 25; // samme som ?v= i index.html
+  const ASSET_V = 26; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1758,6 +1758,15 @@
         </div>
         <p class="hint">Midlertidig test. «Mer luft» flytter tittelen ned forbi den uskarpe kanten øverst. Gjelder bare appen på Hjem-skjermen.</p>
       </section>
+      ${window.TripVP ? `<section class="panel" id="fl-panel">
+        <h2>Fanelinja (hvis den ligger for høyt i Spør)</h2>
+        <div class="seg seg-wrap" role="radiogroup" aria-label="Fanelinja">
+          ${window.TripVP.STRATS.map(([v, l]) => `<label><input type="radio" name="fl-strat" value="${v}" ${window.TripVP.get() === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+        </div>
+        <p class="hint">Midlertidig test. Prøv i denne rekkefølgen og se på Spør etter hvert valg: «Mål og rett», så «Fast ramme», så «Rullbar». «Som v25» er slik det var.</p>
+        <label class="check-row"><input type="checkbox" name="diag-on" ${window.TripVP.diagOn() ? 'checked' : ''}><span>Vis måleknapp («Mål» øverst til høyre i alle faner)</span></label>
+        <p class="hint">Måletallene vises også hvis du trykker fem ganger fort på en overskrift.</p>
+      </section>` : ''}
       <details class="panel fold credits">
         <summary><h2>Kilder</h2></summary>
         <p>Kart: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data fra © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsytere</a>. Ruter: OSRM på routing.openstreetmap.de. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Valutakurser: Norges Bank. Kartmotor: MapLibre GL JS.</p>
@@ -2223,6 +2232,7 @@
     if (tab === 'sporsmal') renderChat();
     if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
     if (changed && !(opt && opt.keepScroll)) window.scrollTo(0, (mapTab && scrollPos[tab]) || 0);
+    if (window.TripVP) window.TripVP.measure('fane');
     if (mapTab) {
       if (changed) { state.focusEl = null; observeFocus(); }
       if (state.map) { state.map.resize(); }
@@ -2412,6 +2422,10 @@
       } else if (t.name === 'theme') {
         store.set(KEY.theme, t.value);
         applyTheme();
+      } else if (t.name === 'fl-strat') {
+        if (window.TripVP) window.TripVP.set(t.value);
+      } else if (t.name === 'diag-on') {
+        if (window.TripVP) window.TripVP.setDiagOn(t.checked);
       } else if (t.name === 'top-view') {
         store.set(KEY.topView, t.value);
         applyTopView();
