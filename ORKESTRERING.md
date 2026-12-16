@@ -73,6 +73,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: datasjekk | `session_01DBhL5vMnKs7GxGZSjiniYU` | Ferdig | Steg 3 i nattarbeidet (Sonnet). |
 | Mexico-tur: forslag mens man søker | `session_01DBhL5xzk89p4cpfXZXXXhs` | Ferdig (v12; ekte Photon ikke testet) | Autoutfylling i idésøket (Photon), Opus. |
 | Mexico-tur: AI-agent i appen | `session_01DBhL5z7YRyRU57s6k4Cms8` | Ferdig (v13; ekte API ikke testet) | Kø punkt 1 (Opus). |
+| Mexico-tur: tips fra Stine | `session_01DBhL5ufRCF8ECKkb3ZnUuW` | I gang | ~60 tips som idéer (Sonnet). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
