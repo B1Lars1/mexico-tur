@@ -461,6 +461,23 @@
         "note": "Del av SAS-bestillingen (se KL 1188)"
       },
       "note": "SAS-bestilling, Business. Sete 1A og 1C."
+    },
+    {
+      "id": "ide-museo-frida-kahlo",
+      "type": "aktivitet",
+      "status": "ide",
+      "title": "Museo \"Frida Kahlo\"",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Calle Ignacio Allende 247, Colonia Del Carmen, 04100 Ciudad de México",
+      "lat": 19.35514,
+      "lng": -99.16236,
+      "ref": "",
+      "url": "https://www.museofridakahlo.org.mx/",
+      "cost": "",
+      "note": "The Frida Kahlo Museum, also known as The Blue House for the structure's cobalt-blue walls, is a historic house museum and art museum dedicated to the life and work of Mexican artist Frida Kahlo. It is in the Colonia del Carmen neighborhood of Coyoacán in Mexico City.\nMuseum. Åpent: tir, tor–søn 10:00–17:45; ons 11:00–17:45."
     }
   ]
 }
