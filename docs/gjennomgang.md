@@ -409,6 +409,16 @@ Ben syntes kartet tok for mye plass på telefonen; Mari vil ha det ryddig.
 - **Tilgjengelighet:** begge er ekte knapper med `aria-label` og `aria-expanded`, trykkflate minst 44 px, synlig fokusring.
 - **Testet** (Playwright): iPhone 13 og 360 px i lyst og mørkt tema, PC 1280 px, liggende telefon med redusert bevegelse; alle tre størrelser, bytte fram og tilbake mens man blar, dra med finger (opp og ned), tastatur, fullskjerm åpne/lukke med ✕, Esc og tilbake, markør i fullskjerm, Idéer-fanen, reservekartet uten WebGL (mobil og PC), og at valget huskes etter ny lasting. Ingen feil i konsollen.
 
+## 16. Byvalg i idélista (16.12.2026, v15)
+
+Mari: «Om du kan sortere på CDMX og Oaxaca her, for når vi nå er i Oaxaca må vi alltid bla oss helt ned.»
+- **Velger i overskriften**, der Mari pekte: en rolig pille («Alle byer ⌄», «Oaxaca ⌄») mellom «Idéer» og «Ny idé». Under ligger telefonens egen velger (`<select>`), med antall idéer per by i kategorien man står i. Byene kommer fra hotellene i planen (`tripCities`), ikke hardkodet. En idé hører til byen med nærmeste hotell. Virker sammen med kategorifanene (by × kategori). «Puerto Escondido» får plass på 360 px; under det kortes teksten av med «…».
+- **Standard og huskes:** før turen «Alle byer», gruppert etter by i reiserekkefølge. Under turen byen man bor i (hotellet i dag), eller «Alle byer» hvis byen ikke har noen idéer ennå. Valget lagres i `mexico-tur:ide-by` sammen med byen det ble gjort i; flytter man videre, gjelder den nye byen igjen (så et valg av Mexico by før turen ikke henger igjen i Oaxaca).
+- **Kartet** zoomer til idéene i valgt by, og tekstboksen viser bynavnet.
+- **Avstand bare i nærheten:** avstand og «Nærmest … først» brukes bare når posisjonen (eller hotellet i dag) er innen 100 km fra byen. Ellers sorteres det som i grupperingen (nærmest hotellet), og kortet viser bare adressen. En posisjon i Norge overstyrer ikke lenger hotellet. Knappen «Sorter etter hvor jeg er / Oppdater posisjonen» vises bare under turen (fra dagen før) og når lista ikke er tom.
+- **Tom by:** «Ingen idéer i Puerto Escondido ennå. Vis alle byer».
+- **Testet** (Playwright): iPhone 13 og 360 px, lyst og mørkt, før turen, `?nå=2027-02-28T12:00-06:00` (Oaxaca) og `?nå=2027-03-05T12:00-06:00` (Puerto Escondido), uten posisjon og med falsk posisjon i Norge og i Oaxaca. Bytte by og kategori, at valget huskes etter ny lasting og nullstilles i ny by, «Vis alle byer», ingen vannrett rulling (320–390 px). Ingen feil i konsollen.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

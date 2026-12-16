@@ -881,3 +881,21 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 #idea-locate { display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; margin-bottom: 4px; }
 .near-note { margin: 0 2px 8px; }
 .group-head { font-size: 1.05rem; color: var(--muted); }
+/* Byvalg i idélista: en rolig pille i overskriften, med telefonens egen velger under */
+.ideas-head h1 { flex: none; }
+.ideas-head .btn-main { flex: none; margin-left: auto; }
+.city-pick { position: relative; flex: 0 1 auto; min-width: 0; display: inline-flex; }
+.city-cur { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 6px 8px 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-weight: 650; font-size: .88rem; white-space: nowrap; }
+.city-txt { overflow: hidden; text-overflow: ellipsis; }
+.city-cur .ico { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.city-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.city-pick:focus-within .city-cur { outline: 3px solid var(--focus); outline-offset: 1px; }
+.near-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 0 2px 4px; }
+.near-row .near-note { margin: 0; }
+.near-row #idea-locate { margin: 0; }
+@media (max-width: 380px) {
+  .ideas-head { gap: 8px; }
+  .ideas-head h1 { font-size: 1.55rem; }
+  .ideas-head .btn-main { padding: 8px 12px; gap: 4px; }
+  .city-cur { padding: 6px 4px 6px 10px; }
+}

@@ -68,7 +68,7 @@
   const MON_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   const REPO = 'https://github.com/B1Lars1/mexico-tur';
   const APP_URL = 'https://b1lars1.github.io/mexico-tur/';
-  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori' };
+  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori', ideaCity: 'mexico-tur:ide-by' };
   const GH = window.TripGitHub;
 
   const $ = (id) => document.getElementById(id);
@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 14; // samme som ?v= i index.html
+  const ASSET_V = 15; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -718,7 +718,7 @@
     const cap2 = $('map-caption');
     if (view && view.type === 'ideas') {
       const n = view.ids ? view.ids.length : ideaItems().filter((x) => x.hasPos).length;
-      cap2.innerHTML = `<strong>${esc(el.classList.contains('group-head') ? el.firstChild.textContent.trim() : 'Idéer')}</strong><span>${n} ${n === 1 ? 'idé' : 'idéer'} på kartet</span>`;
+      cap2.innerHTML = `<strong>${esc(el.classList.contains('group-head') ? el.firstChild.textContent.trim() : ideaCityChoice() === 'alle' ? 'Idéer' : ideaCityChoice())}</strong><span>${n} ${n === 1 ? 'idé' : 'idéer'} på kartet</span>`;
       return;
     }
     if (!view || view.type === 'trip') {
@@ -863,65 +863,118 @@
   }
   // Kategori valgt i idélista («alle» eller en type), huskes på telefonen
   const ideaCat = () => store.get(KEY.ideaCat, 'alle');
-  function shownIdeas() {
-    const cat = ideaCat();
-    return ideaItems().filter((it) => cat === 'alle' || it.type === cat);
+  // By for en idé: byen på turen med nærmeste hotell (uten sted: byen i adressen, hvis den er på turen)
+  function ideaCity(it) {
+    if (it.hasPos) { const n = nearestHotel(it); return n ? cityOf(n.hotel) : ''; }
+    const c = cityOf(it);
+    return tripCities().some((x) => x.name === c) ? c : '';
   }
-  // Hvor avstanden måles fra: min posisjon, ellers hotellet i dag (under turen)
-  function ideaOrigin() {
-    if (state.nearPos) return { ...state.nearPos, label: 'deg' };
+  // Under turen er standard byen man bor i (hotellet i dag), ellers «alle» (også når byen ikke har noen idéer)
+  function cityDefault() {
+    const td = today(), r = state.model.range;
+    const h = r && td >= r.start && td <= r.end ? dayPlace(td) : null;
+    const c = h ? cityOf(h) : '';
+    return c && ideaItems().some((it) => ideaCity(it) === c) ? c : 'alle';
+  }
+  // Valgt by. Valget huskes bare så lenge man er i samme by; flytter man videre, gjelder den nye byen.
+  function ideaCityChoice() {
+    const def = cityDefault();
+    const s = store.get(KEY.ideaCity, null);
+    if (!s || s.at !== def) return def;
+    return s.v === 'alle' || tripCities().some((c) => c.name === s.v) ? s.v : def;
+  }
+  function shownIdeas() {
+    const cat = ideaCat(), city = ideaCityChoice();
+    return ideaItems().filter((it) => (cat === 'alle' || it.type === cat) && (city === 'alle' || ideaCity(it) === city));
+  }
+  // Hvor avstanden kan måles fra: min posisjon, så hotellet i dag (under turen)
+  function ideaOrigins() {
+    const out = [];
+    if (state.nearPos) out.push({ ...state.nearPos, label: 'deg' });
     const td = today();
     const h = state.model.days.includes(td) ? dayPlace(td) : null;
-    return h ? { lat: h.lat, lng: h.lng, label: h.title } : null;
+    if (h) out.push({ lat: h.lat, lng: h.lng, label: h.title });
+    return out;
+  }
+  const NEAR_KM = 100; // lenger unna gir avstand ingen mening
+  function duringTrip() {
+    const r = state.model.range, td = today();
+    return !!r && td >= C.addDays(r.start, -1) && td <= r.end;
   }
   function renderIdeas() {
     const box = $('ideas');
     if (!state.model) return;
     const all = ideaItems();
     const cat = ideaCat();
+    const city = ideaCityChoice();
     const ideas = shownIdeas();
     const editable = canEdit();
     const cats = C.TYPE_KEYS.filter((t) => all.some((it) => it.type === t));
-    const origin = ideaOrigin();
-    let body = '';
+    const cities = tripCities();
+    const inCat = all.filter((it) => cat === 'alle' || it.type === cat);
+    const count = (name) => inCat.filter((it) => ideaCity(it) === name).length;
+    const origins = ideaOrigins();
+    let body = '', nearUsed = null;
     // Uten idéer på kartet er kartet bare i veien (mobil)
     document.body.classList.toggle('no-idea-map', !ideas.some((it) => it.hasPos));
     if (!all.length) {
       body = `<div class="empty"><h2>Ingen idéer ennå</h2><p>Samle steder dere har lyst til å besøke. Når dere bestemmer dere, legger dere dem i tidslinjen.</p></div>`;
     } else if (!ideas.length) {
-      body = '<p class="day-empty">Ingen idéer i denne kategorien.</p>';
-    } else if (origin) {
-      // Nærmest først (under turen eller med posisjon)
-      const list = ideas.slice().sort((a, b) => (a.hasPos ? C.km(origin, a) : 1e9) - (b.hasPos ? C.km(origin, b) : 1e9));
-      body = `<p class="hint near-note">Nærmest ${esc(origin.label)} først.</p><div class="entries">${list.map((it) => ideaCard(it, it.hasPos ? fmtKm(C.km(origin, it)) : '')).join('')}</div>`;
+      body = `<p class="day-empty">Ingen idéer${cat !== 'alle' ? ' i denne kategorien' : ''}${city !== 'alle' ? ` i ${esc(city)} ennå. <button type="button" class="link-btn inline" data-idea-city="alle">Vis alle byer</button>` : '.'}</p>`;
     } else {
+      // Gruppert etter by i reiserekkefølge. Er man i nærheten av byen, står det nærmeste først med avstand.
       const groups = new Map();
       ideas.forEach((it) => {
         const g = ideaGroup(it);
         if (!groups.has(g.key)) groups.set(g.key, { ...g, items: [] });
         groups.get(g.key).items.push({ it, near: g.near });
       });
-      body = [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)).map((g) => {
-        g.items.sort((a, b) => (a.near ? a.near.km : 1e9) - (b.near ? b.near.km : 1e9) || a.it.title.localeCompare(b.it.title, 'nb'));
+      const list = [...groups.values()].sort((a, b) => a.key.localeCompare(b.key));
+      body = list.map((g) => {
+        const c = cities.find((x) => x.name === g.name);
+        const center = c || (g.items.find((x) => x.it.hasPos) || {}).it;
+        // Avstand gir bare mening i nærheten: posisjonen eller hotellet må være innen 100 km fra byen
+        const origin = center ? origins.find((o) => C.km(o, center) <= NEAR_KM) : null;
+        const useOrigin = !!origin;
+        if (useOrigin && !nearUsed) nearUsed = origin;
+        const d = (x) => (useOrigin ? (x.it.hasPos ? C.km(origin, x.it) : 1e9) : (x.near ? x.near.km : 1e9));
+        g.items.sort((a, b) => d(a) - d(b) || a.it.title.localeCompare(b.it.title, 'nb'));
         const ids = g.items.filter((x) => x.it.hasPos).map((x) => x.it.id);
-        return `<section class="idea-group">
-          <h2 class="group-head" data-view='${esc(JSON.stringify(ids.length ? { type: 'ideas', ids } : null))}'>${esc(g.name)}</h2>
-          <div class="entries">${g.items.map((x) => ideaCard(x.it, '')).join('')}</div>
+        const head = list.length > 1 || city === 'alle'
+          ? `<h2 class="group-head" data-view='${esc(JSON.stringify(ids.length ? { type: 'ideas', ids } : null))}'>${esc(g.name)}</h2>` : '';
+        return `<section class="idea-group">${head}
+          <div class="entries">${g.items.map((x) => ideaCard(x.it, useOrigin && x.it.hasPos ? fmtKm(C.km(origin, x.it)) : '')).join('')}</div>
         </section>`;
       }).join('');
     }
+    const cityPick = cities.length > 1 && all.length ? `<label class="city-pick">
+        <span class="sr">By</span>
+        <span class="city-cur" aria-hidden="true"><span class="city-txt">${esc(city === 'alle' ? 'Alle byer' : city)}</span>${ico('chevron')}</span>
+        <select id="idea-city">
+          <option value="alle" ${city === 'alle' ? 'selected' : ''}>Alle byer (${inCat.length})</option>
+          ${cities.map((c) => `<option value="${esc(c.name)}" ${city === c.name ? 'selected' : ''}>${esc(c.name)} (${count(c.name)})</option>`).join('')}
+        </select>
+      </label>` : '';
+    const showLocate = ideas.length && 'geolocation' in navigator && duringTrip();
     box.innerHTML = `<header class="ideas-head">
         <h1 id="ideas-title">Idéer</h1>
+        ${cityPick}
         ${editable ? `<button type="button" class="btn-main" data-new-idea>${ico('plus')}Ny idé</button>` : ''}
       </header>
       ${cats.length > 1 ? `<div class="cat-tabs" role="tablist" aria-label="Kategori">
         <button type="button" role="tab" data-idea-cat="alle" aria-selected="${cat === 'alle'}">Alle</button>
         ${cats.map((t) => `<button type="button" role="tab" class="t-${t}" data-idea-cat="${t}" aria-selected="${cat === t}">${ico(t)}${esc(C.TYPES_PL[t])}</button>`).join('')}
       </div>` : ''}
-      ${all.length && 'geolocation' in navigator ? `<button type="button" class="link-btn" id="idea-locate">${ico('near')}${state.nearPos ? 'Oppdater posisjonen' : 'Sorter etter hvor jeg er'}</button>` : ''}
+      ${showLocate || (nearUsed && ideas.length) ? `<div class="near-row">
+        ${nearUsed && ideas.length ? `<p class="hint near-note">Nærmest ${esc(nearUsed.label)} først.</p>` : ''}
+        ${showLocate ? `<button type="button" class="link-btn" id="idea-locate">${ico('near')}${state.nearPos ? 'Oppdater posisjonen' : 'Sorter etter hvor jeg er'}</button>` : ''}
+      </div>` : ''}
       ${body}
       ${editable ? '' : `<p class="hint">Bare lesing på denne telefonen. <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="gh-panel">Legg inn nøkkel</button></p>`}`;
     if (state.tab === 'ideer') observeFocus();
+  }
+  function setIdeaCity(v) {
+    store.set(KEY.ideaCity, { v, at: cityDefault() });
   }
   function locate() {
     const b = $('idea-locate');
@@ -1252,6 +1305,7 @@
     const it = state.model.byId.get(id);
     if (!it || it.status !== 'ide') { gotoItem(id); return; }
     store.set(KEY.ideaCat, 'alle');
+    setIdeaCity('alle');
     setTab('ideer');
     renderIdeas();
     const el = document.querySelector(`#ideas .card[data-id="${CSS.escape(id)}"]`);
@@ -2201,6 +2255,8 @@
       const ic = t.closest('[data-idea-cat]');
       if (ic) { store.set(KEY.ideaCat, ic.dataset.ideaCat); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
       if (t.closest('#idea-locate')) { locate(); return; }
+      const icy = t.closest('[data-idea-city]');
+      if (icy) { setIdeaCity(icy.dataset.ideaCity); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
       if (t.closest('#map-handle')) { if (!drag.moved) setBigMap(!document.body.classList.contains('map-big')); drag.moved = false; return; }
       if (t.closest('#map-full')) { setFullMap(!document.body.classList.contains('map-full')); return; }
       // Spør
@@ -2289,6 +2345,7 @@
     });
     document.addEventListener('change', (e) => {
       const t = e.target;
+      if (t.id === 'idea-city') { setIdeaCity(t.value); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
       if (t.dataset.task) {
         const map2 = doneMap();
         if (t.checked) map2[t.dataset.task] = true; else delete map2[t.dataset.task];
