@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/style.css?v=34">
   <script>
     // Tema før første tegning, så det ikke blinker
     try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t;
@@ -25,8 +25,6 @@
       document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#3b2a22' : '#5c3b2e'); } catch (e) {}
     // Hjemskjerm-app på iPhone: dokumentet like høyt som skjermen, så iOS maler helt ned (v31, se .rull-inne i css/style.css og js/fanelinje.js)
     try { if (navigator.standalone === true && innerHeight >= innerWidth) document.documentElement.style.setProperty('--scr-h', Math.max(screen.width, screen.height) + 'px'); } catch (e) {}
-    // Testbryteren «Fanelinja» (midlertidig, v26), se js/fanelinje.js
-    try { var fl = JSON.parse(localStorage.getItem('mexico-tur:fanelinje') || '"auto"'); document.documentElement.classList.add('fl-' + (['auto', 'fast', 'rull', 'v25'].indexOf(fl) >= 0 ? fl : 'auto')); } catch (e) { document.documentElement.classList.add('fl-auto'); }
   </script>
 </head>
 <body data-tab="plan">
@@ -126,11 +124,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
-  <script src="js/core.js?v=33" defer></script>
-  <script src="js/github.js?v=33" defer></script>
-  <script src="js/agent.js?v=33" defer></script>
-  <script src="js/map.js?v=33" defer></script>
-  <script src="js/fanelinje.js?v=33" defer></script>
-  <script src="js/app.js?v=33" defer></script>
+  <script src="js/core.js?v=34" defer></script>
+  <script src="js/github.js?v=34" defer></script>
+  <script src="js/agent.js?v=34" defer></script>
+  <script src="js/map.js?v=34" defer></script>
+  <script src="js/fanelinje.js?v=34" defer></script>
+  <script src="js/app.js?v=34" defer></script>
 </body>
 </html>
