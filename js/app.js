@@ -132,7 +132,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 11; // samme som ?v= i index.html
+  const ASSET_V = 12; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1072,14 +1072,19 @@
     const cities = tripCities();
     const cur = (state.focusDay && dayPlace(state.focusDay)) || (state.model.days.includes(today()) && dayPlace(today())) || null;
     const def = keep && keep.near !== undefined ? keep.near : cur ? cities.findIndex((c) => c.name === cityOf(cur)) : 0;
+    resetSuggest();
     openSheet(keep && keep.edit ? 'Søk etter stedet' : 'Ny idé', `<form class="idea-search" id="idea-search" role="search">
-        <label class="field"><span>Hva vil dere gjøre eller besøke?</span>
-          <div class="search-row"><input name="q" value="${esc(q || '')}" placeholder="F.eks. Museo Frida Kahlo, Hierve el Agua" autocomplete="off" enterkeyhint="search" autofocus>
-          <button type="submit" class="btn-main">${ico('search')}<span>Søk</span></button></div></label>
+        <div class="field"><label class="lbl" for="search-q">Hva vil dere gjøre eller besøke?</label>
+          <div class="search-row"><input id="search-q" name="q" value="${esc(q || '')}" placeholder="F.eks. Museo Frida Kahlo, Hierve el Agua" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggest" aria-describedby="suggest-status" autofocus>
+          <button type="submit" class="btn-main">${ico('search')}<span>Søk</span></button></div>
+          <ul id="search-suggest" class="suggest" role="listbox" aria-label="Forslag" hidden></ul>
+          <p id="suggest-status" class="hint suggest-status" aria-live="polite"></p>
+        </div>
         <fieldset class="field"><legend>Nær</legend><div class="chips-near">${cities.map((c, i) => `<label><input type="radio" name="near" value="${i}" ${i === def ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}<label><input type="radio" name="near" value="-1" ${def === -1 ? 'checked' : ''}><span>Hele Mexico</span></label></div></fieldset>
       </form>
       <div id="search-results" class="results" aria-live="polite"></div>
-      <p class="hint">Søket bruker OpenStreetMap. Finner du ikke stedet, prøv et annet navn eller <button type="button" class="link-btn inline" data-manual>fyll ut selv</button>.</p>`);
+      <p class="hint">Forslag mens du skriver kommer fra Photon, og «Søk» bruker Nominatim. Begge bygger på OpenStreetMap. Finner du ikke stedet, prøv et annet navn eller <button type="button" class="link-btn inline" data-manual>fyll ut selv</button>.</p>`);
     draft = keep && keep.edit ? keep.edit : null;
     if (q) setTimeout(() => { const f = $('idea-search'); if (f) f.requestSubmit(); }, 50);
   }
@@ -1089,27 +1094,189 @@
     const nearIdx = +new FormData(form).get('near');
     const near = nearIdx >= 0 ? tripCities()[nearIdx] : null;
     const box = $('search-results');
+    const photonHits = sg.q === suggestKey(q, nearIdx) ? sg.photon : [];
+    closeSuggest(true);
     if (q.length < 2) { box.innerHTML = '<p class="hint">Skriv minst to bokstaver.</p>'; return; }
     box.innerHTML = '<p class="hint">Søker …</p>';
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     try {
       results = await searchPlaces(q, near);
+      // Nominatim tåler ikke skrivefeil. Fant forslagene (Photon) noe, vis dem i stedet.
+      if (!results.length && photonHits.length) results = photonHits;
       if (!results.length) box.innerHTML = `<p class="hint">Fant ingenting for «${esc(q)}»${near ? ` nær ${esc(near.name)}` : ''}. Prøv et annet navn, velg «Hele Mexico», eller <button type="button" class="link-btn inline" data-manual>fyll ut selv</button>.</p>`;
-      else box.innerHTML = `<ul class="result-list">${results.map((x, i) => {
-        const r = x.r;
-        const kind = C.osmKind(r);
-        return `<li><button type="button" class="result" data-pick="${i}"><strong>${esc(C.osmName(r))}</strong><small>${esc([kind, C.osmPlace(r)].filter(Boolean).join(' · '))}</small>${near ? `<span class="km">${esc(fmtKm(x.km))}</span>` : ''}</button></li>`;
-      }).join('')}</ul>`;
+      else renderResults(results, near);
     } catch (e) {
+      if (photonHits.length) { results = photonHits; renderResults(results, near); btn.disabled = false; return; }
       box.innerHTML = `<p class="hint error">${navigator.onLine === false ? 'Du er uten nett. Søket trenger nett.' : `Søket virket ikke (${esc(e.name === 'AbortError' ? 'tok for lang tid' : e.message)}). Prøv igjen, eller`} <button type="button" class="link-btn inline" data-manual>fyll ut selv</button>.</p>`;
     }
     btn.disabled = false;
   }
+  function renderResults(list, near) {
+    $('search-results').innerHTML = `<ul class="result-list">${list.map((x, i) => {
+      const r = x.r;
+      const kind = C.osmKind(r);
+      return `<li><button type="button" class="result" data-pick="${i}"><strong>${esc(C.osmName(r))}</strong><small>${esc([kind, C.osmPlace(r)].filter(Boolean).join(' · '))}</small>${near ? `<span class="km">${esc(fmtKm(x.km))}</span>` : ''}</button></li>`;
+    }).join('')}</ul>`;
+  }
+
+  // ---------- Forslag mens man skriver (Photon) ----------
+  // Nominatim forbyr søk mens man skriver, så forslagene kommer fra Photon (komoot), som er laget for det
+  // og tåler skrivefeil. Idéer og avtaler som allerede ligger i planen vises først.
+  const sg = { timer: 0, ctl: null, q: '', photon: [], plan: [], opts: [], active: -1, cache: new Map(), state: '' };
+  const bare = (t) => C.fold(t || '').replace(/[^a-z0-9]+/g, '');
+  const suggestKey = (q, nearIdx) => `${C.fold(q).replace(/\s+/g, ' ')}|${nearIdx}`;
+  function resetSuggest() {
+    clearTimeout(sg.timer);
+    if (sg.ctl) sg.ctl.abort();
+    Object.assign(sg, { timer: 0, ctl: null, q: '', photon: [], plan: [], opts: [], active: -1, state: '' });
+  }
+  function closeSuggest(stop) {
+    if (stop) { clearTimeout(sg.timer); if (sg.ctl) { sg.ctl.abort(); sg.ctl = null; } sg.state = ''; }
+    sg.opts = []; sg.active = -1;
+    const ul = $('search-suggest'), inp = $('search-q'), st = $('suggest-status');
+    if (ul) { ul.hidden = true; ul.innerHTML = ''; }
+    if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+    if (st && stop) st.textContent = '';
+  }
+  function searchNear(form) {
+    const nearIdx = +new FormData(form).get('near');
+    return { nearIdx, near: nearIdx >= 0 ? tripCities()[nearIdx] || null : null };
+  }
+  function onSearchInput(form) {
+    clearTimeout(sg.timer);
+    const q = String(new FormData(form).get('q') || '').trim();
+    const { nearIdx, near } = searchNear(form);
+    const key = suggestKey(q, nearIdx);
+    sg.plan = q.length >= 2 ? C.planMatches(state.model.items, q, 3) : [];
+    if (q.length < 3) {
+      if (sg.ctl) { sg.ctl.abort(); sg.ctl = null; }
+      sg.photon = []; sg.q = ''; sg.state = '';
+      renderSuggest();
+      return;
+    }
+    if (sg.cache.has(key)) {
+      if (sg.ctl) { sg.ctl.abort(); sg.ctl = null; }
+      sg.photon = sg.cache.get(key); sg.q = key; sg.state = '';
+      renderSuggest();
+      return;
+    }
+    sg.state = 'loading';
+    renderSuggest(); // planen med en gang; gamle forslag står til de nye kommer
+    sg.timer = setTimeout(() => fetchSuggest(q, near, key), 300);
+  }
+  async function fetchSuggest(q, near, key) {
+    if (sg.ctl) sg.ctl.abort();
+    const ctl = new AbortController();
+    sg.ctl = ctl;
+    const tm = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const res = await fetch(C.photonUrl(q, near, 10), { signal: ctl.signal, credentials: 'omit' });
+      if (!res.ok) throw new Error(String(res.status));
+      const list = C.photonResults(await res.json(), near).slice(0, 6);
+      if (sg.cache.size > 60) sg.cache.clear();
+      sg.cache.set(key, list);
+      if (sg.ctl !== ctl) return; // et nyere søk er på vei
+      sg.photon = list; sg.q = key; sg.state = list.length ? '' : 'empty';
+    } catch (e) {
+      if (sg.ctl !== ctl) return; // avbrutt av et nyere søk
+      sg.photon = []; sg.q = ''; sg.state = 'failed';
+    } finally {
+      clearTimeout(tm);
+      if (sg.ctl === ctl) sg.ctl = null;
+    }
+    renderSuggest();
+  }
+  function renderSuggest() {
+    const ul = $('search-suggest'), inp = $('search-q'), st = $('suggest-status');
+    if (!ul || !inp) return;
+    const nearIdx = $('idea-search') ? searchNear($('idea-search')).nearIdx : -1;
+    sg.opts = [
+      ...sg.plan.map((it) => ({ plan: it })),
+      // Et forslag som er det samme stedet som noe i planen (samme navn, under 300 m unna), vises bare én gang
+      ...sg.photon.filter((x) => !sg.plan.some((it) => {
+        const a = bare(it.title), b = bare(C.osmName(x.r));
+        return it.hasPos && a && b && (a.includes(b) || b.includes(a)) && C.km(it, { lat: +x.r.lat, lng: +x.r.lon }) < 0.3;
+      })).map((x) => ({ place: x })),
+    ];
+    if (sg.active >= sg.opts.length) sg.active = -1;
+    ul.innerHTML = sg.opts.map((o, i) => {
+      const sel = i === sg.active;
+      if (o.plan) {
+        const it = o.plan;
+        const what = it.status === 'ide' ? 'Idé' : it.status === 'planlagt' ? 'Planlagt' : it.status === 'booket' ? 'Booket' : '';
+        const when = it.date ? fmtShort(it.date) : cityOf(it);
+        return `<li role="option" id="sg-${i}" class="sg sg-plan" data-sg="${i}" aria-selected="${sel}"><strong>${esc(it.title)}</strong><small><span class="sg-tag">I planen</span>${esc([what, when].filter(Boolean).join(' · '))}</small></li>`;
+      }
+      const r = o.place.r;
+      return `<li role="option" id="sg-${i}" class="sg" data-sg="${i}" aria-selected="${sel}"><strong>${esc(C.osmName(r))}</strong><small>${esc([C.osmKind(r), C.osmPlace(r)].filter(Boolean).join(' · '))}</small>${nearIdx >= 0 ? `<span class="km">${esc(fmtKm(o.place.km))}</span>` : ''}</li>`;
+    }).join('');
+    ul.hidden = !sg.opts.length;
+    inp.setAttribute('aria-expanded', String(!!sg.opts.length));
+    if (sg.active >= 0) inp.setAttribute('aria-activedescendant', `sg-${sg.active}`); else inp.removeAttribute('aria-activedescendant');
+    if (st) {
+      const n = sg.opts.length;
+      st.textContent = sg.state === 'failed' ? 'Forslagene virker ikke akkurat nå. Trykk «Søk».'
+        : sg.state === 'loading' && !n ? 'Henter forslag …'
+        : sg.state === 'empty' && !n ? 'Ingen forslag. Prøv et annet navn, eller trykk «Søk».'
+        : n ? `${n} forslag. Bruk piltastene eller trykk på et.` : '';
+      st.classList.toggle('sr', !!n && sg.state !== 'failed'); // antallet er bare for skjermlesere
+    }
+  }
+  function moveSuggest(d) {
+    if (!sg.opts.length) return;
+    const n = sg.opts.length;
+    sg.active = sg.active < 0 ? (d > 0 ? 0 : n - 1) : (sg.active + d + n) % n;
+    renderSuggest();
+    const el = $(`sg-${sg.active}`);
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
+  function chooseSuggest(i) {
+    const o = sg.opts[i];
+    if (!o) return;
+    closeSuggest(true);
+    if (o.plan) { showExisting(o.plan.id); return; }
+    pickPlace(o.place.r, true);
+  }
+  // Finnes fra før: vis kortet (idéer i idélista, resten i tidslinjen)
+  function showExisting(id) {
+    closeSheet();
+    const it = state.model.byId.get(id);
+    if (!it || it.status !== 'ide') { gotoItem(id); return; }
+    store.set(KEY.ideaCat, 'alle');
+    setTab('ideer');
+    renderIdeas();
+    const el = document.querySelector(`#ideas .card[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    if (!el.classList.contains('is-open')) toggleCard(el);
+    requestAnimationFrame(() => {
+      scrollToEl(el, true);
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1600);
+    });
+  }
+  // Detaljer (nettside, åpningstider, Wikidata) for ett valgt Photon-treff: ett kall til Nominatim lookup
+  async function lookupOsm(r) {
+    const id = C.osmLookupId(r);
+    if (!id) return null;
+    try {
+      const wait = lastSearch + 1100 - Date.now();
+      if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+      lastSearch = Date.now();
+      const res = await timedFetch('https://nominatim.openstreetmap.org/lookup?' + new URLSearchParams({ osm_ids: id, format: 'jsonv2', addressdetails: '1', extratags: '1', 'accept-language': 'es,en' }), 6000);
+      if (!res.ok) return null;
+      const j = await res.json();
+      const hit = Array.isArray(j) && j.find((x) => x && x.lat && C.osmLookupId(x) === id);
+      return hit || null;
+    } catch (e) { return null; }
+  }
+
   function pickResult(i) {
     const x = results[i];
-    if (!x) return;
-    const info = C.ideaFromOsm(x.r);
+    if (x) pickPlace(x.r, !x.r.place_id);
+  }
+  function pickPlace(r, fromPhoton) {
+    const info = C.ideaFromOsm(r);
     const keepEdit = draft && draft.id;
     const base = keepEdit ? draft : { type: info.type, note: '', url: '', title: '' };
     const f = { ...base, title: keepEdit ? base.title : info.title, place: info.place, lat: info.lat, lng: info.lng,
@@ -1117,22 +1284,39 @@
       url: base.url || info.url,
       note: base.note || info.note };
     openIdeaForm(f, !keepEdit);
-    // Beskrivelse fra Wikipedia når den kommer, hvis brukeren ikke har skrevet noe selv i mellomtiden
-    if (info.wikidata || info.wikipedia) {
-      const st = $('enrich-status');
-      if (st) st.textContent = 'Henter kort beskrivelse fra Wikipedia …';
-      const noteNow = f.note, urlNow = f.url;
-      wikiInfo(info).then((w) => {
-        const form = $('idea-form');
-        const stt = $('enrich-status');
-        if (!form) return;
-        if (stt) stt.textContent = w && (w.desc || w.url) ? 'Beskrivelse og lenke er hentet automatisk. Rett gjerne.' : '';
-        if (!w) return;
-        const n = form.elements.note, u = form.elements.url;
-        if (w.desc && n.value.trim() === noteNow.trim()) n.value = [w.desc, noteNow].filter(Boolean).join('\n');
-        if (w.url && !u.value.trim() && !urlNow) u.value = w.url;
-      });
+    enrichForm(info, f, fromPhoton ? r : null);
+  }
+  // Fyller inn mer etter at skjemaet er åpnet, men bare felt brukeren ikke har rørt i mellomtiden:
+  // detaljer fra Nominatim (bare for forslag fra Photon), så en kort beskrivelse fra Wikipedia.
+  async function enrichForm(info, f, photonHit) {
+    const form = $('idea-form');
+    const st = $('enrich-status');
+    if (!form) return;
+    let noteNow = f.note, urlNow = f.url, placeNow = f.place;
+    if (photonHit) {
+      if (st) st.textContent = 'Henter detaljer om stedet …';
+      const full = await lookupOsm(photonHit);
+      if ($('idea-form') !== form) return;
+      if (full) {
+        const more = C.ideaFromOsm(full);
+        const n = form.elements.note, u = form.elements.url, pl = form.elements.place;
+        if (more.place && pl.value.trim() === placeNow.trim() && !(draft && draft.id)) { pl.value = more.place; placeNow = more.place; }
+        if (more.url && !u.value.trim() && !urlNow) { u.value = more.url; urlNow = more.url; }
+        if (more.note && n.value.trim() === noteNow.trim() && !(draft && draft.id && noteNow)) { n.value = more.note; noteNow = more.note; }
+        info = { ...info, wikidata: info.wikidata || more.wikidata, wikipedia: info.wikipedia || more.wikipedia };
+      }
+      if (st) st.textContent = '';
     }
+    if (!info.wikidata && !info.wikipedia) return;
+    if (st) st.textContent = 'Henter kort beskrivelse fra Wikipedia …';
+    const w = await wikiInfo(info);
+    if ($('idea-form') !== form) return;
+    const stt = $('enrich-status');
+    if (stt) stt.textContent = w && (w.desc || w.url) ? 'Beskrivelse og lenke er hentet automatisk. Rett gjerne.' : '';
+    if (!w) return;
+    const n = form.elements.note, u = form.elements.url;
+    if (w.desc && n.value.trim() === noteNow.trim()) n.value = [w.desc, noteNow].filter(Boolean).join('\n');
+    if (w.url && !u.value.trim() && !urlNow) u.value = w.url;
   }
 
   // ---------- Lagring ----------
@@ -1506,7 +1690,7 @@
       <details class="panel fold credits">
         <summary><h2>Kilder</h2></summary>
         <p>Kart: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data fra © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsytere</a>. Ruter: OSRM på routing.openstreetmap.de. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Valutakurser: Norges Bank. Kartmotor: MapLibre GL JS.</p>
-        <p>Planen ligger i <a href="${REPO}/blob/main/data/plan.json" target="_blank" rel="noopener">data/plan.json</a>. Bookinger legges inn via Claude, idéer rett i appen. Stedsøk: OpenStreetMap Nominatim. Beskrivelser: Wikipedia (CC BY-SA).</p>
+        <p>Planen ligger i <a href="${REPO}/blob/main/data/plan.json" target="_blank" rel="noopener">data/plan.json</a>. Bookinger legges inn via Claude, idéer rett i appen. Stedsøk: Photon (komoot) og OpenStreetMap Nominatim. Beskrivelser: Wikipedia (CC BY-SA).</p>
       </details>
     </div>`;
     renderBigClocks();
@@ -1651,6 +1835,7 @@
       const idl = t.closest('[data-idea-del]'); if (idl) { deleteIdea(idl.dataset.ideaDel); return; }
       if (t.closest('[data-confirm]')) { const fn = confirmFn; confirmFn = null; if (fn) fn(); return; }
       const pk = t.closest('[data-pick]'); if (pk) { pickResult(+pk.dataset.pick); return; }
+      const sgo = t.closest('[data-sg]'); if (sgo) { chooseSuggest(+sgo.dataset.sg); return; }
       if (t.closest('[data-manual]')) {
         const q = $('idea-search') ? String(new FormData($('idea-search')).get('q') || '').trim() : '';
         openIdeaForm(draft && draft.id ? draft : { title: q, type: 'aktivitet', place: '', lat: null, lng: null, url: '', note: '' }, !(draft && draft.id));
@@ -1706,6 +1891,17 @@
       }
     });
     document.addEventListener('keydown', (e) => {
+      // Forslagslista i stedssøket (combobox)
+      if (e.target && e.target.id === 'search-q') {
+        const open = !$('search-suggest').hidden;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!open) onSearchInput(e.target.form); else moveSuggest(e.key === 'ArrowDown' ? 1 : -1);
+          return;
+        }
+        if (e.key === 'Enter' && open && sg.active >= 0) { e.preventDefault(); chooseSuggest(sg.active); return; }
+        if (e.key === 'Escape' && open) { e.preventDefault(); closeSuggest(false); return; }
+      }
       if (e.key === 'Escape' && !$('driver').hidden) { closeDriver(); return; }
       if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card[data-view]')) {
@@ -1742,10 +1938,15 @@
       } else if (t.name === 'theme') {
         store.set(KEY.theme, t.value);
         applyTheme();
+      } else if (t.name === 'near' && t.form && t.form.id === 'idea-search') {
+        if (String(new FormData(t.form).get('q') || '').trim().length >= 2) onSearchInput(t.form);
       } else if (t.name === 'idea-sort') {
         store.set(KEY.ideaSort, t.value);
         renderIdeas();
       }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.id === 'search-q') { sg.active = -1; onSearchInput(e.target.form); }
     });
     document.addEventListener('submit', async (e) => {
       const f = e.target;

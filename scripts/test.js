@@ -173,6 +173,51 @@ const tests = {
     // Feil nøkkel: pen feilmelding uten nøkkelen
     await assert.rejects(gh.save('github_pat_feil', (p) => p, 'x', { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) }), (e) => /godtok ikke nøkkelen/.test(e.message) && !e.message.includes('github_pat'));
   },
+  'Photon: forslag gjøres om til samme form som Nominatim': () => {
+    const feat = (o, c) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c || [-99.16245, 19.35517] }, properties: { osm_type: 'W', osm_id: 26318745, osm_key: 'tourism', osm_value: 'museum', type: 'house', name: 'Museo Frida Kahlo', street: 'Londres', housenumber: '247', postcode: '04100', district: 'Del Carmen', city: 'Ciudad de México', state: 'Ciudad de México', country: 'México', countrycode: 'MX', ...o } });
+    const json = { type: 'FeatureCollection', features: [
+      feat({ osm_key: 'amenity', osm_value: 'parking', name: 'Estacionamiento', osm_id: 1, osm_type: 'N' }, [-99.163, 19.356]),
+      feat({}),
+      feat({}), // dublett
+      feat({ osm_type: 'N', osm_id: 2, name: 'Frida', countrycode: 'US', osm_key: 'amenity', osm_value: 'cafe' }, [-118.2, 34.05]), // utenfor Mexico
+      feat({ osm_type: 'N', osm_id: 3, osm_key: 'amenity', osm_value: 'cafe', name: 'Café Frida' }, [-96.72, 17.06]),
+    ] };
+    const near = { lat: 19.41, lng: -99.17 };
+    const list = core.photonResults(json, near);
+    assert.deepStrictEqual(list.map((x) => x.r.name), ['Museo Frida Kahlo', 'Café Frida', 'Estacionamiento']);
+    const r = list[0].r;
+    assert.strictEqual(core.osmName(r), 'Museo Frida Kahlo');
+    assert.strictEqual(core.osmPlace(r), 'Londres 247, Del Carmen, 04100 Ciudad de México');
+    assert.strictEqual(core.typeFromOsm(r), 'aktivitet');
+    assert.strictEqual(core.typeFromOsm(list[1].r), 'kafe');
+    assert.strictEqual(core.osmLookupId(r), 'W26318745');
+    const i = core.ideaFromOsm(r);
+    assert.strictEqual(i.lat, 19.35517); assert.strictEqual(i.lng, -99.16245); assert.strictEqual(i.note, 'Museum.');
+    assert.ok(list[0].km > 5 && list[0].km < 8);
+    const u = new URL(core.photonUrl('Frida Carlo', near, 10));
+    assert.strictEqual(u.host, 'photon.komoot.io');
+    assert.strictEqual(u.searchParams.get('q'), 'Frida Carlo');
+    assert.strictEqual(u.searchParams.get('bbox'), '-118.6,14.3,-86.5,32.8');
+    assert.strictEqual(u.searchParams.get('lat'), '19.4100');
+    assert.ok(!new URL(core.photonUrl('x')).searchParams.has('lat'));
+    assert.deepStrictEqual(core.photonResults({}, null), []);
+    assert.deepStrictEqual(core.photonResults({ features: [{ properties: {} }] }, null), []);
+  },
+  'forslag fra planen tåler skrivefeil': () => {
+    const items = [
+      { id: 'a', type: 'aktivitet', title: 'Museo Frida Kahlo', place: 'Londres 247' },
+      { id: 'b', type: 'restaurant', title: 'Middag på Pujol', place: 'Tennyson 133, Polanco' },
+      { id: 'c', type: 'oppgave', title: 'Frida-billetter', place: '' },
+    ];
+    const ids = (q) => core.planMatches(items, q).map((it) => it.id);
+    assert.deepStrictEqual(ids('frida carlo'), ['a']);
+    assert.deepStrictEqual(ids('Frida'), ['a']);
+    assert.deepStrictEqual(ids('pujol'), ['b']);
+    assert.deepStrictEqual(ids('polanco'), ['b']);
+    assert.deepStrictEqual(ids('cafe'), []);
+    assert.deepStrictEqual(ids('f'), []);
+    assert.ok(core.planMatches(plan.items, 'frida kahlo').length >= 0);
+  },
   'planen i repoet er gyldig': () => {
     const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js')], { encoding: 'utf8' });
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);

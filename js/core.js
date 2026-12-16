@@ -723,6 +723,94 @@
       wikidata: /^Q\d+$/.test(str(t.wikidata)) ? str(t.wikidata) : '',
     };
   }
+  // ---------- Forslag mens man skriver (Photon, https://photon.komoot.io) ----------
+  // Photon er laget for autoutfylling og tåler skrivefeil. Svaret er GeoJSON med OSM-taggene i
+  // properties (osm_key/osm_value). photonToOsm gjør et treff om til samme form som et Nominatim-treff,
+  // så osmName, osmPlace, typeFromOsm og ideaFromOsm virker som før.
+  const MX_BBOX = [-118.6, 14.3, -86.5, 32.8]; // minLon, minLat, maxLon, maxLat
+  function photonUrl(q, near, limit) {
+    const p = { q: str(q), limit: String(limit || 8), bbox: MX_BBOX.join(',') };
+    if (near && near.lat != null && near.lng != null) Object.assign(p, { lat: near.lat.toFixed(4), lon: near.lng.toFixed(4), zoom: '12', location_bias_scale: '0.3' });
+    return 'https://photon.komoot.io/api/?' + new URLSearchParams(p);
+  }
+  const OSM_TYPE = { N: 'node', W: 'way', R: 'relation' };
+  function photonToOsm(f) {
+    const p = (f && f.properties) || {};
+    const c = (f && f.geometry && f.geometry.coordinates) || [];
+    const lat = num(c[1]), lon = num(c[0]);
+    if (lat == null || lon == null) return null;
+    const ex = p.extra && typeof p.extra === 'object' ? p.extra : {};
+    const address = {
+      road: str(p.street), house_number: str(p.housenumber), suburb: str(p.district), neighbourhood: str(p.locality),
+      postcode: str(p.postcode), city: str(p.city), county: str(p.county), state: str(p.state),
+    };
+    const name = str(p.name) || [address.road, address.house_number].filter(Boolean).join(' ');
+    return {
+      lat: String(lat), lon: String(lon), name,
+      category: str(p.osm_key), type: str(p.osm_value), addresstype: str(p.type),
+      osm_type: OSM_TYPE[p.osm_type] || '', osm_id: num(p.osm_id),
+      countrycode: str(p.countrycode).toUpperCase(),
+      address,
+      display_name: [name, address.road, address.city, address.state, str(p.country)].filter(Boolean).join(', '),
+      // Nyere Photon kan ta med noen ekstra tagger; det samme feltet som Nominatim kaller extratags
+      extratags: { website: str(ex.website), wikidata: str(ex.wikidata), wikipedia: str(ex.wikipedia), opening_hours: str(ex.opening_hours) },
+    };
+  }
+  // Gjør Photon-svaret om til en sortert liste: bare Mexico, ingen dubletter, selve stedene først.
+  function photonResults(json, near) {
+    const seen = new Set();
+    const out = [];
+    ((json && json.features) || []).forEach((f, i) => {
+      const r = photonToOsm(f);
+      if (!r || (r.countrycode && r.countrycode !== 'MX') || !inMexico({ lat: +r.lat, lng: +r.lon })) return;
+      const key = r.osm_type && r.osm_id ? `${r.osm_type}${r.osm_id}` : `${fold(r.name)}|${(+r.lat).toFixed(3)}|${(+r.lon).toFixed(3)}`;
+      const key2 = `${fold(r.name)}|${(+r.lat).toFixed(3)}|${(+r.lon).toFixed(3)}`;
+      if (seen.has(key) || seen.has(key2)) return;
+      seen.add(key); seen.add(key2);
+      out.push({ r, i, km: near ? km(near, { lat: +r.lat, lng: +r.lon }) : 0 });
+    });
+    return out.sort((a, b) => (osmRank(a.r) >= 2) - (osmRank(b.r) >= 2) || a.i - b.i);
+  }
+  // Nominatim-lookup for ett valgt treff (extratags: nettside, åpningstider, Wikidata)
+  function osmLookupId(r) {
+    const t = { node: 'N', way: 'W', relation: 'R' }[r && r.osm_type];
+    return t && r.osm_id ? `${t}${r.osm_id}` : '';
+  }
+
+  // Avtaler og idéer i planen som passer med det man skriver. Tåler skrivefeil: én bokstav i ord på
+  // 4 bokstaver, to fra 5 («carlo» finner «Kahlo»). Alle ordene må passe.
+  function editDist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let low = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < low) low = cur[j];
+      }
+      if (low > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function wordHit(w, words) {
+    const max = w.length >= 5 ? 2 : w.length === 4 ? 1 : 0;
+    return words.some((h) => h.startsWith(w) || (max && (editDist(w, h, max) <= max || editDist(w, h.slice(0, w.length), max) <= max)));
+  }
+  function planMatches(items, q, max) {
+    const qs = fold(q).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 2);
+    if (!qs.length) return [];
+    return (items || []).filter((it) => it && it.type !== 'oppgave' && it.title).map((it) => {
+      const tw = fold(it.title).split(/[^a-z0-9ñ]+/).filter(Boolean);
+      const pw = fold(it.place).split(/[^a-z0-9ñ]+/).filter(Boolean);
+      if (!qs.every((w) => wordHit(w, tw) || wordHit(w, pw))) return null;
+      const exact = qs.every((w) => tw.some((h) => h.startsWith(w)));
+      return { it, score: exact ? 0 : qs.every((w) => wordHit(w, tw)) ? 1 : 2 };
+    }).filter(Boolean).sort((a, b) => a.score - b.score || String(a.it.title).localeCompare(String(b.it.title), 'nb'))
+      .slice(0, max || 3).map((x) => x.it);
+  }
+
   // Kort beskrivelse fra Wikipedia: første setning eller to, maks ca. 280 tegn, uten telefonnumre.
   function shortExtract(s) {
     const t = str(s).replace(/\s+/g, ' ');
@@ -741,5 +829,6 @@
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,
     ITEM_FIELDS, APP_TYPES, APP_STATUSES, EMAIL_RE, PHONE_RE, isPlanned, isAppEditable, slug, newId, makeAppItem, checkAppItem,
     applyOp, planText, osmKind, typeFromOsm, osmRank, osmName, osmCity, osmPlace, openingHoursNo, httpsUrl, ideaFromOsm, shortExtract,
+    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches,
   };
 });

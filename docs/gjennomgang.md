@@ -373,6 +373,20 @@ Hele appen er testet fra ende til ende med Playwright og Chromium, lokalt og på
 
 Begge bør fylles inn hvis bekreftelsene har dem.
 
+## 13. Forslag mens man skriver (16.12.2026, v12)
+
+- **Forslag i stedssøket** under «Ny idé»: etter tre bokstaver kommer en liste under feltet som oppdateres mens man skriver. Et trykk på et forslag gjør det samme som et treff fra «Søk» (kategori fra OSM-taggene, adresse, kartpunkt, Wikipedia).
+- **Photon** (`photon.komoot.io`) gir forslagene. Nominatims bruksregler forbyr søk mens man skriver, og Nominatim tåler ikke skrivefeil («Frida Carlo» ga ingen treff). Photon gjør begge deler.
+  - Begrenset til Mexico (`bbox`), vektet mot byen som er valgt under «Nær».
+  - Venter 300 ms etter siste tastetrykk, og forrige forespørsel avbrytes. Svarene huskes mens arket er åpent, så sletting og skriving på nytt ikke gir nye kall.
+  - Ingen nøkkel og ingen kostnad. Service workeren lagrer ikke svarene (alt fra andre verter går rett til nettet).
+- **Fra planen:** idéer og avtaler som passer med det man skriver (fra to bokstaver, tåler skrivefeil), står øverst med merket «I planen». Trykk på et viser kortet i idélista eller tidslinjen. Et Photon-forslag som er samme sted, vises ikke to ganger.
+- **Detaljer etter valget:** når man velger et Photon-forslag, gjør appen ett oppslag i Nominatim (`/lookup`) for nettside, åpningstider og Wikidata. Bare felt brukeren ikke har rørt, fylles inn. Telefonnumre tas fortsatt aldri med.
+- **Reserve:** «Søk»/Enter bruker Nominatim som før. Finner Nominatim ingenting (eller feiler) og Photon hadde forslag, vises forslagene som treff. Virker ikke Photon, står det «Forslagene virker ikke akkurat nå. Trykk «Søk».»
+- **Tilgjengelighet:** feltet er en `combobox` med `listbox`. Pil opp/ned flytter, Enter velger, Esc lukker lista (et nytt Esc lukker arket). Hvert forslag er minst 48 px høyt.
+- **Testet:** `scripts/test.js` har nye tester for Photon-svaret og treff i planen. Playwright (iPhone 13, lyst og mørkt tema) mot en falsk Photon og falsk Nominatim: ingen kall før tre bokstaver, ett kall for «Frida Carlo» skrevet fort, tastatur, valg av forslag med oppslag, valg av idé fra planen, Photon nede, og reserve når Nominatim ikke finner noe. Ingen feil i konsollen.
+- **Ikke testet:** ekte Photon. Miljøet her slipper ikke gjennom `photon.komoot.io`, så svarformatet er laget etter Photons dokumentasjon. Bør prøves på telefonen.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

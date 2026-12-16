@@ -19,8 +19,8 @@ Da åpnes den som en vanlig app, og planen virker også uten dekning.
 
 Under fanen **Idéer** samler dere steder og ting dere har lyst til, uten booking og uten fast tid.
 
-1. Trykk **Ny idé** og skriv navnet, f.eks. «Hierve el Agua» eller «Museo Frida Kahlo». Velg byen det er nær, og trykk **Søk**.
-2. Velg riktig treff. Appen fyller inn adresse, kartpunkt, lenke, kategori og en kort beskrivelse (fra OpenStreetMap og Wikipedia). Rett det som er feil, og skriv gjerne et eget notat.
+1. Trykk **Ny idé** og begynn å skrive navnet, f.eks. «Hierve el Agua» eller «Museo Frida Kahlo». Velg byen det er nær. Etter tre bokstaver kommer det forslag under feltet, og de tåler skrivefeil («Frida Carlo» går fint). Det som allerede ligger i planen, står øverst med merket «I planen». Finner du det ikke i forslagene, trykk **Søk**.
+2. Velg riktig forslag eller treff. Appen fyller inn adresse, kartpunkt, lenke, kategori og en kort beskrivelse (fra OpenStreetMap og Wikipedia). Rett det som er feil, og skriv gjerne et eget notat.
 3. Trykk **Lagre idé**. Idéen vises med en gang på telefonen din, i lista og som et hult punkt på kartet. Det tar 1–2 minutter før de andre ser den.
 4. Når dere bestemmer dere: trykk **Legg i tidslinjen** på idékortet og velg dag og klokkeslett. Da står den i tidslinjen som «Planlagt».
 5. Åpne kortet for å **endre**, flytte det **tilbake til idélista** eller **slette** det.
@@ -113,7 +113,7 @@ Kartet trenger WebGL, som alle nyere telefoner har. Uten kart vises tidslinjen l
 ## For de som vil se under panseret
 
 - Ren HTML, CSS og JavaScript uten byggesteg. All data ligger i `data/plan.json`.
-- Idéer fra appen lagres med GitHub sitt REST API (contents-endepunktet, med sha så ingen endringer overskrives). Stedsøk: OpenStreetMap Nominatim. Beskrivelser: Wikipedia/Wikidata.
+- Idéer fra appen lagres med GitHub sitt REST API (contents-endepunktet, med sha så ingen endringer overskrives). Stedsøk: Photon (komoot) for forslag mens man skriver, OpenStreetMap Nominatim for «Søk» og detaljer om det valgte stedet. Beskrivelser: Wikipedia/Wikidata.
 - Claude følger instruksene i [CLAUDE.md](CLAUDE.md) når den legger inn bookinger (felter, regler, koordinater).
 - Publiseres med GitHub Pages fra `main`. En GitHub Action validerer planen og lager ruter, klimadata og kalender på nytt.
 - Test lokalt: `python3 -m http.server 8000`, åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var den dagen.
