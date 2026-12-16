@@ -47,7 +47,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 
 ## Regler for alle sesjoner
 
-- **Bare mobil (Ben 16.12.):** Appen brukes bare på telefon (iPhone). Ikke bruk tid på å gjøre den fin på PC. Test og design for 360–430 px. PC skal bare virke (ingenting skal knekke, ingen vannrett rulling), uten egen design, ekstra layout eller skjermbilder i bred modus.
+- **Bare mobil (Ben 16.12.):** Appen brukes bare på telefon (iPhone). Ikke bruk tid på å gjøre den fin på PC. Test og design for 360–430 px. Begge bruker iPhone (Safari/WebKit, hjemskjerm-app): test med Playwright WebKit hvis det er tilgjengelig (ellers Chromium med iPhone-emulering), og tenk på iOS-ting: safe-area (hakk og hjemmelinje), 100svh/dvh, input-zoom (skrift i felt minst 16 px), -webkit-prefikser, localStorage per hjemskjerm-app, ingen hover. PC skal bare virke (ingenting skal knekke, ingen vannrett rulling), uten egen design, ekstra layout eller skjermbilder i bred modus.
 
 1. **Bare én sesjon endrer appen om gangen** (kode og utseende). Bookinger i `data/plan.json` kan legges inn parallelt, med `git pull --rebase` før push.
 2. Push rett til `main`. Det er den avtalte flyten.
