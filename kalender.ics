@@ -383,4 +383,19 @@ DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1189\n\
  xico-tur/#fly-kl1189
 URL:https://b1lars1.github.io/mexico-tur/#fly-kl1189
 END:VEVENT
+BEGIN:VEVENT
+UID:ide-criollo-oaxaca@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Middag på Criollo
+DTSTART;TZID=America/Mexico_City:20270301T193000
+DURATION:PT2H
+LOCATION:Calzada Francisco I. Madero 129\, Centro\, Oaxaca
+GEO:17.06434;-96.73388
+DESCRIPTION:Ref. 104833\n\nOpenTable\, bord for 2 i baren (bar-plass)\, i M
+ aris navn.\nBordet holdes i 10 minutter\, ring hvis dere blir forsinket.\n
+ Tips fra Stine: God mat\, samme eier som Pujol i Mexico by\, men litt rime
+ ligere. High end meksikansk. (MÅ kjøpe dette)\n\nhttps://b1lars1.github.
+ io/mexico-tur/#ide-criollo-oaxaca
+URL:https://b1lars1.github.io/mexico-tur/#ide-criollo-oaxaca
+END:VEVENT
 END:VCALENDAR

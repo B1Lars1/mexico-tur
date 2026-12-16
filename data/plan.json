@@ -1230,19 +1230,19 @@
     {
       "id": "ide-criollo-oaxaca",
       "type": "restaurant",
-      "status": "ide",
-      "title": "Criollo",
-      "date": "",
-      "time": "",
+      "status": "booket",
+      "title": "Middag på Criollo",
+      "date": "2027-03-01",
+      "time": "19:30",
       "end": "",
       "endTime": "",
       "place": "Calzada Francisco I. Madero 129, Centro, Oaxaca",
       "lat": 17.06434,
       "lng": -96.73388,
-      "ref": "",
+      "ref": "104833",
       "url": "https://guide.michelin.com/mx/es/oaxaca/oaxaca-de-juarez_2056768/restaurante/criollo",
       "cost": "",
-      "note": "Tips fra Stine: God mat, samme eier som Pujol i Mexico by, men litt rimeligere. High end meksikansk. (MÅ kjøpe dette)"
+      "note": "OpenTable, bord for 2 i baren (bar-plass), i Maris navn.\nBordet holdes i 10 minutter, ring hvis dere blir forsinket.\nTips fra Stine: God mat, samme eier som Pujol i Mexico by, men litt rimeligere. High end meksikansk. (MÅ kjøpe dette)"
     },
     {
       "id": "ide-chocolate-mayordomo",
