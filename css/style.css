@@ -107,6 +107,7 @@ body {
 body.no-scroll { overflow: hidden; }
 a { color: var(--link); text-underline-offset: 2px; }
 button { font: inherit; color: inherit; }
+input, textarea, select { font-size: 16px; } /* iOS: under 16 px zoomer Safari inn på feltet */
 [hidden] { display: none !important; }
 .ico { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; vertical-align: -.2em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
@@ -544,7 +545,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .prop-done { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 650; color: var(--ok); }
 .prop-done.muted { color: var(--muted); font-weight: 550; }
 .chat-form { position: sticky; bottom: var(--tabbar-h); display: flex; gap: 8px; align-items: flex-end; padding: 10px 0 4px; background: var(--bg); }
-.chat-form textarea { flex: 1; min-height: 46px; max-height: 160px; resize: none; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; line-height: 1.35; }
+.chat-form textarea { flex: 1; min-height: 46px; max-height: 160px; resize: none; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; } /* 16 px: ellers zoomer Safari */
 .chat-form textarea:focus { outline: 3px solid color-mix(in srgb, var(--focus) 45%, transparent); border-color: var(--focus); }
 .chat-send { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 .chat-send .ico { width: 22px; height: 22px; }

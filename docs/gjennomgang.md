@@ -429,6 +429,7 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Mindre og tettere:** grunnstørrelse 14,5 px (fra 16), mindre overskrifter, mindre luft i kort, dager og paneler, litt lavere fanelinje. Trykkflatene er fortsatt minst 44 px; skjemafelt beholder 16 px (ellers zoomer iPhone).
 - **Kart:** ny stil i MapLibre (lyst og mørkt) og dempede fliser i reservekartet; ruta er leire, flybuene skiferblå. Markørene har tynnere ring.
 - **Statuslinja på iPhone** (hjemskjerm-app) er nå `default` i stedet for svart-gjennomsiktig, siden toppen er lys. `theme-color` følger bakgrunnen. Ikonene er beholdt.
+- **iOS (v17):** spørsmålsfeltet i Spør hadde fått 14,5 px og ville fått Safari til å zoome; alle felt er nå minst 16 px. Ingen vannrett rulling på 360, 390 og 430 px i lyst og mørkt (alle faner). WebKit finnes ikke i miljøet, så testen er Chromium med iPhone-emulering.
 - Alle farger er variabler øverst i `css/style.css` (`--leire`, `--bg`, `--t-*` osv.) og i `PAL` i `js/map.js`.
 - **Testet** (Playwright): iPhone 13, 360 px og PC 1280 px, lyst og mørkt; Plan, åpent kort, Idéer, Ny idé, Lister, Spør, Mer, Budsjett, kart lite/stort/fullskjerm, reservekartet. Kontrastskript: all tekst ≥ 4,5:1 (WCAG AA), kategorifargene ≥ 3:1 mot kortene og godt adskilt (ΔE ≥ 15 for par som vises på kartet). Ingen feil i konsollen. Før/etter: `docs/for-etter-*.webp`.
 
