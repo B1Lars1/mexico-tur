@@ -59,7 +59,7 @@
   /* Overskrifter: geometrisk modernisme (Futura/Avenir finnes på iPhone og Mac), ellers systemfont */
   --display: "Futura", "Avenir Next", "Avenir", "Century Gothic", "Trebuchet MS", system-ui, sans-serif;
   --tabbar-h: calc(62px + env(safe-area-inset-bottom));
-  --map-h: 47svh;
+  --map-h: clamp(110px, 20svh, 170px); /* lite kart (standard på mobil) */
   --left: 480px;
   color-scheme: light;
 }
@@ -170,24 +170,46 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 /* ---------- Kartet ---------- */
 .map-pane {
   position: sticky; top: 0; z-index: 20;
-  height: var(--map-h);
+  height: calc(var(--map-h) + var(--nav-h, 0px));
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .5);
   transition: height .25s ease;
 }
-body.map-big { --map-h: 64svh; }
+body.map-big { --map-h: 40svh; }
+body[data-tab="plan"] { --nav-h: 60px; } /* dagvelgeren under kartet */
 .map-box { position: relative; min-height: 0; overflow: hidden; }
 #map { position: absolute; inset: 0; }
-.map-size {
-  position: absolute; right: 10px; bottom: 10px; z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+/* Fullskjerm-knappen (øverst til høyre) og håndtaket (nederst på midten) */
+.map-fs {
+  position: absolute; right: 8px; top: 8px; z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   border-radius: 14px; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); background: var(--glass); color: var(--text);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); cursor: pointer;
 }
-.map-size .ico { width: 24px; height: 24px; }
-.map-size .ico-shrink, body.map-big .map-size .ico-grow { display: none; }
-body.map-big .map-size .ico-shrink { display: block; }
+.map-fs .ico { width: 22px; height: 22px; }
+.map-fs .ico-close, body.map-full .map-fs .ico-open { display: none; }
+body.map-full .map-fs .ico-close { display: block; }
+.map-handle {
+  position: absolute; left: 50%; bottom: 0; z-index: 4; transform: translateX(-50%);
+  display: grid; place-items: end center; width: 72px; height: 44px; padding: 0 0 4px; border: 0; background: none; color: var(--text);
+  cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.map-handle .grip {
+  display: grid; place-items: center; width: 44px; height: 22px; border-radius: 11px;
+  background: var(--glass); border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.map-handle .ico { width: 20px; height: 20px; transition: transform .25s ease; }
+body.map-big .map-handle .ico { transform: rotate(180deg); }
+.map-handle:focus-visible { outline: none; }
+.map-handle:focus-visible .grip, .map-fs:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.map-pane.is-dragging { transition: none; }
+/* Fullskjerm: kartet legges over alt. Ruta beholder høyden sin, så lista bak ikke flytter seg. */
+body.map-full .map-pane { z-index: 3000; }
+body.map-full .map-box { position: fixed; inset: 0; z-index: 3000; background: var(--surface-2); }
+body.map-full .map-handle { display: none; }
+body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; }
 .map-error { padding: 20px; color: var(--muted); }
 .map-caption {
   position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 70px);
@@ -229,13 +251,17 @@ body.map-big .map-size .ico-shrink { display: block; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); } }
 .maplibregl-ctrl-attrib { font-size: 10px; background: var(--glass) !important; color: var(--muted); }
 .maplibregl-ctrl-attrib a { color: var(--muted) !important; }
-.maplibregl-ctrl-bottom-right { bottom: 0; right: 58px; }
+.maplibregl-ctrl-bottom-right { bottom: 0; right: 0; }
 .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0 0 14px !important; }
 .leaflet-control-attribution { font-size: 10px; }
 /* Mobil: man kniper for å zoome, så zoom- og kompassknappene tas bort */
 @media (max-width: 959px) {
   .maplibregl-ctrl-top-right .maplibregl-ctrl-group, .map-lite .leaflet-control-zoom { display: none; }
-  .map-lite .leaflet-bottom.leaflet-right { right: 58px; }
+  body.map-full .map-caption { top: calc(10px + env(safe-area-inset-top)); }
+  /* Lite kart: tekstboksen på én linje, så kartet får plass */
+  body:not(.map-big):not(.map-full) .map-caption { top: 6px; left: 6px; padding: 4px 10px 5px; border-radius: 11px; max-width: calc(100% - 64px); }
+  body:not(.map-big):not(.map-full) .map-caption span { display: none; }
+  body:not(.map-big):not(.map-full) .map-fs { top: 4px; right: 4px; }
 }
 .maplibregl-ctrl-attrib-button { background-color: var(--glass) !important; }
 
@@ -779,8 +805,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .hero { grid-column: 1; grid-row: 1; }
   .list { grid-column: 1; grid-row: 2; max-width: none; margin: 0; padding: 0 18px calc(var(--tabbar-h) + 24px); }
   .ideas { grid-row: 1 / span 2; padding-top: 18px; }
-  body.map-big { --map-h: 100dvh; }
-  .map-size { display: none; }
+  .map-handle { display: none; }
   .sheet { place-items: center; }
   .sheet-panel { width: min(560px, 92vw); border-radius: 22px; max-height: 86vh; }
   .toast { left: calc(var(--left) / 2); bottom: 80px; }
@@ -788,7 +813,8 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .map-box { grid-row: 2; }
   .day-nav { grid-row: 1; border-top: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
   .map-caption { top: auto; bottom: 30px; left: 14px; }
-  .maplibregl-ctrl-top-right { top: 10px; right: 8px; }
+  .maplibregl-ctrl-top-right { top: 58px; right: 8px; }
+  .map-lite .leaflet-top.leaflet-right { top: 48px; }
   .maplibregl-ctrl-bottom-right { bottom: 0; right: 0; }
   .tabbar { right: auto; width: var(--left); height: 64px; padding-bottom: 0; border-right: 1px solid var(--border); }
   .tabbar button { font-size: .74rem; }
@@ -799,7 +825,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 @media (min-width: 1280px) { :root { --left: 540px; } }
 
 /* Lav skjerm (mobil liggende): mindre kart */
-@media (max-height: 560px) and (max-width: 959px) { :root { --map-h: 56svh; } body.map-big { --map-h: 80svh; } .hero-in { padding-bottom: 12px; } }
+@media (max-height: 560px) and (max-width: 959px) { body.map-big { --map-h: 48svh; } .hero-in { padding-bottom: 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

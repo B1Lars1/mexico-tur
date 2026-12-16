@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 13; // samme som ?v= i index.html
+  const ASSET_V = 14; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -642,7 +642,9 @@
     }
   }
   // Hvor toppen av et kort skal ligge etter et hopp: rett under kartet (mobil) eller litt ned (PC)
-  const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : $('map-pane').offsetHeight + 14);
+  // Kartets høyde i lista (i fullskjerm: høyden det har når det ligger i lista)
+  const paneH = () => (state.dockH && document.body.classList.contains('map-full') ? state.dockH : $('map-pane').offsetHeight);
+  const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : paneH() + 14);
   function scrollToEl(el, smooth) {
     const y = el.getBoundingClientRect().top + window.scrollY - landingY();
     window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduced() ? 'smooth' : 'auto' });
@@ -658,9 +660,9 @@
   function focusLine() {
     // Linjen i vinduet som avgjør hvilket kort som er «i fokus»
     if (isWide()) return Math.round(window.innerHeight * 0.32);
-    const mp = $('map-pane').getBoundingClientRect();
+    const bottom = $('map-pane').getBoundingClientRect().top + paneH();
     const tabs = $('tabbar').getBoundingClientRect().height || 0;
-    return Math.round(mp.bottom + (window.innerHeight - tabs - mp.bottom) * 0.28);
+    return Math.round(bottom + (window.innerHeight - tabs - bottom) * 0.28);
   }
   let io = null, focusTimer = 0;
   function observeFocus() {
@@ -676,6 +678,8 @@
   }
   function pickFocus() {
     if (state.tab !== 'plan' && state.tab !== 'ideer') return;
+    // Rett etter at kartet har byttet størrelse: behold det man så på
+    if (state.focusEl && performance.now() < (state.holdFocus || 0)) return;
     const y = focusLine();
     // Øverst på siden: hele turen (idélista: alle idéene)
     const hero = $('hero').getBoundingClientRect();
@@ -770,8 +774,9 @@
       dark: isDark(),
       onMarker: (key) => {
         const id = key.startsWith('flyplass-') ? null : key;
-        const card2 = id && document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`);
-        if (card2) scrollToEl(card2, true);
+        const card2 = id && document.querySelector(`${state.tab === 'ideer' ? '#ideas' : '#timeline'} .card[data-id="${CSS.escape(id)}"]`);
+        // I fullskjerm blas lista bak kartet med en gang, så kartet går rett til stedet
+        if (card2) scrollToEl(card2, !document.body.classList.contains('map-full'));
       },
     };
     try {
@@ -2196,7 +2201,8 @@
       const ic = t.closest('[data-idea-cat]');
       if (ic) { store.set(KEY.ideaCat, ic.dataset.ideaCat); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
       if (t.closest('#idea-locate')) { locate(); return; }
-      if (t.closest('#map-size')) { setBigMap(!document.body.classList.contains('map-big')); return; }
+      if (t.closest('#map-handle')) { if (!drag.moved) setBigMap(!document.body.classList.contains('map-big')); drag.moved = false; return; }
+      if (t.closest('#map-full')) { setFullMap(!document.body.classList.contains('map-full')); return; }
       // Spør
       const ca = t.closest('[data-chat-ask]'); if (ca) { chatAsk(ca.dataset.chatAsk); return; }
       if (t.closest('[data-chat-retry]')) { if (chat.busy) return; if (chat.failedAt != null) chat.view.length = chat.failedAt; chatAsk(chat.last); return; }
@@ -2260,6 +2266,7 @@
       }
       if (e.target && e.target.id === 'chat-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); return; }
       if (e.key === 'Escape' && !$('driver').hidden) { closeDriver(); return; }
+      if (e.key === 'Escape' && document.body.classList.contains('map-full') && $('sheet').hidden) { setFullMap(false); return; }
       if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card[data-view]')) {
         e.preventDefault();
@@ -2343,6 +2350,10 @@
       }
     });
     window.addEventListener('scroll', scheduleFocus, { passive: true });
+    bindMapHandle();
+    // Tilbake-knappen (Android) lukker fullskjermkartet
+    window.addEventListener('popstate', () => { if (document.body.classList.contains('map-full')) setFullMap(false, true); });
+    $('map-pane').addEventListener('transitionend', (e) => { if (e.target === $('map-pane') && e.propertyName === 'height') mapSized(); });
     let rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { observeFocus(); if (state.map) state.map.resize(); scheduleFocus(); }, 200); });
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -2374,7 +2385,7 @@
   async function start() {
     applyTheme();
     bind();
-    if (store.get(KEY.bigMap, false)) setBigMap(true);
+    syncMapButtons();
     let plan, airports, routes, klima;
     try {
       [plan, airports, routes, klima] = await Promise.all([
@@ -2426,16 +2437,95 @@
     refreshFromGitHub(true);
   }
 
-  // Større kart (huskes på telefonen)
-  function setBigMap(on) {
-    document.body.classList.toggle('map-big', on);
-    const b = $('map-size');
-    b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-label', on ? 'Mindre kart' : 'Større kart');
-    store.set(KEY.bigMap, on);
+  // ---------- Kartstørrelse på mobil: lite (standard), stort, fullskjerm ----------
+  // Lite/stort huskes på telefonen. Fullskjerm legges over alt og lukkes med ✕, Esc eller tilbake-knappen.
+  const drag = { id: null, y0: 0, h0: 0, moved: false, raf: 0 };
+  function syncMapButtons() {
+    const big = document.body.classList.contains('map-big'), full = document.body.classList.contains('map-full');
+    const h = $('map-handle'), f = $('map-full');
+    h.setAttribute('aria-expanded', String(big));
+    h.setAttribute('aria-label', big ? 'Mindre kart' : 'Større kart');
+    f.setAttribute('aria-expanded', String(full));
+    f.setAttribute('aria-label', full ? 'Lukk fullskjermkartet' : 'Vis kartet i fullskjerm');
+  }
+  // Etter at kartet har fått ny størrelse: tegn det på nytt og vis det samme stedet med riktig utsnitt
+  let sizedTimer = 0;
+  function mapSized() {
+    clearTimeout(sizedTimer);
     if (state.map) state.map.resize();
+    state.holdFocus = Math.max(state.holdFocus || 0, performance.now() + 300);
     observeFocus();
     if (state.map && state.map.view) { const v = state.map.view; state.map.show({ ...v, _r: Date.now() }); }
+  }
+  function setBigMap(on) {
+    $('map-pane').style.height = '';
+    state.holdFocus = performance.now() + 900;
+    document.body.classList.toggle('map-big', on);
+    syncMapButtons();
+    store.set(KEY.bigMap, on);
+    // MapLibre følger størrelsen selv underveis (reservekartet får hjelp); utsnittet settes når overgangen er ferdig
+    clearTimeout(sizedTimer);
+    sizedTimer = setTimeout(mapSized, reduced() ? 0 : 400);
+    if (state.map && state.map.lite && !reduced()) {
+      const t0 = performance.now();
+      const step = (now) => { state.map.resize(); if (now - t0 < 300) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+  }
+  function setFullMap(on, fromHistory) {
+    const body = document.body;
+    if (on === body.classList.contains('map-full')) return;
+    state.holdFocus = performance.now() + 600;
+    if (on) {
+      state.dockH = $('map-pane').offsetHeight;
+      body.classList.add('map-full');
+      // Alt bak kartet er utenfor rekkevidde for tastatur og skjermleser mens det er åpent
+      document.querySelectorAll('#hero, #view-plan > .list, #day-nav, #tabbar, .skip').forEach((el) => { el.inert = true; });
+      if (!fromHistory) history.pushState({ mapFull: true }, '');
+      $('map-full').focus();
+    } else {
+      body.classList.remove('map-full');
+      document.querySelectorAll('[inert]').forEach((el) => { el.inert = false; });
+      if (!fromHistory && history.state && history.state.mapFull) history.back();
+      $('map-full').focus();
+    }
+    syncMapButtons();
+    mapSized();
+  }
+  // Dra i håndtaket: ned = større, opp = mindre. Kartet følger fingeren og legger seg i nærmeste størrelse.
+  function bindMapHandle() {
+    const h = $('map-handle'), pane = $('map-pane');
+    h.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      drag.id = e.pointerId; drag.y0 = e.clientY; drag.h0 = pane.offsetHeight; drag.moved = false;
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.y0;
+      if (!drag.moved && Math.abs(dy) < 8) return;
+      drag.moved = true;
+      pane.classList.add('is-dragging');
+      const max = Math.round(window.innerHeight * 0.75);
+      pane.style.height = `${Math.max(90, Math.min(max, drag.h0 + dy))}px`;
+      if (!drag.raf) drag.raf = requestAnimationFrame(() => { drag.raf = 0; if (state.map && state.map.lite) state.map.resize(); });
+    });
+    const end = (e) => {
+      if (e.pointerId !== drag.id) return;
+      drag.id = null;
+      if (!drag.moved) return;
+      const dy = e.clientY - drag.y0;
+      const big = document.body.classList.contains('map-big');
+      pane.classList.remove('is-dragging');
+      // Ruta animeres fra der fingeren slapp til riktig størrelse
+      void pane.offsetHeight;
+      const want = Math.abs(dy) < 24 ? big : dy > 0;
+      setBigMap(want);
+      // Klikket som kommer etter at man slipper, skal ikke bytte størrelse igjen
+      setTimeout(() => { drag.moved = false; }, 400);
+    };
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

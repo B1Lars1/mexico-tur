@@ -399,6 +399,16 @@ Begge bør fylles inn hvis bekreftelsene har dem.
 - **Testet:** `scripts/test.js` har nye tester for forslagene (alle regler over), historikken, forespørselen, kostnaden og feilmeldingene. Playwright (390 × 844 og 1280 × 800, lyst og mørkt tema) mot falsk Claude API (inkludert `tool_use`, tenkeblokker og feilkoder), falsk GitHub og falsk Photon: nøkkel (feil format, feil nøkkel, riktig), søk → forslag → Lagre (riktig element på GitHub), endring av hotell nektes, sletting med bekreftelse, alle feilmeldinger, Prøv igjen, Stopp, modellvalg og fjerning av nøkkelen. Ingen feil i konsollen.
 - **Ikke testet:** det ekte API-et. Miljøet her slipper ikke gjennom `api.anthropic.com`. Ben må prøve på telefonen: legge inn nøkkelen, et par spørsmål, ett forslag som lagres, og se at prisen per svar er rimelig (og at `cache_read_input_tokens` gjør spørsmål nr. 2 billigere).
 
+## 15. Kart i tre størrelser på mobil (16.12.2026, v14)
+
+Ben syntes kartet tok for mye plass på telefonen; Mari vil ha det ryddig.
+- **Lite (standard):** kartet er en stripe på `clamp(110px, 20svh, 170px)` (pluss dagvelgeren på Plan). Følger fortsatt kortet man ser på. Tekstboksen er én linje, og utsnittet (`framePad` i `map.js`, brukt av både MapLibre og reservekartet) regner kantavstanden ut fra høyden og hvor tekstboksen er, så markørene ikke havner under den.
+- **Stort:** ca. 40 % av skjermen (som før). Byttes med håndtaket nederst på midten av kartet (trykk, Enter/mellomrom, eller dra: ned = større, opp = mindre). Kartet følger fingeren og legger seg i nærmeste størrelse. Panorering og trykk på kartet bytter aldri størrelse. Valget huskes i `mexico-tur:stort-kart` og settes før første tegning (ingen hopp).
+- **Fullskjerm:** knappen oppe til høyre legger kartet over alt (`position: fixed` på `.map-box`; ruta beholder høyden, så lista bak ikke flytter seg). Lukkes med ✕, Esc eller tilbake-knappen (et `history.pushState`). Resten av siden er `inert` så lenge. Trykk på en markør blar lista bak til kortet, så kartet viser det; når man lukker, står lista der. Finnes også på PC.
+- **Jevne overganger:** høyden animeres i 0,25 s (av ved redusert bevegelse). MapLibre følger størrelsen selv; reservekartet får `invalidateSize` hver ramme under overgangen. Når overgangen er ferdig, settes utsnittet på nytt, og kortet i fokus beholdes (det byttes ikke bare fordi kartet ble større).
+- **Tilgjengelighet:** begge er ekte knapper med `aria-label` og `aria-expanded`, trykkflate minst 44 px, synlig fokusring.
+- **Testet** (Playwright): iPhone 13 og 360 px i lyst og mørkt tema, PC 1280 px, liggende telefon med redusert bevegelse; alle tre størrelser, bytte fram og tilbake mens man blar, dra med finger (opp og ned), tastatur, fullskjerm åpne/lukke med ✕, Esc og tilbake, markør i fullskjerm, Idéer-fanen, reservekartet uten WebGL (mobil og PC), og at valget huskes etter ny lasting. Ingen feil i konsollen.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

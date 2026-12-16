@@ -263,16 +263,7 @@
     }
 
     // ---------- Kamera ----------
-    function pad() {
-      const r = el.getBoundingClientRect();
-      const small = r.width < 640;
-      // Dagvelgeren ligger utenfor kartet. Mobil: tekstboksen øverst, ingen zoomknapper.
-      // PC: tekstboksen nederst til venstre og zoomknappene oppe til høyre.
-      // Minst en markørbredde (aktiv markør er ca. 40 px) inn fra kanten, så ingen kuttes.
-      const top = small ? 86 : 44, bottom = small ? 44 : 84;
-      const side = Math.min(64, Math.max(44, r.width * 0.07));
-      return { top, bottom, left: side, right: small ? side : side + 40 };
-    }
+    function pad() { return framePad(el); }
     function camera(coords, opt) {
       const p = opt || {};
       if (!coords.length) return;
@@ -452,6 +443,27 @@
     return { map, setData, show, setTheme, resize: () => map.resize(), get view() { return st.view; } };
   }
 
+  // Kantavstand for utsnittet. Tar hensyn til tekstboksen (øverst på mobil, nederst på PC),
+  // håndtaket nederst og høyden: det lille kartet på mobil er bare ca. 130 px høyt.
+  // Minst en halv markør (aktiv markør er ca. 40 px) inn fra kanten, så ingen kuttes.
+  function framePad(el) {
+    const r = el.getBoundingClientRect();
+    const small = r.width < 640, low = r.height < 260;
+    const capEl = el.parentNode && el.parentNode.querySelector('.map-caption');
+    const cap = capEl && capEl.textContent.trim() ? capEl.getBoundingClientRect() : null;
+    const capTop = cap && cap.height && cap.top - r.top < r.height / 2;
+    let top = small ? (low ? 26 : 44) : 44, bottom = small ? (low ? 26 : 44) : 84;
+    if (cap && cap.height) {
+      if (capTop) top = Math.max(top, Math.round(cap.bottom - r.top + (low ? 18 : 22)));
+      else bottom = Math.max(bottom, Math.round(r.bottom - cap.top + 22));
+    }
+    // Aldri mer kant enn at det blir minst 40 % igjen til innholdet
+    const room = r.height * 0.6;
+    if (top + bottom > room) { const k = room / (top + bottom); top = Math.round(top * k); bottom = Math.round(bottom * k); }
+    const side = small ? (low ? 32 : 44) : Math.min(64, Math.max(44, r.width * 0.07));
+    return { top, bottom, left: side, right: small ? side : side + 40 };
+  }
+
   // Fliser som trengs for bruk uten nett: oversikt over reisen og gatenivå rundt hvert sted.
   function tileList(model) {
     const tiles = new Set();
@@ -487,5 +499,5 @@
     return [...tiles];
   }
 
-  window.TripMap = { create, tileList, style, OFM };
+  window.TripMap = { create, tileList, style, OFM, framePad };
 })();

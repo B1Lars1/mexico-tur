@@ -121,7 +121,7 @@ Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
 
 Fem faner nederst:
 
-- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med neste avtale øverst. Trykk på et kort for detaljer: adresse, «Dra senest», notat, pris, klokka i Norge og knapper (kart, sjåfør, nettside). Knappen nede til høyre på kartet gjør kartet større.
+- **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med neste avtale øverst. Trykk på et kort for detaljer: adresse, «Dra senest», notat, pris, klokka i Norge og knapper (kart, sjåfør, nettside). Kartet er en smal stripe øverst. Trykk på (eller dra i) det lille håndtaket nederst på kartet for å gjøre det større eller mindre; telefonen husker valget. Knappen oppe til høyre viser kartet i fullskjerm, og ✕ (eller tilbake) lukker det.
 - **Idéer:** idélista med kart og én fane per kategori (Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet). Under turen står det nærmeste først. Se «Idéer rett i appen».
 - **Lister:** huskelista (frister som blir røde når de nærmer seg) og pakkelista. Avkryssing lagres bare på din telefon.
 - **Spør:** still spørsmål om turen til Claude, og få forslag til endringer i idéene. Se «Spør Claude».

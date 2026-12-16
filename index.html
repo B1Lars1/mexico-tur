@@ -16,13 +16,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
   <script>
     // Tema før første tegning, så det ikke blinker
     try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
 </head>
 <body data-tab="plan">
+  <script>
+    // Kartstørrelsen (lite/stort) før første tegning, så kartet ikke hopper
+    try { if (JSON.parse(localStorage.getItem('mexico-tur:stort-kart') || 'false')) document.body.classList.add('map-big'); } catch (e) {}
+  </script>
   <a class="skip" href="#timeline">Hopp til tidslinjen</a>
 
   <main id="main">
@@ -44,9 +48,12 @@
         <div class="map-box">
           <div id="map" role="region" aria-label="Kart. Følger det du ser på i lista."></div>
           <div id="map-caption" class="map-caption" aria-live="polite"></div>
-          <button type="button" id="map-size" class="map-size" aria-pressed="false" aria-label="Større kart">
-            <svg class="ico ico-grow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            <svg class="ico ico-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+          <button type="button" id="map-full" class="map-fs" aria-expanded="false" aria-label="Vis kartet i fullskjerm">
+            <svg class="ico ico-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            <svg class="ico ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+          <button type="button" id="map-handle" class="map-handle" aria-expanded="false" aria-controls="map-pane" aria-label="Større kart">
+            <span class="grip" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></span>
           </button>
         </div>
         <nav id="day-nav" class="day-nav" aria-label="Gå til dag" hidden></nav>
@@ -111,10 +118,10 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
-  <script src="js/core.js?v=13" defer></script>
-  <script src="js/github.js?v=13" defer></script>
-  <script src="js/agent.js?v=13" defer></script>
-  <script src="js/map.js?v=13" defer></script>
-  <script src="js/app.js?v=13" defer></script>
+  <script src="js/core.js?v=14" defer></script>
+  <script src="js/github.js?v=14" defer></script>
+  <script src="js/agent.js?v=14" defer></script>
+  <script src="js/map.js?v=14" defer></script>
+  <script src="js/app.js?v=14" defer></script>
 </body>
 </html>

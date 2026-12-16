@@ -92,8 +92,9 @@
     }
 
     function pad() {
-      const small = el.getBoundingClientRect().width < 640;
-      return { paddingTopLeft: [small ? 44 : 50, small ? 86 : 44], paddingBottomRight: [small ? 44 : 90, small ? 44 : 84] };
+      // Samme kantavstand som hovedkartet (tar hensyn til tekstboksen, håndtaket og lav høyde)
+      const p = window.TripMap && TripMap.framePad ? TripMap.framePad(el) : { top: 44, bottom: 44, left: 44, right: 44 };
+      return { paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom] };
     }
     function fit(latlngs, maxZoom) {
       if (!latlngs.length) return;
