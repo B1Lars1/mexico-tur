@@ -75,6 +75,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: AI-agent i appen | `session_01DBhL5z7YRyRU57s6k4Cms8` | Ferdig (v13; ekte API ikke testet) | Kø punkt 1 (Opus). |
 | Mexico-tur: tips fra Stine | `session_01DBhL5ufRCF8ECKkb3ZnUuW` | Ferdig (54 idéer; ~25 omtrentlige koordinater) | ~60 tips som idéer (Sonnet). |
 | Mexico-tur: adresser og nettsider for Stines tips | `session_01DBhL5zK4j3JvFPMX1WPnDT` | Ferdig (21 rettet, 7 fortsatt usikre) | Nøyaktige adresser/url (Sonnet). |
+| Mexico-tur: kart i tre størrelser | `session_01DBhL5yEufJN5gobUkSDy5s` | I gang | Lite/stort/fullskjerm på mobil (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
