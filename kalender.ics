@@ -214,13 +214,13 @@ UID:fly-aerotucan-oax-pxm@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Aerotucán Oaxaca – Puerto Escondido
 DTSTART;TZID=America/Mexico_City:20270302T070000
-DTEND;TZID=America/Mexico_City:20270302T080000
+DTEND;TZID=America/Mexico_City:20270302T074000
 LOCATION:Oaxaca (OAX) → Puerto Escondido (PXM)
-DESCRIPTION:Ankomsttiden er ikke oppgitt.\n\n15 kg innsjekket + 5 kg håndb
- agasje per person\, overvekt 34 MXN/kg.\nVenter på svar om betaling av ek
- stra bagasje.\n\nHusk: Innsjekket bagasje maks 15 kg og håndbagasje maks 
- 5 kg per person\n\nhttps://b1lars1.github.io/mexico-tur/#fly-aerotucan-oax
- -pxm
+DESCRIPTION:15 kg innsjekket + 5 kg håndbagasje per person\, overvekt 34 M
+ XN/kg.\nLanding ca. 07:40 (anslag: flytid 35–45 min\, ikke fra bekreftel
+ sen).\nVenter på svar om betaling av ekstra bagasje.\n\nHusk: Innsjekket 
+ bagasje maks 15 kg og håndbagasje maks 5 kg per person\n\nhttps://b1lars1
+ .github.io/mexico-tur/#fly-aerotucan-oax-pxm
 URL:https://b1lars1.github.io/mexico-tur/#fly-aerotucan-oax-pxm
 END:VEVENT
 BEGIN:VEVENT
@@ -233,9 +233,11 @@ TRANSP:TRANSPARENT
 LOCATION:Av. del Morro s/n\, Los Tamarindos\, Brisas de Zicatela\, 70934 Pu
  erto Escondido\, Oaxaca
 GEO:15.84307;-97.0498
-DESCRIPTION:Innsjekk 2027-03-02. Utsjekk 2027-03-09.\n\nBooket direkte med 
- hotellet\, bekreftet på e-post 17. nov 2026.\n\nhttps://b1lars1.github.io
- /mexico-tur/#hotell-casa-joseph
+DESCRIPTION:Innsjekk 2027-03-02 kl. 15:00. Utsjekk 2027-03-09 kl. 11:00.\n\
+ nBooket direkte med hotellet\, bekreftet på e-post 17. nov 2026.\nInnsjek
+ k 15:00 og utsjekk 11:00 er vanlig tid (ikke bekreftet). Flyet lander ca. 
+ 07:40\, så spør om tidlig innsjekk eller bagasjeoppbevaring.\n\nhttps://
+ b1lars1.github.io/mexico-tur/#hotell-casa-joseph
 URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-joseph
 END:VEVENT
 BEGIN:VEVENT

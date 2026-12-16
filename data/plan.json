@@ -237,8 +237,8 @@
       "title": "Aerotucán Oaxaca – Puerto Escondido",
       "date": "2027-03-02",
       "time": "07:00",
-      "end": "",
-      "endTime": "",
+      "end": "2027-03-02",
+      "endTime": "07:40",
       "place": "Oaxaca (OAX) → Puerto Escondido (PXM)",
       "lat": 17.00082,
       "lng": -96.7219,
@@ -250,7 +250,7 @@
         "paid": true,
         "note": ""
       },
-      "note": "15 kg innsjekket + 5 kg håndbagasje per person, overvekt 34 MXN/kg.\nVenter på svar om betaling av ekstra bagasje.",
+      "note": "15 kg innsjekket + 5 kg håndbagasje per person, overvekt 34 MXN/kg.\nLanding ca. 07:40 (anslag: flytid 35–45 min, ikke fra bekreftelsen).\nVenter på svar om betaling av ekstra bagasje.",
       "pack": [
         "Innsjekket bagasje maks 15 kg og håndbagasje maks 5 kg per person"
       ]
@@ -261,9 +261,9 @@
       "status": "booket",
       "title": "Casa Joseph Zicatela",
       "date": "2027-03-02",
-      "time": "",
+      "time": "15:00",
       "end": "2027-03-09",
-      "endTime": "",
+      "endTime": "11:00",
       "place": "Av. del Morro s/n, Los Tamarindos, Brisas de Zicatela, 70934 Puerto Escondido, Oaxaca",
       "lat": 15.84307,
       "lng": -97.0498,
@@ -276,7 +276,7 @@
         "paidAmount": 33634,
         "note": ""
       },
-      "note": "Booket direkte med hotellet, bekreftet på e-post 17. nov 2026."
+      "note": "Booket direkte med hotellet, bekreftet på e-post 17. nov 2026.\nInnsjekk 15:00 og utsjekk 11:00 er vanlig tid (ikke bekreftet). Flyet lander ca. 07:40, så spør om tidlig innsjekk eller bagasjeoppbevaring."
     },
     {
       "id": "frist-avbestilling-circulo",
