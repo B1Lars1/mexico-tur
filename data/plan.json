@@ -296,6 +296,23 @@
       "note": "Gratulerer med dagen, Mari! Vi er i Puerto Escondido."
     },
     {
+      "id": "middag-atarraya-0303",
+      "type": "restaurant",
+      "status": "booket",
+      "title": "Middag på Atarraya (Maris bursdag)",
+      "date": "2027-03-03",
+      "time": "20:00",
+      "end": "",
+      "endTime": "",
+      "place": "Guerrero 633, Brisas de Zicatela, La Punta, 70934 Puerto Escondido, Oaxaca",
+      "lat": 15.83599,
+      "lng": -97.04229,
+      "ref": "",
+      "url": "https://atarrayabar.com/",
+      "cost": "",
+      "note": "Bord for 2 (CoverManager), i Maris navn.\nBordet holdes i 15 minutter etter oppsatt tid. Si fra senest 8 timer før hvis dere ikke kommer. Bordet varer ca. 2 timer.\nPunktet på kartet er gaten (Calle Guerrero), ikke nøyaktig inngang."
+    },
+    {
       "id": "frist-avbestilling-circulo",
       "type": "oppgave",
       "status": "aktiv",

@@ -252,6 +252,22 @@ DESCRIPTION:Gratulerer med dagen\, Mari! Vi er i Puerto Escondido.\n\nhttps
 URL:https://b1lars1.github.io/mexico-tur/#maris-bursdag-0303
 END:VEVENT
 BEGIN:VEVENT
+UID:middag-atarraya-0303@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Middag på Atarraya (Maris bursdag)
+DTSTART;TZID=America/Mexico_City:20270303T200000
+DURATION:PT2H
+LOCATION:Guerrero 633\, Brisas de Zicatela\, La Punta\, 70934 Puerto Escond
+ ido\, Oaxaca
+GEO:15.83599;-97.04229
+DESCRIPTION:Bord for 2 (CoverManager)\, i Maris navn.\nBordet holdes i 15 m
+ inutter etter oppsatt tid. Si fra senest 8 timer før hvis dere ikke komme
+ r. Bordet varer ca. 2 timer.\nPunktet på kartet er gaten (Calle Guerrero)
+ \, ikke nøyaktig inngang.\n\nhttps://b1lars1.github.io/mexico-tur/#middag
+ -atarraya-0303
+URL:https://b1lars1.github.io/mexico-tur/#middag-atarraya-0303
+END:VEVENT
+BEGIN:VEVENT
 UID:frist-avbestilling-circulo@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Siste dag for gratis avbestilling av Círculo Mexicano
