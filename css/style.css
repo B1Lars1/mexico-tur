@@ -125,46 +125,36 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   --danger: #8f2c22; --danger-bg: #f7e2dc;
   color: var(--text);
   background: var(--hero-bg);
-  padding-top: var(--sat-in);
 }
 :root[data-theme="dark"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] .hero { --surface: #45332a; --surface-2: #4a372d; --border: #5c4538; } }
 /* Statuslinja (iOS, black-translucent: hvit tekst) ligger alltid over en flate i toppfargen, også når man ruller og i de andre fanene */
 .sb-cover { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--hero-bg); z-index: 6500; pointer-events: none; }
-/* v23: iOS 26/27 legger en uskarp sone («scroll pocket») over toppen av hjemskjerm-apper med black-translucent,
-   ca. 40–46 pt ned forbi statuslinja. Den kan ikke slås av fra siden. Standard (html.pwa:not(.top-som-for):not(.top-uten-stripe)):
-   mer luft over tittelen, så det uskarpe bare treffer den brune flaten. Midlertidig testbryter i Mer → Nyttig («Toppvisning»). */
-:root { --sb-luft: 0px; }
-html.pwa:not(.top-som-for):not(.top-uten-stripe):not(.top-indre) { --sb-luft: 34px; }
-html.top-uten-stripe .sb-cover { display: none; }
-/* v29: «Indre rulling» (html.top-indre, testbryteren over). Dokumentet ruller ikke lenger, så WebView-ens egen rullevisning
-   (der iOS legger den uskarpe kanten) har ingenting å rulle. I stedet ruller <main>, som starter rett under statuslinja
-   (.sb-cover). Innholdet forsvinner da bak den faste brune stripen. <main> er position: absolute uten z-index, så den lager
-   ingen egen stabel (v29; v30: fixed, se under). --sat-in er toppmargen for innhold
-   i flyten (0 her, fordi <main> allerede starter under statuslinja). Rullingen styres i js/app.js (scroller()). */
-:root { --sat-in: env(safe-area-inset-top); }
-html.top-indre { --sat-in: 0px; }
-html.top-indre, html.top-indre body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* Rullingen (v29–v33): iOS 26+ legger en uskarp kant over innhold som ruller under statuslinja i dokumentets egen rullevisning.
+   Derfor ruller ikke dokumentet (html, body): det er <main> som ruller, fra rett under statuslinja (.sb-cover) og ned. Innholdet
+   forsvinner bak den faste brune stripa. Klassen rull-inne står fast på <html> (index.html). Rullingen styres i js/app.js
+   (scrollY(), scrollToY()). */
+html.rull-inne, html.rull-inne body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* v31: iOS maler bare siden innenfor layout-viewporten (793 av 852 hos Ben) når dokumentet er kortere enn skjermen, så de nederste
    59 pt ble systemgrått og kuttet fanelinja. Dokumentet er derfor like høyt som skjermen (--scr-h, satt av js/fanelinje.js på
    iPhone som hjemskjerm-app), men kan ikke rulles (overflow: hidden, og scrollY holdes på 0). Det er <main> som ruller. */
-html.top-indre, html.top-indre body { height: var(--scr-h, 100%); }
-html.top-indre body { padding-bottom: 0 !important; }
-html.top-indre #main {
+html.rull-inne, html.rull-inne body { height: var(--scr-h, 100%); }
+html.rull-inne body { padding-bottom: 0 !important; }
+html.rull-inne #main {
   position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; bottom: calc(-1 * var(--vp-fix)); min-height: 0 !important;
   overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding-bottom: var(--tabbar-h); box-sizing: border-box;
 }
-html.top-indre body.no-scroll #main { overflow-y: hidden; }
+html.rull-inne body.no-scroll #main { overflow-y: hidden; }
 /* v30: på iPhone (hjemskjerm) er bunnen av viewporten ca. 50–59 pt for høyt når dokumentet ikke kan rulle (samme iOS-feil som
-   i Spør, se js/fanelinje.js). I denne modusen måler fanelinje.js alltid avviket mot skjermhøyden og setter --vp-fix, og <main>,
+   i Spør, se js/fanelinje.js). Der måler fanelinje.js alltid avviket mot skjermhøyden og setter --vp-fix, og <main>,
    fanelinja, Spør, arket og fullskjermkartet strekkes ned så mye. <main> er position: fixed (bidrar ikke til at dokumentet
    kan rulle), og lager dermed sin egen stabel: i fullskjerm skjules fanelinja, så kartet ligger øverst. */
-html.top-indre body.map-full .tabbar { display: none; }
-html.top-indre .chat { position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--tabbar-h) - var(--vp-fix)); height: auto; }
-html.top-indre body[data-tab="sporsmal"] { padding-bottom: 0; }
-html.top-indre body.map-full .map-box { bottom: calc(-1 * var(--vp-fix)); }
-.hero-in { position: relative; z-index: 1; padding: calc(14px + var(--sb-luft)) 16px 9px; max-width: 760px; }
+html.rull-inne body.map-full .tabbar { display: none; }
+html.rull-inne .chat { position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--tabbar-h) - var(--vp-fix)); height: auto; }
+html.rull-inne body[data-tab="sporsmal"] { padding-bottom: 0; }
+html.rull-inne body.map-full .map-box { bottom: calc(-1 * var(--vp-fix)); }
+.hero-in { position: relative; z-index: 1; padding: 14px 16px 9px; max-width: 760px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hero-title { min-width: 0; }
 .clocks { display: grid; gap: 3px; justify-items: end; font-variant-numeric: tabular-nums; font-weight: 600; font-size: .8rem; flex: none; margin-top: 2px; color: var(--muted); }
@@ -198,7 +188,7 @@ html.top-indre body.map-full .map-box { bottom: calc(-1 * var(--vp-fix)); }
 
 /* ---------- Kartet ---------- */
 .map-pane {
-  position: sticky; top: var(--sat-in); z-index: 20;
+  position: sticky; top: 0; z-index: 20;
   height: calc(var(--map-h) + var(--nav-h, 0px));
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: var(--surface-2);
@@ -238,7 +228,7 @@ body.map-big .map-handle .ico { transform: rotate(180deg); }
 body.map-full .map-pane { z-index: 3000; }
 body.map-full .map-box { position: fixed; inset: 0; z-index: 3000; background: var(--surface-2); }
 body.map-full .map-handle { display: none; }
-body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top) + var(--sb-luft)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; }
+body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; border-radius: 50%; }
 .map-error { padding: 20px; color: var(--muted); }
 .map-caption {
   position: absolute; left: 10px; top: 10px; z-index: 3; max-width: calc(100% - 70px);
@@ -286,7 +276,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top) + var(--sb-luf
 /* Mobil: man kniper for å zoome, så zoom- og kompassknappene tas bort */
 @media (max-width: 959px) {
   .maplibregl-ctrl-top-right .maplibregl-ctrl-group, .map-lite .leaflet-control-zoom { display: none; }
-  body.map-full .map-caption { top: calc(10px + env(safe-area-inset-top) + var(--sb-luft)); }
+  body.map-full .map-caption { top: calc(10px + env(safe-area-inset-top)); }
   /* Lite kart: tekstboksen på én linje, så kartet får plass */
   body:not(.map-big):not(.map-full) .map-caption { top: 6px; left: 6px; padding: 4px 10px 5px; border-radius: 11px; max-width: calc(100% - 64px); }
   body:not(.map-big):not(.map-full) .map-caption span { display: none; }
@@ -547,7 +537,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top) + var(--sb-luf
 .tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--on-danger); font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
 /* ---------- Spør (AI-assistent) ---------- */
-.chat { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top) + var(--sb-luft)) 16px 0; height: calc(100dvh - var(--tabbar-h)); display: flex; flex-direction: column; }
+.chat { max-width: 720px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px 0; height: calc(100dvh - var(--tabbar-h)); display: flex; flex-direction: column; }
 /* v25: Spør har fast høyde og ruller inni samtalen, ikke i hele siden. Da kan ikke siden bli litt for høy og få fanelinja til å hoppe på iPhone. */
 html.fl-v25 body[data-tab="sporsmal"] { overflow: hidden; padding-bottom: 0; }
 /* v26: fanelinja hoppet fortsatt. Midlertidig testbryter «Fanelinja» (Mer → Nyttig), klasse på <html>, se js/fanelinje.js:
@@ -626,7 +616,7 @@ html.kb-open .chat-form { padding-bottom: 8px; }
 @media (min-width: 960px) { body[data-tab="sporsmal"] .toast { bottom: 148px; } .chat { height: calc(100dvh - 64px); } html.fl-auto .chat, html.fl-fast .chat { bottom: 64px; height: auto; } }
 
 /* ---------- Andre sider ---------- */
-.page { max-width: 720px; margin: 0 auto; padding: calc(12px + var(--sat-in) + var(--sb-luft)) 16px 26px; }
+.page { max-width: 720px; margin: 0 auto; padding: 12px 16px 26px; }
 .page-head h1 { margin: 4px 0 2px; font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; font-weight: var(--display-w); }
 .page-head p { margin: 0 0 14px; color: var(--muted); }
 .sub-h { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 650; color: var(--muted); margin: 18px 4px 6px; }
@@ -706,8 +696,7 @@ html.kb-open .chat-form { padding-bottom: 8px; }
 .credits p { font-size: .88rem; color: var(--muted); }
 
 /* ---------- Idélista (egen fane, med kartet) ---------- */
-@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: calc(8px + var(--sat-in) + var(--sb-luft)); } }
-@media (max-width: 959px) { body[data-tab="ideer"]:not(.no-idea-map) .map-pane { margin-top: var(--sat-in); } }
+@media (max-width: 959px) { body.no-idea-map[data-tab="ideer"] .map-pane { display: none; } body.no-idea-map[data-tab="ideer"] .ideas { padding-top: 8px; } }
 body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ideas), body[data-tab="ideer"] .day-nav { display: none !important; }
 .ideas { padding-top: 6px; }
 .ideas-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px 6px; }
@@ -878,7 +867,7 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .tabbar { right: auto; width: var(--left); height: 64px; padding-bottom: 0; border-right: 1px solid var(--border); }
   .tabbar button { font-size: .76rem; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) { padding-bottom: 64px; }
-  html.top-indre body:not([data-tab="plan"]):not([data-tab="ideer"]) #main { padding-bottom: 64px; }
+  html.rull-inne body:not([data-tab="plan"]):not([data-tab="ideer"]) #main { padding-bottom: 64px; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) .tabbar { width: 100%; max-width: none; padding-inline: max(0px, calc((100% - 720px) / 2)); }
   .card-body { padding: 12px 15px; }
 }

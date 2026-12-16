@@ -164,7 +164,7 @@ Miljøet `mexico-tur` i Claude Code slipper gjennom `nominatim.openstreetmap.org
 ```bash
 python3 -m http.server 8000
 ```
-Rulling i appen: bruk `scrollY()`/`scrollToY()` i `js/app.js`, ikke `window.scrollY`/`window.scrollTo` direkte. I testmodusen «Indre rulling» (Mer → Nyttig → «Toppvisning», `html.top-indre`) ruller `<main>`, ikke dokumentet.
+Rulling i appen: dokumentet ruller ikke, det er `<main>` som ruller (`html.rull-inne`, mot iOS sin uskarpe kant under statuslinja). Bruk `scrollY()`/`scrollToY()` i `js/app.js`, ikke `window.scrollY`/`window.scrollTo`.
 
 Åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var det tidspunktet («I dag», nedtelling, frister). Vil du teste med eksempeldata, kopier appen til en midlertidig mappe og legg eksempelfila der. **Commit aldri eksempeldata** til `data/plan.json`.
 

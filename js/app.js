@@ -68,7 +68,7 @@
   const MON_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   const REPO = 'https://github.com/B1Lars1/mexico-tur';
   const APP_URL = 'https://b1lars1.github.io/mexico-tur/';
-  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori', ideaCity: 'mexico-tur:ide-by', topView: 'mexico-tur:toppvisning' };
+  const KEY = { done: 'mexico-tur:gjort', packed: 'mexico-tur:pakket', theme: 'mexico-tur:tema', wx: 'mexico-tur:vaer', tiles: 'mexico-tur:kart-lagret', bigMap: 'mexico-tur:stort-kart', saved: 'mexico-tur:sist-lagret', ideaSort: 'mexico-tur:ide-sortering', ideaCat: 'mexico-tur:ide-kategori', ideaCity: 'mexico-tur:ide-by' };
   const GH = window.TripGitHub;
 
   const $ = (id) => document.getElementById(id);
@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 32; // samme som ?v= i index.html
+  const ASSET_V = 33; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -645,10 +645,9 @@
   // Kartets høyde i lista (i fullskjerm: høyden det har når det ligger i lista)
   const paneH = () => (state.dockH && document.body.classList.contains('map-full') ? state.dockH : $('map-pane').offsetHeight);
   const landingY = () => (isWide() ? Math.round(window.innerHeight * 0.2) : paneH() + 14 + (document.querySelector('.sb-cover')?.offsetHeight || 0)); // kartet står under statuslinja
-  // Det som ruller: vinduet, eller <main> i testmodusen «Indre rulling» (html.top-indre, v29, se css/style.css)
-  const scroller = () => (document.documentElement.classList.contains('top-indre') ? $('main') : null);
-  const scrollY = () => { const s = scroller(); return s ? s.scrollTop : window.scrollY; };
-  function scrollToY(top, smooth) { (scroller() || window).scrollTo({ top, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
+  // Det som ruller, er <main>, ikke dokumentet (v29–v33, se .rull-inne i css/style.css)
+  const scrollY = () => $('main').scrollTop;
+  function scrollToY(top, smooth) { $('main').scrollTo({ top, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
   function scrollToEl(el, smooth) {
     const y = el.getBoundingClientRect().top + scrollY() - landingY();
     scrollToY(Math.max(0, y), smooth);
@@ -1690,7 +1689,6 @@
   function renderUseful() {
     const embassy = { name: 'Embajada de Noruega', addr: 'Boulevard de los Virreyes 1460, Lomas de Chapultepec V Sección, 11000 Ciudad de México' };
     const theme = store.get(KEY.theme, 'auto');
-    const topView = store.get(KEY.topView, 'indre');
     const tiles = store.get(KEY.tiles, null);
     const webcal = APP_URL.replace(/^https:/, 'webcal:') + 'kalender.ics';
     $('view-nyttig').innerHTML = `<div class="page">
@@ -1754,13 +1752,6 @@
         <div class="seg" role="radiogroup" aria-label="Tema">
           ${[['auto', 'Som telefonen'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
         </div>
-      </section>
-      <section class="panel">
-        <h2>Toppvisning (hvis tittelen er uskarp)</h2>
-        <div class="seg seg-wrap" role="radiogroup" aria-label="Toppvisning">
-          ${TOP_VIEWS.map(([v, l]) => `<label><input type="radio" name="top-view" value="${v}" ${topView === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
-        </div>
-        <p class="hint">Midlertidig test. «Mer luft» flytter tittelen ned forbi den uskarpe kanten øverst (bare appen på Hjem-skjermen). «Indre rulling» lar siden rulle inni appen i stedet for i hele vinduet, så innholdet forsvinner bak den brune stripen øverst. Lukk og åpne appen etter bytte hvis noe ser rart ut.</p>
       </section>
       ${window.TripVP ? `<section class="panel" id="fl-panel">
         <h2>Fanelinja (hvis den ligger for høyt i Spør)</h2>
@@ -2264,20 +2255,6 @@
     if (t === 'light') return false;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
-  // Midlertidig testbryter (v23): uskarp kant øverst i hjemskjerm-appen på iOS 26/27, se .sb-cover i css/style.css
-  // v29: «Indre rulling» (top-indre): siden ruller i <main> i stedet for i dokumentet, se css/style.css
-  const TOP_VIEWS = [['luft', 'Mer luft'], ['uten-stripe', 'Uten fast stripe'], ['som-for', 'Som før'], ['indre', 'Indre rulling']];
-  function applyTopView() {
-    const v = store.get(KEY.topView, 'indre');
-    const cl = document.documentElement.classList;
-    const y = scrollY();
-    TOP_VIEWS.forEach(([k]) => cl.remove('top-' + k));
-    if (v !== 'luft' && TOP_VIEWS.some(([k]) => k === v)) cl.add('top-' + v);
-    // Behold stedet på siden når det som ruller, byttes
-    scrollToY(y);
-    if (state.map) state.map.resize();
-    if (window.TripVP) window.TripVP.measure('toppvisning');
-  }
   function applyTheme() {
     const t = store.get(KEY.theme, 'auto');
     document.documentElement.dataset.theme = t;
@@ -2436,9 +2413,6 @@
         if (window.TripVP) window.TripVP.set(t.value);
       } else if (t.name === 'diag-on') {
         if (window.TripVP) window.TripVP.setDiagOn(t.checked);
-      } else if (t.name === 'top-view') {
-        store.set(KEY.topView, t.value);
-        applyTopView();
       } else if (t.name === 'near' && t.form && t.form.id === 'idea-search') {
         if (String(new FormData(t.form).get('q') || '').trim().length >= 2) onSearchInput(t.form);
       } else if (t.name === 'ai-web') {
@@ -2490,8 +2464,7 @@
         refreshFromGitHub(true);
       }
     });
-    window.addEventListener('scroll', scheduleFocus, { passive: true });
-    $('main').addEventListener('scroll', scheduleFocus, { passive: true }); // «Indre rulling»
+    $('main').addEventListener('scroll', scheduleFocus, { passive: true });
     bindMapHandle();
     // Tilbake-knappen (Android) lukker fullskjermkartet
     window.addEventListener('popstate', () => { if (document.body.classList.contains('map-full')) setFullMap(false, true); });
