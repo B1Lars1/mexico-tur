@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <script>
     // Tema før første tegning, så det ikke blinker
     try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t; } catch (e) {}
@@ -34,7 +34,6 @@
               <h1 id="trip-name">Mexico</h1>
               <p id="trip-dates" class="trip-dates"></p>
             </div>
-            <div id="clocks" class="clocks" aria-label="Klokka i Mexico og Norge"></div>
           </div>
           <div id="now" class="now" aria-live="polite"></div>
         </div>
@@ -54,18 +53,7 @@
       </div>
 
       <div class="list">
-        <div class="tools">
-          <label class="search">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <input type="search" id="search" placeholder="Søk i planen" aria-label="Søk i planen" autocomplete="off">
-          </label>
-          <div id="type-filter" class="type-filter" role="group" aria-label="Vis bare type"></div>
-        </div>
         <div id="timeline" class="timeline"></div>
-        <section id="nearby" class="nearby" aria-label="Idéer"></section>
-        <footer class="foot">
-          <p>Planen ligger i <a href="https://github.com/B1Lars1/mexico-tur/blob/main/data/plan.json">data/plan.json</a>. Bookinger legges inn via Claude, idéer rett i appen.</p>
-        </footer>
       </div>
 
       <section id="ideas" class="list ideas" aria-labelledby="ideas-title" hidden></section>
@@ -84,17 +72,11 @@
     <button type="button" role="tab" id="tab-ideer" data-tab="ideer" aria-controls="ideas" aria-selected="false" tabindex="-1">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg><span>Idéer</span>
     </button>
-    <button type="button" role="tab" id="tab-huskeliste" data-tab="huskeliste" aria-controls="view-huskeliste" aria-selected="false" tabindex="-1">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg><span>Huskeliste</span><span class="tab-badge" hidden></span>
+    <button type="button" role="tab" id="tab-lister" data-tab="huskeliste" data-group="lister" aria-controls="view-huskeliste" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg><span>Lister</span><span class="tab-badge" hidden></span>
     </button>
-    <button type="button" role="tab" id="tab-pakking" data-tab="pakking" aria-controls="view-pakking" aria-selected="false" tabindex="-1">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9.5 18H8V9h1.5v9zm3.25 0h-1.5V9h1.5v9zm.75-12h-3V3.5h3V6zM16 18h-1.5V9H16v9z"/></svg><span>Pakking</span>
-    </button>
-    <button type="button" role="tab" id="tab-budsjett" data-tab="budsjett" aria-controls="view-budsjett" aria-selected="false" tabindex="-1">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg><span>Budsjett</span>
-    </button>
-    <button type="button" role="tab" id="tab-nyttig" data-tab="nyttig" aria-controls="view-nyttig" aria-selected="false" tabindex="-1">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><span>Nyttig</span>
+    <button type="button" role="tab" id="tab-mer" data-tab="nyttig" data-group="mer" aria-controls="view-nyttig" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg><span>Mer</span>
     </button>
   </nav>
 
@@ -125,9 +107,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
-  <script src="js/core.js?v=7" defer></script>
-  <script src="js/github.js?v=7" defer></script>
-  <script src="js/map.js?v=7" defer></script>
-  <script src="js/app.js?v=7" defer></script>
+  <script src="js/core.js?v=8" defer></script>
+  <script src="js/github.js?v=8" defer></script>
+  <script src="js/map.js?v=8" defer></script>
+  <script src="js/app.js?v=8" defer></script>
 </body>
 </html>

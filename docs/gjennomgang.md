@@ -220,3 +220,38 @@ PC (1280 px): som før, men dagvelgeren er en stripe øverst på kartet, og skje
 - Ekte kall til Wikipedia/Wikidata. De er ikke tilgjengelige fra testmiljøet, så de er testet med falske svar.
 - Ekte lagring til GitHub. Det skal ikke lages ekte commits fra testene.
 - Safari/WebKit.
+
+## 10. Oversikt først (natt 16.12.2026)
+
+Ben og Mari syntes appen var rotete. Målet var at en som aldri har sett appen, skal forstå den på fem sekunder. Dette er fjernet eller flyttet:
+
+- **Fanelinja: seks faner er blitt fire.**
+  - Plan, Idéer, Lister og Mer.
+  - Lister er huskelista og pakkelista, med delfaner øverst.
+  - Mer er Nyttig og budsjettet.
+  - Sjelden brukte sider ligger bak én knapp.
+- **Toppen** viser bare navn, datoer og nedtelling.
+  - Klokkene er fjernet. De finnes under Mer → Nyttig.
+  - «Neste» vises bare de siste tre dagene før noe skjer.
+  - Fristvarsel vises bare når fristen er rød.
+- **Søk og typefilter** er fjernet fra tidslinjen. De ble sjelden brukt og tok to linjer øverst.
+- **Kortene** viser bare tid, ikon og tittel, og under det sted eller strekning.
+  - Typeetiketter (RESTAURANT, HOTELL), flynummer-merker og «Frist»-merker er fjernet.
+  - Norsk tid er flyttet inn i det åpne kortet.
+  - Den store flyboksen ligger også der. På kortet står bare «MEX → OAX · lander 14:17».
+- **Dagene** har ett tydelig skille (strek) og én linje under tittelen: «Dag 4 · Oaxaca · ca. 29°».
+  - Værbobler, soloppgang og solnedgang er fjernet.
+  - Frister står ikke lenger i tidslinjen, bare på huskelista.
+- **«I nærheten»-boksen** og bunnteksten under tidslinjen er fjernet. Idéene har egen fane.
+- **Idélista:**
+  - Kategorifaner øverst og enkle kort med ikon og tittel.
+  - Under turen står det nærmeste først (fra hotellet i dag, eller fra der man står).
+  - «Legg i tidslinjen», «Endre» og «Slett» ligger i det åpne kortet.
+- **Lenkeknapp:** `url` vises som «Hotellets nettside» for hotell, «Bestillingen» for bookingsider og ellers «Nettside». Den åpnes i ny fane.
+
+## Fremdrift i natt
+
+- [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)
+- [ ] 2. Kategorier: Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet
+- [ ] 3. Moderne meksikansk fargeprofil
+- [x] 4. Lenkeknapp for `url` (gjort sammen med 1)
