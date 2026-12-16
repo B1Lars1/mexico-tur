@@ -242,6 +242,16 @@ DESCRIPTION:Innsjekk 2027-03-02 kl. 15:00. Utsjekk 2027-03-09 kl. 11:00.\n\
 URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-joseph
 END:VEVENT
 BEGIN:VEVENT
+UID:maris-bursdag-0303@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Maris bursdag
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+DESCRIPTION:Gratulerer med dagen\, Mari! Vi er i Puerto Escondido.\n\nhttps
+ ://b1lars1.github.io/mexico-tur/#maris-bursdag-0303
+URL:https://b1lars1.github.io/mexico-tur/#maris-bursdag-0303
+END:VEVENT
+BEGIN:VEVENT
 UID:frist-avbestilling-circulo@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Siste dag for gratis avbestilling av Círculo Mexicano
