@@ -117,6 +117,8 @@ Logg for natten:
 - 01:05 UTC: frontend-sesjonen ferdig (v7–v9: fire faner, kategorier, meksikansk fargeprofil, lenkeknapp). Kvalitetsrunden startet.
 - 01:34 UTC: kvalitetsrunden ferdig (v11, ingen kjente feil; Safari ikke testet). Datasjekken startet.
 - 01:36 UTC: datasjekken ferdig. Koordinater, flytider, frister og «Nyttig» OK. Lagt inn anslag: Aerotucán landing ca. 07:40, Casa Joseph inn 15:00/ut 11:00 (står som anslag i note). Gjenstår: morgenrapport.
+- 02:30 og 04:00 UTC: nattsjekk, ingenting å gjøre.
+- 05:30 UTC: siden laster (v11, ingen konsollfeil). Morgenrapport sendt til Ben. Nattarbeidet er ferdig.
 
 ## Kø
 
