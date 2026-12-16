@@ -109,6 +109,11 @@
       maxPitch: 60,
       fadeDuration: 150,
       cooperativeGestures: false,
+      locale: {
+        'Map.Title': 'Kart', 'NavigationControl.ZoomIn': 'Zoom inn', 'NavigationControl.ZoomOut': 'Zoom ut',
+        'NavigationControl.ResetBearing': 'Snu kartet mot nord', 'AttributionControl.ToggleAttribution': 'Vis kilder for kartet',
+        'GlobeControl.Enable': 'Vis som globus', 'GlobeControl.Disable': 'Vis som flatt kart',
+      },
     });
     st.map = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
@@ -191,6 +196,7 @@
         el.className = 'mk ' + cls;
         el.innerHTML = html;
         el.setAttribute('aria-label', label);
+        el.tabIndex = -1; // snarvei for mus og finger; med tastatur brukes lista (ellers 15 stopp før tidslinjen)
         el.title = label;
         el.addEventListener('click', (e) => { e.stopPropagation(); if (o.onMarker) o.onMarker(key); });
         wrap.appendChild(el);

@@ -132,7 +132,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 10; // samme som ?v= i index.html
+  const ASSET_V = 11; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -207,9 +207,6 @@
   }
 
   // ---------- Kort i tidslinjen ----------
-  function badge(it) {
-    return `<span class="badge t-${it.type}">${ico(it.type)}${esc(TYPES[it.type])}</span>`;
-  }
   function flightStatusUrl(it) {
     const f = it.flight;
     return f && f.no ? `https://www.flightradar24.com/data/flights/${f.carrier.toLowerCase()}${f.number}` : '';
@@ -299,7 +296,7 @@
     const open = state.open.has(key);
     if (open) cls.push('is-open');
     const did = `more-${key.replace(/[^a-z0-9-]/gi, '-')}`;
-    return `<article class="${cls.join(' ')}" id="${esc(opt.anchor === false ? '' : it.id)}" data-id="${esc(it.id)}" data-key="${esc(key)}" data-view='${esc(JSON.stringify(view))}' tabindex="0">
+    return `<article class="${cls.join(' ')}" id="${esc(opt.anchor === false ? '' : it.id)}" data-id="${esc(it.id)}" data-key="${esc(key)}" data-view='${esc(JSON.stringify(view))}'>
       <div class="rail">${opt.showTime === false ? '' : `<span class="t">${esc(time || '')}</span>`}${marker}</div>
       <div class="card-body">
         <div class="card-top">
@@ -374,18 +371,6 @@
     const n = m.night(d);
     const h = (n.hotel && !n.onPlane ? n.hotel : null) || m.night(C.addDays(d, -1)).hotel;
     return h && h.hasPos ? h : null;
-  }
-  function weatherHtml(d) {
-    const h = dayPlace(d);
-    if (!h) return '';
-    const sun = C.sun(d, h.lat, h.lng, h.tz);
-    const fc = state.wx[h.id] && state.wx[h.id].days && state.wx[h.id].days[d];
-    const kl = state.klima[h.id] && state.klima[h.id].days && state.klima[h.id].days[d.slice(5)];
-    let w = '';
-    if (fc) w = `<span class="wx-now" title="${esc(WX_TEXT(fc.code))}, varsel fra Open-Meteo">${wxIcon(fc.code)}<strong>${Math.round(fc.max)}°</strong> / ${Math.round(fc.min)}°${fc.rain != null && fc.rain >= 30 ? ` · ${fc.rain} % regn` : ''}</span>`;
-    else if (kl) w = `<span class="wx-now normal" title="Normalt for årstiden (snitt 2016–2025)"><span class="lbl">Normalt</span><strong>${kl[0]}°</strong> / ${kl[1]}°</span>`;
-    const s = sun ? `<span class="sun" title="Soloppgang og solnedgang">${ico('sunrise')}${sun.rise}${ico('sunset')}${sun.set}</span>` : '';
-    return w || s ? `<div class="weather">${w}${s}</div>` : '';
   }
   // Rolig variant til dagsoverskriften: bare temperatur (varsel eller normal)
   function weatherText(d) {
@@ -545,16 +530,6 @@
     observeFocus();
   }
 
-  // Nederst i tidslinjen: snarvei til idélista
-  function renderNearby() {
-    const box = $('nearby');
-    if (!box) return; // fjernet fra tidslinjen: idéene har egen fane
-    const n = ideaItems().length;
-    box.innerHTML = `<div class="nearby-head">
-        <div><h2>${ico('bulb')} Idéer</h2><p class="sub">${n ? `${n} ${n === 1 ? 'idé' : 'idéer'} uten fast tid. Legg dem i tidslinjen når dere bestemmer dere.` : 'Ingen idéer ennå. Legg inn steder dere har lyst til å besøke.'}</p></div>
-      </div>
-      <div class="actions"><button type="button" data-tab-target="ideer">${ico('arrow')}Åpne idélista</button>${canEdit() ? `<button type="button" data-new-idea>${ico('plus')}Ny idé</button>` : ''}</div>`;
-  }
 
   function emptyState() {
     return `<div class="empty">
@@ -581,13 +556,7 @@
       const pa = parts(r.start), pb = parts(r.end);
       $('trip-dates').textContent = `${pa.d}. ${MON_SHORT[pa.m]} – ${pb.d}. ${MON_SHORT[pb.m]} ${pb.y} · ${total} dager`;
     } else $('trip-dates').textContent = 'Datoene er ikke lagt inn ennå';
-    renderClocks();
     renderNow();
-  }
-  function renderClocks() {
-    const t = now();
-    const mx = C.wall(t, C.MX_TZ).time, no = C.wall(t, C.HOME_TZ).time;
-    if ($('clocks')) $('clocks').innerHTML = `<span><small>Mexico</small> ${mx}</span><span><small>Norge</small> ${no}</span>`;
   }
   function nextItems() {
     const t = now();
@@ -1203,7 +1172,7 @@
     const focusId = state.focusEl && state.focusEl.dataset && state.focusEl.dataset.key;
     state.model = C.build(plan, state.airports);
     state.focusEl = null;
-    renderHero(); renderDayNav(); renderTimeline(); renderNearby(); updateBadges();
+    renderHero(); renderDayNav(); renderTimeline(); updateBadges();
     if (state.tab === 'ideer') renderIdeas();
     if (state.tab === 'huskeliste') renderTasks();
     if (state.tab === 'budsjett') renderBudget();
@@ -1392,6 +1361,12 @@
     groups.push({ title: 'Klær', items: [
       'Gode gåsko', 'Lette, luftige klær', 'Ett pent antrekk', 'Regnjakke eller paraply',
     ].map((t) => ({ key: 's:' + C.fold(t).slice(0, 30), text: t })) });
+    // Standardting som en booking allerede ber om (f.eks. «Ett pent antrekk»), står bare én gang
+    const fromText = C.fold(fromBookings.map((x) => x.text).join(' '));
+    groups.forEach((g) => {
+      if (g.title === 'Fra bookingene') return;
+      g.items = g.items.filter((x) => !['antrekk', 'gasko', 'gåsko', 'regnjakke', 'paraply', 'solkrem', 'badetøy', 'myggmiddel', 'adapter'].some((v) => C.fold(x.text).includes(v) && fromText.includes(v)));
+    });
     return groups;
   }
   function renderPack() {
@@ -1489,8 +1464,8 @@
         <div class="clocks-big" id="clocks-big"></div>
         <p class="hint">Mexico by, Oaxaca og Puerto Escondido er på UTC−6 hele året (ingen sommertid). Norge er UTC+1 til 28. mars, altså 7 timer foran.</p>
       </section>
-      <section class="panel">
-        <h2>Tips og driks</h2>
+      <details class="panel fold">
+        <summary><h2>Tips og driks</h2></summary>
         <ul class="plain">
           <li><strong>Restaurant:</strong> 10–15 % er vanlig. Sjekk om regningen allerede har «servicio» eller «propina».</li>
           <li><strong>Kafé og bar:</strong> 10 %, eller litt småmynt per drink.</li>
@@ -1499,11 +1474,11 @@
           <li><strong>Guider og turer:</strong> 10–15 %.</li>
           <li>Driks gis helst i kontanter (pesos), også når du betaler med kort.</li>
         </ul>
-      </section>
-      <section class="panel">
-        <h2>Spanske fraser</h2>
+      </details>
+      <details class="panel fold">
+        <summary><h2>Spanske fraser</h2></summary>
         <dl class="phrases">${PHRASES.map(([es, no]) => `<div><dt lang="es">${esc(es)}</dt><dd>${esc(no)}</dd></div>`).join('')}</dl>
-      </section>
+      </details>
       <section class="panel">
         <h2>Kalender</h2>
         <p>Abonner på planen i Kalender-appen. Nye bookinger dukker opp av seg selv.</p>
@@ -1528,11 +1503,11 @@
           ${[['auto', 'Som telefonen'], ['light', 'Lyst'], ['dark', 'Mørkt']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}" ${theme === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
         </div>
       </section>
-      <section class="panel credits">
-        <h2>Kilder</h2>
+      <details class="panel fold credits">
+        <summary><h2>Kilder</h2></summary>
         <p>Kart: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data fra © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bidragsytere</a>. Ruter: OSRM på routing.openstreetmap.de. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Valutakurser: Norges Bank. Kartmotor: MapLibre GL JS.</p>
         <p>Planen ligger i <a href="${REPO}/blob/main/data/plan.json" target="_blank" rel="noopener">data/plan.json</a>. Bookinger legges inn via Claude, idéer rett i appen. Stedsøk: OpenStreetMap Nominatim. Beskrivelser: Wikipedia (CC BY-SA).</p>
-      </section>
+      </details>
     </div>`;
     renderBigClocks();
   }
@@ -1699,7 +1674,7 @@
       if (t.closest('#gh-test')) { testToken(GH.getToken(), $('gh-status')); return; }
       if (t.closest('#gh-remove')) {
         GH.setToken('');
-        renderUseful(); renderNearby(); renderTimeline();
+        renderUseful(); renderTimeline();
         $('gh-status').textContent = 'Nøkkelen er fjernet fra denne telefonen. Trekk den også tilbake på github.com hvis telefonen er borte.';
         return;
       }
@@ -1747,6 +1722,11 @@
         nb.focus();
       }
     });
+    // Tastatur: kartet følger kortet som har fokus (knappen i kortet er eneste tabulatorstopp)
+    document.addEventListener('focusin', (e) => {
+      const c = e.target.closest && e.target.closest('#timeline .card[data-view], #ideas .card[data-view]');
+      if (c && c.dataset.view !== 'null' && c !== state.focusEl) setFocus(c);
+    });
     document.addEventListener('change', (e) => {
       const t = e.target;
       if (t.dataset.task) {
@@ -1783,24 +1763,10 @@
         if (!ok) return;
         if (!GH.setToken(token)) { status.textContent = 'Fikk ikke lagret nøkkelen på telefonen (privat nettlesing?).'; return; }
         const msg = status.textContent;
-        renderUseful(); renderNearby(); renderTimeline();
+        renderUseful(); renderTimeline();
         $('gh-status').textContent = `Lagret. ${msg}`;
         refreshFromGitHub(true);
       }
-    });
-    let timer;
-    if ($('search')) $('search').addEventListener('input', (e) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { state.q = e.target.value.trim(); renderTimeline(); renderNearby(); scheduleFocus(); }, 150);
-    });
-    if ($('type-filter')) $('type-filter').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-type]');
-      if (!b) return;
-      const t = b.dataset.type;
-      if (state.types.size === TYPE_KEYS.length) state.types = new Set([t]);
-      else if (state.types.has(t)) { state.types.delete(t); if (!state.types.size) state.types = new Set(TYPE_KEYS); }
-      else state.types.add(t);
-      renderFilters(); renderTimeline(); renderNearby(); scheduleFocus();
     });
     window.addEventListener('scroll', scheduleFocus, { passive: true });
     let rt;
@@ -1811,11 +1777,8 @@
       if (state.model.byId.has(h)) gotoItem(h);
       else setTab(h || 'plan', { noHash: true });
     });
-    setInterval(() => { renderClocks(); renderBigClocks(); renderNow(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderClocks(); renderNow(); refreshFromGitHub(false); } });
-  }
-  function renderFilters() {
-    if ($('type-filter')) $('type-filter').innerHTML = TYPE_KEYS.map((t) => `<button type="button" class="chip t-${t}" data-type="${t}" aria-pressed="${state.types.has(t) && filtering()}">${ico(t)}${TYPES[t]}</button>`).join('');
+    setInterval(() => { renderBigClocks(); renderNow(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); } });
   }
   function updateBadges() {
     const n = state.model.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it))).length;
@@ -1862,9 +1825,7 @@
     state.klima = (klima && klima.places) || {};
     renderHero();
     renderDayNav();
-    renderFilters();
     renderTimeline();
-    renderNearby();
     updateBadges();
     const hash = location.hash.slice(1);
     if (TABS.includes(hash)) setTab(hash, { noHash: true });

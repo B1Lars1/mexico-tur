@@ -59,7 +59,7 @@
       const model = st.model;
       const add = (key, p, cls, html, label, z) => {
         if (st.markers.has(key) || p.lat == null) return;
-        const icon = L.divIcon({ className: 'mk-wrap', html: `<button type="button" class="mk ${cls}" aria-label="${label.replace(/"/g, '&quot;')}" title="${label.replace(/"/g, '&quot;')}">${html}</button>`, iconSize: null });
+        const icon = L.divIcon({ className: 'mk-wrap', html: `<button type="button" tabindex="-1" class="mk ${cls}" aria-label="${label.replace(/"/g, '&quot;')}" title="${label.replace(/"/g, '&quot;')}">${html}</button>`, iconSize: null });
         const m = L.marker(ll(p), { icon, zIndexOffset: (z || 1) * 100, keyboard: false }).addTo(map);
         m.on('click', () => { if (o.onMarker) o.onMarker(key); });
         st.markers.set(key, m);

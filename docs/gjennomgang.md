@@ -284,9 +284,99 @@ Ben og Mari syntes appen var rotete. Målet var at en som aldri har sett appen, 
 - **Mørkt tema** følger telefonen, med varme brunsvarte flater. Kartstilen er justert til de samme varme tonene og er fortsatt dempet.
 - **Overskrifter:** Futura/Avenir Next, geometrisk modernisme som finnes på iPhone og Mac. Andre steder brukes systemfonten. Ingen nedlasting, så det virker uten nett.
 
+## 12. Kvalitetsrunde (natt 16.12.2026, v10–v11)
+
+Hele appen er testet fra ende til ende med Playwright og Chromium, lokalt og på den publiserte siden. Testet på iPhone 13, en liten Android (360 px) og PC (1280 og 1920 px), i lyst og mørkt tema. Målet var at appen skal være til å forstå på fem sekunder på en telefon.
+
+### Feil som er rettet
+
+- **«Hele turen» virket ikke på mobil.** Knappen rullet til toppen, men kartet viste fortsatt første dag. Toppen ligger over kartet og ble aldri «i fokus». Nå gir helt øverst hele turen.
+- **Utsjekk etter flyet.** 2. mars sto «Utsjekk 13:00» fra hotellet i Oaxaca *etter* flyet kl. 07:00. Nå står utsjekken før dagens første fly, uten klokkeslett. Fristen står fortsatt i hotellkortet.
+- **Markører i kanten av kartet.** Hotellet og stedet ble kuttet av kanten eller lå under tekstboksen. Kartet holder nå minst en markørbredde fra kantene.
+- **Konsollfeil uten nett.** Kartmotoren logget én feil per kartflis som manglet. Den er nå stille, siden det er ventet uten nett.
+- **For lav kontrast i mørkt tema.** Hvit tekst på lys rosa, oransje og blå (I dag-merket, knapper, tallet på fanen, markører) var under kravet. Disse har nå mørk tekst i mørkt tema. Varselet «Dra senest» i toppen hadde rød tekst med for lav kontrast i mørkt tema; det er rettet.
+- **Trykkflater under 44 px.** Rettet for:
+  - pila som åpner kortene;
+  - knappene i kortene;
+  - linjene i tidslinjen (natt, utsjekk, ankomst);
+  - lenkene på huskelista og i budsjettet;
+  - temavalget.
+- **Tastatur.**
+  - Hvert kort var to tabulatorstopp. Nå er det ett, og kartet følger kortet som har fokus.
+  - Kartmarkørene ga 11 stopp før tidslinjen på PC. De tas nå ikke med; lista har det samme.
+  - Kartknappene hadde engelske navn for skjermleser. Nå er de norske.
+- **Reisetid over en time** sto som «240 min». Nå står det «ca. 2 t 15 min med taxi». Anslaget for lange bilturer (før ruta er hentet) regnet med bytrafikk hele veien; over 20 km regnes det nå med landevei.
+- **Første besøk lastet kartmotoren ned to ganger.** Service workeren hentet alt på nytt med `no-store`. Nå bruker den `no-cache`, så filer siden nettopp har lastet gir bare et lite 304-svar.
+- **Reservekartet uten WebGL virket ikke uten nett.** `map-lite.js` var ikke i offline-lageret. Det er lagt til. Leaflet lagres første gang det brukes, så telefoner med WebGL slipper å laste det ned.
+
+### Fjernet eller slått sammen
+
+- **Frie dager:** seks like blokker («Fri dag. Ingenting planlagt ennå» og «Sover på Casa Joseph») ble én blokk: «Onsdag 3. – mandag 8. mars · Dag 8–13 · 6 frie dager». Dagvelgeren hopper fortsatt til hver dag. I dag og dager med noe i står alltid for seg selv.
+- **Dobbel reisetid på kartet:** tekstboksen øverst sa «13 min gange · 950 m», og en egen etikett på linja sa «Gange · 13 min · 0,9 km». Etiketten er fjernet.
+- **Idéfanen uten idéer:** et halvt skjermbilde med kart og ingenting på det. Uten idéer med sted skjules kartet på mobil. Flybuene vises heller ikke i idékartet.
+- **Utgåtte frister:** etter turen lyste alle sju fristene rødt («7 frister snart · fristen er ute»). Frister som gikk ut for over et døgn siden er nå ikke røde. De telles ikke på fanen og står for seg nederst på huskelista under «Fristen er ute».
+- **«Nyttig» er 40 % kortere.** «Tips og driks», «Spanske fraser» og «Kilder» er lukket til man trykker på dem.
+- **Pakkelista** hadde både «Pent antrekk – ikke shorts» (fra Pujol) og «Ett pent antrekk». Standardlista hopper nå over ting en booking allerede ber om.
+- **Død kode:** søk, typefilter, «I nærheten», klokkene i toppen og værboblene var tatt bort fra siden i v8, men koden lå igjen. Den er fjernet.
+- **Tabulatorstopp:** kortene selv er ikke lenger tabulatorstopp, og det er heller ikke kartmarkørene.
+- **Fanelinja på PC:** på sidene uten kart ble de fire knappene spredt over hele bredden. Nå står de samlet midt på.
+
+### Testet
+
+- `node scripts/validate.js` og `node scripts/test.js`: OK.
+- **Idélista** mot et falskt GitHub API og et falskt stedsøk. Ingen ekte commits. Disse gikk gjennom:
+  - ny idé fra søk, med konflikt (409) underveis; Maris endring i mellomtiden ble beholdt;
+  - endre;
+  - telefonnummer avvist;
+  - legg i tidslinjen;
+  - tilbake til idélista;
+  - slett.
+
+  Alle fem lagrede planer er gyldige etter `validate.js`. Nøkkelen sto aldri i en URL eller i konsollen.
+- **Tidspunkt med `?nå=`:**
+  - tre dager før;
+  - første dag før og etter avreise;
+  - 27.02. kl. 19:30;
+  - 02.03. kl. 05:30;
+  - en fri dag (05.03.);
+  - siste dag i London;
+  - dagen etter turen.
+- **Kartet følger tidslinjen:**
+  - fly vises som en bue over hele strekningen (AMS → MEX, MEX → OAX, OAX → PXM, MEX → LHR);
+  - restauranter vises på gatenivå med rute fra forrige sted.
+- **Uten nett** (service worker):
+  - tidslinjen, idélista, Lister og Mer virker;
+  - dyplenke med `#id` virker.
+- **Oppdatering fra eldre versjon:** v9 i mellomlageret ble byttet til ny versjon ved neste besøk, og det gamle lageret ble slettet.
+- **Reservekartet uten WebGL:** markører, fly og etapper virker i lyst og mørkt tema, uten feil.
+- **Lastetid** (publisert side, første besøk, telefon):
+  - første innhold etter ca. 0,7 s og tidslinjen etter ca. 1,9 s;
+  - 377 KB komprimert;
+  - kartmotoren er det tyngste, 275 KB.
+- **Tilgjengelighet:**
+  - kontrast og trykkflater er målt med skript på alle sider i begge temaer;
+  - tastaturrekkefølgen er sjekket;
+  - Escape lukker sjåførkortet og arket, og fokus går tilbake dit det var.
+- **Konsollen:** ingen feil på noen side. Bare advarsler fra den programvarebaserte grafikken i testmiljøet.
+
+### Ikke testet
+
+- **Safari/WebKit og ekte iPhone.** Det finnes ikke her. Futura/Avenir, `100svh`, blur bak glass og «Legg til på Hjem-skjerm» er bare sjekket i Chromium.
+- **Ekte lagring til GitHub og ekte stedsøk og Wikipedia.** Testet med falske svar.
+- **Posisjon** («Sorter etter hvor jeg er»).
+- **Treg mobildekning.** Lastetiden er målt på rask linje.
+
+### Funnet i dataene (ikke endret)
+
+- **Aerotucán OAX–PXM 2. mars** mangler landingstid (`endTime`).
+- **Casa Joseph Zicatela** mangler innsjekk- og utsjekktid. Kortet står derfor uten klokkeslett.
+
+Begge bør fylles inn hvis bekreftelsene har dem.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)
 - [x] 2. Kategorier: Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet (v9)
 - [x] 3. Moderne meksikansk fargeprofil (v9)
 - [x] 4. Lenkeknapp for `url` (gjort sammen med 1)
+- [x] 5. Kvalitetsrunde: test fra ende til ende, feilretting og opprydding (v10–v11)
