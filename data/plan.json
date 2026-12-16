@@ -1413,6 +1413,23 @@
       "url": "",
       "cost": "",
       "note": "Tips fra Stine (generelt om Oaxaca):\n- Liten by, du kan gå overalt.\n- Ingen Uber, bare ett taxiselskap, og de tar bare cash!\n- Trailere og busser kjører gjennom byen, bråker som et helvete og er eldgamle. Be aware – ligner litt på en typisk gammel western-by.\n- Mange koselige takterrasser.\n- Mezcalsmaking finnes overalt."
+    },
+    {
+      "id": "ide-chicama",
+      "type": "restaurant",
+      "status": "ide",
+      "title": "Chicama",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Carretera Santiago Pinotepa Nacional - Salina Cruz, Punta de Zicatela, 71988 Brisas de Zicatela",
+      "lat": 15.83289,
+      "lng": -97.04465,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Restaurant - peruviansk"
     }
   ]
 }
