@@ -109,6 +109,10 @@ Rekkefølge (neste startes når forrige er ferdig):
 3. **Datasjekk (Sonnet):** kontroller alle avtaler mot hverandre (tider, tidssoner, koordinater, frister, overganger mellom fly og hotell) og at «Nyttig» har riktig og kort praktisk info. Bare data og tekst.
 4. **Morgenrapport:** orkestratoren gir Ben en kort oppsummering: hva som er gjort, hva som ble bestemt, og hva han bør se på.
 
+Logg for natten:
+- 21:29 UTC: v7 pushet (idéliste, ryddigere mobil). Frontend-sesjonen stoppet 21:32 på bruksgrensen. Gmail-sjekken 22:10 feilet av samme grunn.
+- 00:55 UTC: grensen nullstilt. Frontend-sesjonen bedt om å fortsette med oversikt, kategorier, fargeprofil og lenkeknapp. Neste nullstilling 05:50 UTC.
+
 ## Kø
 
 0. **Frontend, mobil og idéliste (bestilt av Ben 15.12., startet 15.12.):** Egen sesjon (Opus).
