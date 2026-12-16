@@ -16,6 +16,7 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `data/routes.json`, `data/klima.json`, `kalender.ics` | **Genereres** av `node scripts/oppdater.js` (ruter mellom stedene, klimanormaler, kalender). Ikke rediger for hånd. |
 | `index.html`, `css/style.css`, `js/core.js`, `js/map.js`, `js/app.js` | Appen. Ren HTML/CSS/JS uten byggesteg. `core.js` er logikken (tidssoner, netter, etapper, konflikter, og sjekken av idéer fra appen) og brukes også av skriptene. `map-lite.js` er reservekartet uten WebGL. |
 | `js/github.js` | Lagring fra appen: leser og skriver `data/plan.json` på `main` via GitHub sitt REST API. |
+| `js/agent.js` | Fanen «Spør»: AI-assistent (Claude Messages API, kalt rett fra nettleseren med brukerens API-nøkkel i localStorage). Systemprompt, verktøy (`sok_sted`, `foresla_endring`), forslag via `checkAppItem`, feilmeldinger og kostnad. Grensesnittet ligger i `app.js`. Se «Spør (AI-assistent)» under. |
 | `vendor/maplibre-gl-5.24.2/` | Kartmotoren MapLibre GL JS, lagret i repoet. Kartfliser fra OpenFreeMap. |
 | `sw.js` | Offline-støtte: appen og planen (nett først), kartfliser (lager først). Når appen endres: bump `APP`-navnet her og `?v=` på css/js i `index.html` (og `ASSET_V` i `js/app.js`). Nye js-filer må også inn i `SHELL`. |
 | `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
@@ -119,6 +120,16 @@ Appen skriver bare elementer av typen `restaurant`, `kafe`, `bar`, `marked`, `ak
 - Lager du et element for hånd som appen skal kunne endre, følg samme regler. Rydder du opp i idéer, ikke endre id på dem.
 - Nøkkelen er aldri i repoet. Ser du noe som ligner `github_pat_…` i en fil eller en melding, ikke lagre det, og si fra til Ben.
 - **Oppgave (huskeliste):** `type: "oppgave"`, `status: "aktiv"`. `date` (og gjerne `time`) = fristen, `about` = id til avtalen det gjelder, `note` = hva som skjer hvis man glemmer det. `place`, `lat`, `lng`, `ref`, `url` er tomme, `cost` er `""`. Tittel som en handling: «Siste dag for gratis avbestilling av X», «Si fra til Y om sen ankomst». Oppgaven vises på huskelista og i tidslinjen, og blir oransje to uker før og rød de siste tre dagene. Avkryssing lagres bare på telefonen; sett `status: "gjort"` hvis den skal være gjort for alle.
+
+### Spør (AI-assistent)
+
+Fanen «Spør» lar Ben og Mari stille spørsmål om turen til Claude (standard `claude-haiku-5-5`, valgfritt `claude-sonnet-5-5` under Mer → Nyttig).
+- Nøkkelen (fra console.anthropic.com) ligger i localStorage (`mexico-tur:claude-nokkel`), aldri i repoet. Ser du en `sk-ant-…`-nøkkel i en fil eller melding, ikke lagre den, og si fra til Ben.
+- Planen sendes med i systemprompten og bufres (prompt caching). Dato, tid, dag i turen og hotellet står i hver brukermelding. Samtalen er bare i minnet; de siste ~10 meldingene sendes.
+- Endringer: modellen kan bare *foreslå* (`foresla_endring`) for idéer og planlagte avtaler (samme typer og regler som «Idéer fra appen»). Forslaget sjekkes med `TripCore.checkAppItem`, vises med det som endres, og lagres først når brukeren trykker «Lagre» (sletting har egen bekreftelse). Lagringen er den samme som for idéene (`TripGitHub.save`, med 409-håndtering), så commit-meldingene ser like ut.
+- Koordinater kommer alltid fra appens søk (`sok_sted`: Photon, ellers Nominatim), aldri fra modellen.
+- Prisene for kostnadsvisningen står i `MODELS` i `js/agent.js` (med dato). Oppdater dem hvis Anthropic endrer prisene.
+- `sw.js` lagrer aldri kall til api.anthropic.com.
 
 ### Konfliktsjekk
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mexico-tur</title>
-  <meta name="description" content="Reiseplan for Mexico-turen: tidslinje dag for dag, kart som følger med, idéliste, huskeliste og pakkeliste.">
+  <meta name="description" content="Reiseplan for Mexico-turen: tidslinje dag for dag, kart som følger med, idéliste, huskeliste, pakkeliste og en assistent som svarer på spørsmål om turen.">
   <meta name="theme-color" content="#d10a6f">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl-5.24.2/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
   <script>
     // Tema før første tegning, så det ikke blinker
     try { var t = JSON.parse(localStorage.getItem('mexico-tur:tema') || '"auto"'); document.documentElement.dataset.theme = t; } catch (e) {}
@@ -61,6 +61,7 @@
 
     <section id="view-huskeliste" class="view" role="tabpanel" aria-labelledby="tab-huskeliste" hidden></section>
     <section id="view-pakking" class="view" role="tabpanel" aria-labelledby="tab-pakking" hidden></section>
+    <section id="view-sporsmal" class="view chat-view" role="tabpanel" aria-labelledby="tab-sporsmal" hidden></section>
     <section id="view-budsjett" class="view" role="tabpanel" aria-labelledby="tab-budsjett" hidden></section>
     <section id="view-nyttig" class="view" role="tabpanel" aria-labelledby="tab-nyttig" hidden></section>
   </main>
@@ -74,6 +75,9 @@
     </button>
     <button type="button" role="tab" id="tab-lister" data-tab="huskeliste" data-group="lister" aria-controls="view-huskeliste" aria-selected="false" tabindex="-1">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg><span>Lister</span><span class="tab-badge" hidden></span>
+    </button>
+    <button type="button" role="tab" id="tab-sporsmal" data-tab="sporsmal" aria-controls="view-sporsmal" aria-selected="false" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 11H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z"/></svg><span>Spør</span>
     </button>
     <button type="button" role="tab" id="tab-mer" data-tab="nyttig" data-group="mer" aria-controls="view-nyttig" aria-selected="false" tabindex="-1">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg><span>Mer</span>
@@ -107,9 +111,10 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="vendor/maplibre-gl-5.24.2/maplibre-gl.js" async></script>
-  <script src="js/core.js?v=12" defer></script>
-  <script src="js/github.js?v=12" defer></script>
-  <script src="js/map.js?v=12" defer></script>
-  <script src="js/app.js?v=12" defer></script>
+  <script src="js/core.js?v=13" defer></script>
+  <script src="js/github.js?v=13" defer></script>
+  <script src="js/agent.js?v=13" defer></script>
+  <script src="js/map.js?v=13" defer></script>
+  <script src="js/app.js?v=13" defer></script>
 </body>
 </html>

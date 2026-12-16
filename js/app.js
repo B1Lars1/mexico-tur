@@ -45,6 +45,9 @@
     edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
     trash: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
     bulb: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+    chat: 'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 11H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z',
+    send: 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z',
+    stop: 'M6 6h12v12H6z',
     undo: 'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
     key: 'M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z',
     arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
@@ -132,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 12; // samme som ?v= i index.html
+  const ASSET_V = 13; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1681,6 +1684,7 @@
         <p class="hint">På iPhone: Del → «Legg til på Hjem-skjerm». Da åpnes planen som en egen app.</p>
       </section>
       ${ghPanel()}
+      ${aiPanel()}
       <section class="panel">
         <h2>Utseende</h2>
         <div class="seg" role="radiogroup" aria-label="Tema">
@@ -1740,8 +1744,344 @@
     btn.disabled = false;
   }
 
+  // ---------- Spør: AI-agent (Claude) ----------
+  // Logikken (forespørsel, verktøy, forslag, kostnad) ligger i js/agent.js. Her er samtalen og visningen.
+  // Samtalen ligger bare i minnet (forsvinner når appen lukkes). Ingenting lagres i planen uten «Lagre».
+  const AG = window.TripAgent;
+  const chat = { failedAt: null, msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, props: new Map(), propNo: 1, events: [], cost: 0, last: '' };
+  const usdNok = () => (state.plan && state.plan.rates && state.plan.rates.toNOK && state.plan.rates.toNOK.USD) || 10;
+  const hasAiKey = () => !!(AG && AG.getKey());
+
+  // Kontekst foran hvert spørsmål: når, hvor i turen og hotellet (holdes utenfor systemprompten så den bufres)
+  function agentContext() {
+    const tz = tzNow();
+    const w = C.wall(now(), tz);
+    const td = w.date;
+    const p = parts(td);
+    const r = state.model.range;
+    const bits = [`${WD_LONG[p.wd]} ${td} kl. ${w.time} (${tz})`];
+    if (r && td < r.start) bits.push(`Turen starter ${r.start}, om ${C.diffDays(td, r.start)} dager.`);
+    else if (r && td > r.end) bits.push('Turen er over.');
+    else if (r) {
+      bits.push(`Dag ${C.diffDays(r.start, td) + 1} av ${C.diffDays(r.start, r.end) + 1} på turen.`);
+      const n = state.model.night(td);
+      if (n.onPlane) bits.push('I natt: på flyet.');
+      else if (n.hotel) bits.push(`I natt: ${n.hotel.title} (id ${n.hotel.id}).`);
+      const h = dayPlace(td);
+      if (h && h !== n.hotel) bits.push(`Bodde i natt: ${h.title}.`);
+    }
+    const nx = nextItems().slice(0, 2).map((x) => `${x.it.title} ${x.it.date}${x.it.time ? ` ${x.it.time}` : ''}`);
+    if (nx.length) bits.push(`Neste i planen: ${nx.join('; ')}.`);
+    if (!canEdit()) bits.push('Telefonen har ingen GitHub-nøkkel, så forslag kan ikke lagres herfra.');
+    return `[Nå: ${bits.join(' ')}]`;
+  }
+
+  // Svar fra modellen: litt markdown (avsnitt, lister, fet), alt annet som tekst
+  function mdLite(t) {
+    const inline = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '$1');
+    const out = [];
+    let list = null, para = [];
+    const flushP = () => { if (para.length) { out.push(`<p>${para.map(inline).join('<br>')}</p>`); para = []; } };
+    const flushL = () => { if (list) { out.push(`<ul>${list.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>`); list = null; } };
+    String(t || '').replace(/\r/g, '').split('\n').forEach((ln) => {
+      const m = ln.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (m) { flushP(); (list = list || []).push(m[1]); return; }
+      if (!ln.trim()) { flushP(); flushL(); return; }
+      flushL();
+      para.push(ln.replace(/^#+\s*/, ''));
+    });
+    flushP(); flushL();
+    return out.join('');
+  }
+
+  const PROP_HEAD = { legg_til: 'Ny', endre: 'Endre', slett: 'Slett' };
+  function propHtml(id) {
+    const p = chat.props.get(id);
+    if (!p) return '';
+    const head = p.kind === 'legg_til' ? (p.item.date ? 'Ny avtale i tidslinjen' : 'Ny idé')
+      : p.kind === 'slett' ? 'Slette'
+      : p.before.date !== p.item.date ? (p.item.date ? 'Legg i tidslinjen' : 'Tilbake til idélista') : 'Endre';
+    const t = (p.item || p.before).type;
+    const show = (r, v) => (r.key === 'date' && C.isDate(v) ? cap(fmtShort(v)) : v);
+    const rows = p.rows.filter((r) => !(p.kind === 'legg_til' && r.key === 'title')).map((r) => `<div><dt>${esc(r.label)}</dt><dd>${r.before ? `<del>${esc(show(r, r.before))}</del> ` : ''}<span>${esc(show(r, r.after) || '(tomt)')}</span></dd></div>`).join('');
+    let foot;
+    if (p.state === 'lagret') {
+      const it = p.item;
+      foot = `<p class="prop-done">${ico('check')}<span>${p.kind === 'slett' ? 'Slettet.' : 'Lagret.'}</span>${it && it.date ? `<button type="button" class="link-btn inline" data-goto="${esc(it.id)}">Vis i planen</button>` : it ? '<button type="button" class="link-btn inline" data-tab-target="ideer">Vis idéene</button>' : ''}</p>`;
+    } else if (p.state === 'avvist') foot = '<p class="prop-done muted">Avvist. Ingenting er endret.</p>';
+    else if (!canEdit()) foot = `<p class="hint">Kan ikke lagres fra denne telefonen. <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="gh-panel">Legg inn GitHub-nøkkel</button></p><div class="prop-btns"><button type="button" class="btn-soft" data-prop-no="${id}">Avvis</button></div>`;
+    else foot = `<div class="prop-btns">
+        <button type="button" class="btn-soft" data-prop-no="${id}" ${p.state === 'lagrer' ? 'disabled' : ''}>Avvis</button>
+        <button type="button" class="btn-main${p.kind === 'slett' ? ' danger' : ''}" data-prop-ok="${id}" ${p.state === 'lagrer' ? 'disabled' : ''}>${p.state === 'lagrer' ? 'Lagrer …' : p.kind === 'slett' ? `${ico('trash')}Slett …` : `${ico('check')}Lagre`}</button>
+      </div>`;
+    return `<div class="prop t-${esc(t)}" data-prop="${id}">
+      <p class="prop-head">${ico(C.TYPES[t] ? t : 'annet')}<span>Forslag: ${esc(head)}</span></p>
+      <p class="prop-title">${esc(p.title)}</p>
+      ${p.kind === 'slett' ? `<p class="hint">Slettes fra planen for alle.</p>` : `<dl class="prop-rows">${rows}</dl>`}
+      ${foot}
+    </div>`;
+  }
+
+  function chatLogHtml() {
+    if (!chat.view.length) {
+      const asks = ['Hva skjer i dag?', 'Når må vi dra til flyplassen neste gang?', 'Foreslå en god kafé nær hotellet'];
+      return `<div class="chat-intro">
+        <p>Spør om turen: tider, adresser, hva dere gjør i dag, eller be om forslag. Claude kan også foreslå endringer i idéene, men ingenting lagres før du trykker «Lagre».</p>
+        <div class="chat-asks">${asks.map((q) => `<button type="button" class="ask" data-chat-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      </div>`;
+    }
+    return chat.view.map((v) => {
+      if (v.kind === 'user') return `<div class="msg me"><p>${esc(v.text).replace(/\n/g, '<br>')}</p></div>`;
+      if (v.kind === 'bot') return `<div class="msg bot">${mdLite(v.text)}${v.cost != null ? `<p class="msg-cost">ca. ${esc(AG.fmtCost(v.cost, usdNok()))}</p>` : ''}</div>`;
+      if (v.kind === 'note') return `<p class="msg-note">${ico(v.icon || 'search')}<span>${esc(v.text)}</span></p>`;
+      if (v.kind === 'prop') return propHtml(v.id);
+      if (v.kind === 'error') return `<div class="msg err" role="alert"><p>${esc(v.text)}</p>${v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
+      return '';
+    }).join('') + (chat.busy ? `<div class="msg bot typing" aria-label="Claude skriver"><span></span><span></span><span></span></div>` : '');
+  }
+  function renderLog(scroll) {
+    const log = $('chat-log');
+    if (!log) return;
+    log.innerHTML = chatLogHtml();
+    const b = $('chat-send');
+    if (b) {
+      b.innerHTML = chat.busy ? ico('stop') : ico('send');
+      b.setAttribute('aria-label', chat.busy ? 'Stopp' : 'Send');
+      b.classList.toggle('is-stop', chat.busy);
+    }
+    const sum = $('chat-sum');
+    if (sum) sum.textContent = chat.cost ? `Denne økten: ca. ${AG.fmtCost(chat.cost, usdNok())}` : '';
+    const nw = $('chat-new');
+    if (nw) nw.hidden = !chat.view.length;
+    if (scroll !== false) requestAnimationFrame(() => { const last = log.lastElementChild; if (last) last.scrollIntoView({ block: 'end', behavior: reduced() ? 'auto' : 'smooth' }); });
+  }
+
+  function renderChat() {
+    const box = $('view-sporsmal');
+    if (!box || !AG) return;
+    if (!hasAiKey()) {
+      box.innerHTML = `<div class="page">
+        <header class="page-head"><h1>Spør</h1><p>Still spørsmål om turen til Claude, en AI-assistent som kjenner hele planen.</p></header>
+        <section class="panel">
+          <h2>${ico('key')} Legg inn API-nøkkel</h2>
+          <p>Claude trenger en API-nøkkel fra Anthropic. Den legges inn én gang per telefon og lagres bare her. Hvert spørsmål koster litt (som regel under 1 øre).</p>
+          <form id="ai-form" class="idea-form" autocomplete="off">
+            <label class="field"><span>API-nøkkel</span><input name="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" required></label>
+            <div class="actions"><button type="submit" class="primary">${ico('check')}Lagre nøkkelen</button></div>
+          </form>
+          <p class="hint" id="ai-status" aria-live="polite"></p>
+          <p class="hint">Slik lager du nøkkelen: se <a href="${REPO}#spør-claude-api-nøkkel" target="_blank" rel="noopener">veiledningen i README</a>. Nøkkelen sendes bare til api.anthropic.com.</p>
+        </section>
+      </div>`;
+      return;
+    }
+    if (!$('chat-log')) {
+      const m = AG.MODELS[AG.getModel()];
+      box.innerHTML = `<div class="chat">
+        <header class="chat-head">
+          <h1>Spør</h1>
+          <button type="button" class="link-btn" id="chat-new" hidden>${ico('plus')}Ny samtale</button>
+        </header>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <label class="sr" for="chat-q">Spørsmål</label>
+          <textarea id="chat-q" name="q" rows="1" maxlength="2000" placeholder="Spør om turen …" enterkeyhint="send"></textarea>
+          <button type="submit" id="chat-send" class="chat-send" aria-label="Send">${ico('send')}</button>
+        </form>
+        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
+      </div>`;
+    } else {
+      const m = AG.MODELS[AG.getModel()];
+      $('chat-model').textContent = `${m.label} (${m.name})`;
+    }
+    renderLog(false);
+  }
+
+  // Søk for modellen: Photon (tåler skrivefeil), ellers Nominatim. Treffene får en sted_id.
+  async function toolSearch(input) {
+    const q = String((input && input.sporring) || '').trim();
+    if (q.length < 2) return { text: 'Skriv minst to bokstaver i «sporring».', error: true };
+    const cities = tripCities();
+    const want = C.fold(String((input && input.naer) || ''));
+    let near = want ? cities.find((c) => C.fold(c.name).includes(want) || want.includes(C.fold(c.name))) : null;
+    if (!near && !want) {
+      const td = today();
+      const h = state.model.days.includes(td) ? dayPlace(td) : null;
+      if (h) near = { name: cityOf(h), lat: h.lat, lng: h.lng };
+    }
+    chat.view.push({ kind: 'note', text: `Søker etter «${q}»${near ? ` nær ${near.name}` : ''} …` });
+    renderLog();
+    let list = [];
+    try {
+      const res = await timedFetch(C.photonUrl(q, near, 10), 8000);
+      if (res.ok) list = C.photonResults(await res.json(), near);
+    } catch (e) { /* prøv Nominatim */ }
+    if (!list.length) {
+      try { list = await searchPlaces(q, near); } catch (e) {
+        return { text: navigator.onLine === false ? 'Telefonen er uten nett, så søket virket ikke.' : 'Søket virket ikke akkurat nå.', error: true };
+      }
+    }
+    const infos = list.slice(0, 5).map((x) => ({ ...C.ideaFromOsm(x.r), km: near ? x.km : null }));
+    const r = AG.placeResults(infos, chat.placeNo);
+    chat.placeNo += infos.length;
+    r.places.forEach(([id, info]) => chat.places.set(id, info));
+    return { text: r.text };
+  }
+  function toolPropose(input) {
+    const p = AG.buildProposal(input, state.plan, chat.places);
+    if (p.error) return { text: p.error, error: true };
+    const id = `p${chat.propNo++}`;
+    chat.props.set(id, { ...p, id, state: 'ny' });
+    chat.view.push({ kind: 'prop', id });
+    return { text: `Forslaget (${id}: ${p.kind} «${p.title}») vises nå for brukeren med knappene «Lagre» og «Avvis». Ingenting er lagret ennå.${canEdit() ? '' : ' Denne telefonen har ingen GitHub-nøkkel, så det kan ikke lagres herfra – si det kort.'}` };
+  }
+  async function runTool(u) {
+    let r;
+    try {
+      if (u.name === 'sok_sted') r = await toolSearch(u.input);
+      else if (u.name === 'foresla_endring') r = toolPropose(u.input);
+      else r = { text: `Ukjent verktøy «${u.name}».`, error: true };
+    } catch (e) { r = { text: 'Verktøyet feilet.', error: true }; }
+    return { type: 'tool_result', tool_use_id: u.id, content: r.text, ...(r.error ? { is_error: true } : {}) };
+  }
+
+  async function chatAsk(text) {
+    const q = String(text || '').trim();
+    const key = AG.getKey();
+    if (!q || chat.busy || !key) return;
+    chat.last = q;
+    const prevMsgs = chat.msgs;
+    const viewBefore = chat.view.length;
+    const pre = chat.events.length ? `\n[Siden forrige melding: ${chat.events.join(' ')}]` : '';
+    const content = [{ type: 'text', text: agentContext() + pre }, { type: 'text', text: q }];
+    // Verktøyrundene ble avbrutt sist: da ender historikken med verktøysvar; spørsmålet legges i samme melding
+    const lastMsg = chat.msgs[chat.msgs.length - 1];
+    const msgs = lastMsg && lastMsg.role === 'user'
+      ? [...chat.msgs.slice(0, -1), { role: 'user', content: [...lastMsg.content, ...content] }]
+      : [...chat.msgs, { role: 'user', content }];
+    chat.msgs = AG.prepareHistory(msgs);
+    chat.view.forEach((v) => { if (v.retry) v.retry = false; });
+    chat.view.push({ kind: 'user', text: q });
+    chat.busy = true;
+    chat.ctl = new AbortController();
+    renderLog();
+    let cost = 0, answered = false;
+    const model = AG.getModel();
+    try {
+      for (let round = 0; round < AG.LOOP_MAX; round++) {
+        const res = await AG.ask(key, AG.buildRequest({ model, plan: state.plan, messages: chat.msgs }), { signal: chat.ctl.signal });
+        cost += AG.costUSD(res.usage, model);
+        if (res.stop_reason === 'refusal') {
+          chat.msgs.push({ role: 'assistant', content: [{ type: 'text', text: '(Avslått.)' }] });
+          chat.view.push({ kind: 'error', text: 'Claude ville ikke svare på dette. Prøv å spørre på en annen måte.' });
+          answered = true;
+          break;
+        }
+        chat.msgs.push({ role: 'assistant', content: res.content });
+        const txt = AG.textOf(res);
+        if (txt) { chat.view.push({ kind: 'bot', text: txt }); answered = true; }
+        const uses = AG.toolUses(res);
+        if (res.stop_reason !== 'tool_use' || !uses.length) {
+          if (res.stop_reason === 'max_tokens') chat.view.push({ kind: 'error', text: 'Svaret ble for langt og er kuttet. Spør gjerne mer avgrenset.' });
+          break;
+        }
+        const results = [];
+        for (const u of uses) results.push(await runTool(u));
+        chat.msgs.push({ role: 'user', content: results });
+        renderLog();
+      }
+      if (!answered && !chat.view.slice(viewBefore).some((v) => v.kind === 'prop')) { chat.failedAt = viewBefore; chat.view.push({ kind: 'error', text: 'Fikk ikke noe svar. Prøv igjen.', retry: true }); }
+    } catch (e) {
+      // Feil underveis: spørsmålet tas ut av historikken, så det kan sendes på nytt
+      chat.msgs = prevMsgs;
+      chat.failedAt = viewBefore;
+      if (e && e.code === 'abort') chat.view.push({ kind: 'note', icon: 'stop', text: 'Stoppet.' });
+      else chat.view.push({ kind: 'error', text: (e && e.message) || 'Noe gikk galt.', retry: !['auth', 'saldo', 'forbidden'].includes(e && e.code) });
+      if (e && e.code === 'auth') { chat.view.push({ kind: 'note', icon: 'key', text: 'Bytt nøkkel under Mer → Nyttig → Spør Claude.' }); }
+    } finally {
+      chat.busy = false;
+      chat.ctl = null;
+      chat.cost += cost;
+      if (cost) {
+        const lastBot = [...chat.view].reverse().find((v) => v.kind === 'bot');
+        if (lastBot && chat.view.indexOf(lastBot) >= viewBefore) lastBot.cost = cost;
+      }
+      renderLog();
+    }
+  }
+  function chatReset() {
+    if (chat.ctl) chat.ctl.abort();
+    Object.assign(chat, { msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, props: new Map(), propNo: 1, events: [] });
+    renderLog();
+    const q = $('chat-q');
+    if (q) q.focus();
+  }
+  async function propSave(id) {
+    const p = chat.props.get(id);
+    if (!p || p.state === 'lagrer' || p.state === 'lagret') return;
+    const go = async () => {
+      p.state = 'lagrer';
+      renderLog(false);
+      const ok = await saveOp(p.op, AG.commitMessage(p));
+      p.state = ok ? 'lagret' : 'ny';
+      if (ok) chat.events.push(`Brukeren lagret forslaget ${id} («${p.title}»).`);
+      renderLog(false);
+    };
+    if (p.kind === 'slett') confirmSheet('Slette?', `«${p.title}» slettes fra planen for alle. Det kan ikke angres i appen.`, 'Slett', go, true);
+    else go();
+  }
+  function propReject(id) {
+    const p = chat.props.get(id);
+    if (!p || p.state !== 'ny') return;
+    p.state = 'avvist';
+    chat.events.push(`Brukeren avviste forslaget ${id} («${p.title}»).`);
+    renderLog(false);
+  }
+
+  // Innstillinger under Mer → Nyttig
+  function aiPanel() {
+    if (!AG) return '';
+    const has = hasAiKey();
+    const cur = AG.getModel();
+    return `<section class="panel" id="ai-panel">
+      <h2>${ico('chat')} Spør Claude</h2>
+      ${has ? `<p><strong>API-nøkkelen er lagret på denne telefonen.</strong></p>
+        <fieldset class="field"><legend>Modell</legend><div class="seg">${Object.entries(AG.MODELS).map(([k, m]) => `<label><input type="radio" name="ai-model" value="${k}" ${k === cur ? 'checked' : ''}><span>${esc(m.label)}</span></label>`).join('')}</div></fieldset>
+        <p class="hint">Rask (${esc(AG.MODELS.rask.name)}) koster som regel under 1 øre per spørsmål. Grundig (${esc(AG.MODELS.grundig.name)}) er rundt 20 ganger dyrere; bruk den for vanskelige spørsmål. Priser fra ${esc(AG.PRICES_DATE)}.</p>
+        <div class="actions"><button type="button" id="ai-test">${ico('check')}Test nøkkelen</button><button type="button" id="ai-remove" class="danger">${ico('trash')}Fjern fra telefonen</button></div>`
+      : `<p>Legg inn en API-nøkkel fra Anthropic for å stille spørsmål om turen.</p><div class="actions"><button type="button" data-tab-target="sporsmal">${ico('chat')}Gå til Spør</button></div>`}
+      <p class="hint" id="ai-status" aria-live="polite"></p>
+    </section>`;
+  }
+  async function testAiKey(key, status) {
+    status.textContent = 'Sjekker nøkkelen …';
+    try {
+      await AG.checkKey(key);
+      status.textContent = 'Nøkkelen virker.';
+      return true;
+    } catch (e) {
+      status.textContent = (e && e.message) || 'Nøkkelen virket ikke.';
+      return false;
+    }
+  }
+  async function submitAiKey(f) {
+    const key = String(new FormData(f).get('key') || '').trim();
+    const status = $('ai-status');
+    if (!AG.looksLikeKey(key)) { status.textContent = 'Det ser ikke ut som en API-nøkkel fra Anthropic. Den starter med «sk-ant-». Kopier hele nøkkelen.'; return; }
+    const btn = f.querySelector('button');
+    btn.disabled = true;
+    const ok = await testAiKey(key, status);
+    btn.disabled = false;
+    if (!ok) return;
+    if (!AG.setKey(key)) { status.textContent = 'Fikk ikke lagret nøkkelen på telefonen (privat nettlesing?).'; return; }
+    renderChat();
+    toast(`${ico('check')}<span>Nøkkelen er lagret. Spør i vei!</span>`, 'ok', 5000);
+    const q = $('chat-q');
+    if (q) q.focus();
+  }
+
   // ---------- Faner ----------
-  const TABS = ['plan', 'ideer', 'huskeliste', 'pakking', 'budsjett', 'nyttig'];
+  const TABS = ['plan', 'ideer', 'huskeliste', 'pakking', 'sporsmal', 'budsjett', 'nyttig'];
   const scrollPos = {}; // husker hvor man var i tidslinjen og idélista
   const GROUP_OF = { huskeliste: 'lister', pakking: 'lister', nyttig: 'mer', budsjett: 'mer' };
   const GROUPS = { lister: [['huskeliste', 'Huskeliste'], ['pakking', 'Pakkeliste']], mer: [['nyttig', 'Nyttig'], ['budsjett', 'Budsjett']] };
@@ -1761,7 +2101,7 @@
       const v = $(`view-${t}`);
       if (v) v.hidden = t === 'plan' ? !mapTab : t !== tab;
     });
-    // Fire faner: Lister = huskeliste + pakkeliste, Mer = nyttig + budsjett. Fanen husker sist brukte side.
+    // Fem faner: Lister = huskeliste + pakkeliste, Mer = nyttig + budsjett. Fanen husker sist brukte side.
     const group = GROUP_OF[tab] || tab;
     document.querySelectorAll('.tabbar [data-tab]').forEach((b) => {
       const g = b.dataset.group || b.dataset.tab;
@@ -1777,6 +2117,7 @@
     if (tab === 'pakking') renderPack();
     if (tab === 'budsjett') renderBudget();
     if (tab === 'nyttig') renderUseful();
+    if (tab === 'sporsmal') renderChat();
     if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
     if (changed && !(opt && opt.keepScroll)) window.scrollTo(0, (mapTab && scrollPos[tab]) || 0);
     if (mapTab) {
@@ -1856,6 +2197,21 @@
       if (ic) { store.set(KEY.ideaCat, ic.dataset.ideaCat); renderIdeas(); state.focusEl = null; window.scrollTo(0, 0); scheduleFocus(); return; }
       if (t.closest('#idea-locate')) { locate(); return; }
       if (t.closest('#map-size')) { setBigMap(!document.body.classList.contains('map-big')); return; }
+      // Spør
+      const ca = t.closest('[data-chat-ask]'); if (ca) { chatAsk(ca.dataset.chatAsk); return; }
+      if (t.closest('[data-chat-retry]')) { if (chat.busy) return; if (chat.failedAt != null) chat.view.length = chat.failedAt; chatAsk(chat.last); return; }
+      if (t.closest('#chat-new')) { chatReset(); return; }
+      const po = t.closest('[data-prop-ok]'); if (po) { propSave(po.dataset.propOk); return; }
+      const pn = t.closest('[data-prop-no]'); if (pn) { propReject(pn.dataset.propNo); return; }
+      if (t.closest('#ai-test')) { testAiKey(AG.getKey(), $('ai-status')); return; }
+      if (t.closest('#ai-remove')) {
+        AG.setKey('');
+        chatReset();
+        renderUseful();
+        $('ai-status').textContent = 'API-nøkkelen er fjernet fra denne telefonen. Slett den også på console.anthropic.com hvis telefonen er borte.';
+        const v = $('view-sporsmal'); if (v) v.innerHTML = '';
+        return;
+      }
       if (t.closest('#gh-test')) { testToken(GH.getToken(), $('gh-status')); return; }
       if (t.closest('#gh-remove')) {
         GH.setToken('');
@@ -1902,6 +2258,7 @@
         if (e.key === 'Enter' && open && sg.active >= 0) { e.preventDefault(); chooseSuggest(sg.active); return; }
         if (e.key === 'Escape' && open) { e.preventDefault(); closeSuggest(false); return; }
       }
+      if (e.target && e.target.id === 'chat-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); return; }
       if (e.key === 'Escape' && !$('driver').hidden) { closeDriver(); return; }
       if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card[data-view]')) {
@@ -1940,6 +2297,11 @@
         applyTheme();
       } else if (t.name === 'near' && t.form && t.form.id === 'idea-search') {
         if (String(new FormData(t.form).get('q') || '').trim().length >= 2) onSearchInput(t.form);
+      } else if (t.name === 'ai-model') {
+        AG.setModel(t.value);
+        const m = AG.MODELS[AG.getModel()];
+        $('ai-status').textContent = `Bruker nå ${m.label.toLowerCase()} (${m.name}).`;
+        if ($('chat-model')) $('chat-model').textContent = `${m.label} (${m.name})`;
       } else if (t.name === 'idea-sort') {
         store.set(KEY.ideaSort, t.value);
         renderIdeas();
@@ -1947,12 +2309,23 @@
     });
     document.addEventListener('input', (e) => {
       if (e.target && e.target.id === 'search-q') { sg.active = -1; onSearchInput(e.target.form); }
+      if (e.target && e.target.id === 'chat-q') { const q = e.target; q.style.height = 'auto'; q.style.height = `${Math.min(q.scrollHeight, 160)}px`; }
     });
     document.addEventListener('submit', async (e) => {
       const f = e.target;
       if (f.id === 'idea-search') { e.preventDefault(); runSearch(f); }
       else if (f.id === 'idea-form') { e.preventDefault(); submitIdea(f); }
       else if (f.id === 'when-form') { e.preventDefault(); submitWhen(f); }
+      else if (f.id === 'ai-form') { e.preventDefault(); submitAiKey(f); }
+      else if (f.id === 'chat-form') {
+        e.preventDefault();
+        if (chat.busy) { if (chat.ctl) chat.ctl.abort(); return; }
+        const q = f.elements.q;
+        const text = q.value.trim();
+        if (!text) return;
+        q.value = ''; q.style.height = '';
+        chatAsk(text);
+      }
       else if (f.id === 'gh-form') {
         e.preventDefault();
         const token = String(new FormData(f).get('token') || '').trim();

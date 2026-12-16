@@ -61,6 +61,46 @@ På en telefon du har, kan du også trykke **Fjern fra telefonen** under Mer →
 
 Nøkkelen sendes bare til api.github.com. Med den kan man endre filer i dette repoet (ikke andre repoer, ikke kontoen). Alt i repoet er offentlig fra før, og alle endringer kan ses og rulles tilbake i historikken på GitHub.
 
+## Spør Claude (API-nøkkel)
+
+Fanen **Spør** er en assistent (Claude fra Anthropic) som kjenner hele planen. Spør om tider, adresser, hva dere gjør i dag, når dere må dra, eller be om forslag til steder. Den svarer på norsk, kort og konkret.
+
+Den kan også **foreslå endringer** i idéene og de planlagte avtalene: legge til et sted, legge en idé i tidslinjen, endre tid eller slette. Forslaget vises som et kort med det som endres, og **ingenting lagres før du trykker «Lagre»**. Sletting må bekreftes en gang til. Fly, hotell, bookinger og huskelista kan den bare lese. For å lagre trengs GitHub-nøkkelen over; uten den kan assistenten bare svare. Trenger den adressen til et nytt sted, slår appen opp i OpenStreetMap, så koordinatene er ekte.
+
+### Lag nøkkelen (Ben, på console.anthropic.com)
+
+1. Logg inn på https://console.anthropic.com (egen konto, ikke det samme som claude.ai-abonnementet).
+2. **Billing:** legg inn kort og kjøp kreditt (minste beløp holder lenge, se «Hva koster det» under).
+3. Lag gjerne et eget **workspace** for appen: **Settings → Workspaces → Create workspace**, kall det `mexico-tur`.
+4. **Sett en månedlig utgiftsgrense:** under **Settings → Limits** (eller på workspacet), f.eks. **5 dollar i måneden**. Da kan nøkkelen aldri koste mer, selv om den kommer på avveie.
+5. **API Keys → Create Key**, velg workspacet `mexico-tur` og kall nøkkelen `mexico-tur-app`. Bruk en egen nøkkel bare for appen.
+6. Kopier nøkkelen (starter med `sk-ant-`). Den vises bare én gang.
+
+Del den med Mari på en trygg måte (AirDrop eller passordbehandler). Ikke lim den inn i repoet, på GitHub eller til Claude Code.
+
+### Legg nøkkelen inn på telefonen
+
+1. Åpne appen **fra hjemskjermen** og trykk **Spør**.
+2. Lim inn nøkkelen og trykk **Lagre nøkkelen**. Appen sjekker at den virker (gratis).
+3. Under **Mer → Nyttig → Spør Claude** kan du velge modell, teste nøkkelen og **fjerne den fra telefonen**.
+
+Nøkkelen lagres bare på telefonen og sendes bare til api.anthropic.com. Samtalen lagres ikke; den forsvinner når appen lukkes eller du trykker «Ny samtale». Blir en telefon borte: slett nøkkelen under **API Keys** på console.anthropic.com og lag en ny.
+
+### Hva koster det
+
+Appen viser omtrentlig pris under hvert svar og for hele økten (nede i fanen).
+
+- **Rask** (Claude Haiku 5.5, standard): som regel **under 1 øre per spørsmål**. Planen bufres hos Anthropic i 5 minutter, så spørsmål tett etter hverandre er billigst.
+- **Grundig** (Claude Sonnet 5.5, velges under Mer → Nyttig): rundt **10–20 øre per spørsmål**. Bruk den hvis Rask ikke får til et vanskelig spørsmål.
+- Eksempel: 30 spørsmål om dagen i tre uker med Rask koster rundt 5 kroner. Prisene er fra november 2026.
+
+### Feilmeldinger
+
+- **«Claude godtok ikke API-nøkkelen»:** nøkkelen er slettet eller kopiert feil. Lag en ny.
+- **«Tomt for kreditt»:** fyll på under Billing, eller øk utgiftsgrensen.
+- **«For mange spørsmål» / «overbelastet»:** vent litt og trykk «Prøv igjen».
+- **«Er du på nett?»:** assistenten trenger nett. Resten av appen virker uten.
+
 ## Legge inn bookinger
 
 Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
@@ -79,12 +119,13 @@ Bookinger legges ikke inn i appen. Planen oppdateres på en av to måter:
 
 ## Hva er hva i appen
 
-Fire faner nederst:
+Fem faner nederst:
 
 - **Plan:** tidslinje dag for dag med kart som følger med når du blar. Under turen åpner appen på i dag, med neste avtale øverst. Trykk på et kort for detaljer: adresse, «Dra senest», notat, pris, klokka i Norge og knapper (kart, sjåfør, nettside). Knappen nede til høyre på kartet gjør kartet større.
 - **Idéer:** idélista med kart og én fane per kategori (Restauranter, Kafeer, Barer, Markeder, Aktiviteter, Annet). Under turen står det nærmeste først. Se «Idéer rett i appen».
 - **Lister:** huskelista (frister som blir røde når de nærmer seg) og pakkelista. Avkryssing lagres bare på din telefon.
-- **Mer:** nyttig info (nødnummer, ambassaden, klokka, tips, spanske fraser, kalender, kart uten nett, GitHub-nøkkel, tema) og budsjettet i kroner.
+- **Spør:** still spørsmål om turen til Claude, og få forslag til endringer i idéene. Se «Spør Claude».
+- **Mer:** nyttig info (nødnummer, ambassaden, klokka, tips, spanske fraser, kalender, kart uten nett, GitHub-nøkkel, Spør Claude, tema) og budsjettet i kroner.
 
 **Vis til sjåføren:** på hvert sted finnes en knapp som viser adressen i stor skrift («Por favor, lléveme a:»). Vis skjermen til taxisjåføren.
 
@@ -114,6 +155,7 @@ Kartet trenger WebGL, som alle nyere telefoner har. Uten kart vises tidslinjen l
 
 - Ren HTML, CSS og JavaScript uten byggesteg. All data ligger i `data/plan.json`.
 - Idéer fra appen lagres med GitHub sitt REST API (contents-endepunktet, med sha så ingen endringer overskrives). Stedsøk: Photon (komoot) for forslag mens man skriver, OpenStreetMap Nominatim for «Søk» og detaljer om det valgte stedet. Beskrivelser: Wikipedia/Wikidata.
+- «Spør» kaller Claude Messages API rett fra nettleseren med nøkkelen på telefonen (ingen server). Planen sendes med og bufres (prompt caching). Endringer går gjennom de samme sjekkene og den samme lagringen som idéene (`js/agent.js`).
 - Claude følger instruksene i [CLAUDE.md](CLAUDE.md) når den legger inn bookinger (felter, regler, koordinater).
 - Publiseres med GitHub Pages fra `main`. En GitHub Action validerer planen og lager ruter, klimadata og kalender på nytt.
 - Test lokalt: `python3 -m http.server 8000`, åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var den dagen.
