@@ -139,6 +139,7 @@ Logg for natten:
 
 2. **Nettsøk i «Spør» (bestilt av Ben 16.12.; start etter fargeprofilen):** Opus. Bruk Claude API sitt nettsøk-verktøy (server tool; sjekk versjon og parametre i claude-api-skillen), maks 3 søk per spørsmål, bare når spørsmålet trenger det. Svar med kilde per forslag (lenke). Forslag kan legges inn som idé via `foresla_endring` (koordinater fra appens søk).
    - **Kilder (Maris ønske):** ikke Tripadvisor. Blokker via `blocked_domains`: tripadvisor.*, yelp.*, booking.com-anmeldelser o.l. masseanmeldelser. Systemprompten skal prioritere kuraterte og særegne kilder: Michelin-guiden, Eater (CDMX), Time Out, Condé Nast Traveler, NYT 36 Hours, Culinary Backstreets, Anders Husa, The Infatuation, Food & Pleasure, Chilango, Animal Gourmet, Travesías, lokale blogger og stedenes egen Instagram. Vis kilden tydelig per forslag.
+   - **Idéene først (Bens ønske):** når brukeren spør etter noe (f.eks. «kaffe i Roma Norte», «hva gjør vi i Oaxaca søndag»), skal assistenten først foreslå det som matcher i idéene/tipsene i planen (særlig «Tips fra Stine», sitér gjerne kommentaren kort), og deretter komme med 1–3 alternativer som ikke ligger i planen (fra egen kunnskap eller nettsøk, med kilde). Tydelig skille: «Fra idéene deres» / «Andre forslag». Testes med falske API-svar og i systemprompten.
    - Kostnad: vis i kostnadsvisningen (søk koster ca. 10 $ per 1000). Oppskrift til Ben i README om nettsøk må slås på i Console.
 
 ## Tidligere kø
