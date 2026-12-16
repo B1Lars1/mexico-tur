@@ -1,0 +1,101 @@
+// Falske svar fra Claude Messages API for testene (scripts/test.js og nettlesertesten).
+// Formen følger dokumentasjonen for web_search_20250305: server_tool_use, web_search_tool_result med
+// encrypted_content, tekst med citations (web_search_result_location) og usage.server_tool_use.
+// Ekte API er ikke testet herfra (miljøet slipper ikke gjennom api.anthropic.com).
+'use strict';
+
+// Gjør et ferdig svar om til SSE-hendelser slik API-et strømmer dem
+function sseEvents(msg) {
+  const ev = [];
+  const { content, stop_reason, usage } = msg;
+  ev.push({ type: 'message_start', message: { id: msg.id || 'msg_test', type: 'message', role: 'assistant', model: msg.model || 'claude-haiku-5-5', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: usage.input_tokens || 0, cache_creation_input_tokens: usage.cache_creation_input_tokens || 0, cache_read_input_tokens: usage.cache_read_input_tokens || 0, output_tokens: 1 } } });
+  ev.push({ type: 'ping' });
+  content.forEach((b, index) => {
+    if (b.type === 'text') {
+      ev.push({ type: 'content_block_start', index, content_block: { type: 'text', text: '' } });
+      // Teksten i to biter, så sammensettingen testes
+      const half = Math.ceil(b.text.length / 2);
+      [b.text.slice(0, half), b.text.slice(half)].filter(Boolean).forEach((t) => ev.push({ type: 'content_block_delta', index, delta: { type: 'text_delta', text: t } }));
+      (b.citations || []).forEach((c) => ev.push({ type: 'content_block_delta', index, delta: { type: 'citations_delta', citation: c } }));
+    } else if (b.type === 'tool_use' || b.type === 'server_tool_use') {
+      ev.push({ type: 'content_block_start', index, content_block: { type: b.type, id: b.id, name: b.name, input: {} } });
+      const j = JSON.stringify(b.input);
+      [j.slice(0, 5), j.slice(5)].filter(Boolean).forEach((p) => ev.push({ type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: p } }));
+    } else if (b.type === 'thinking') {
+      ev.push({ type: 'content_block_start', index, content_block: { type: 'thinking', thinking: '', signature: '' } });
+      ev.push({ type: 'content_block_delta', index, delta: { type: 'thinking_delta', thinking: b.thinking } });
+      ev.push({ type: 'content_block_delta', index, delta: { type: 'signature_delta', signature: b.signature } });
+    } else {
+      ev.push({ type: 'content_block_start', index, content_block: b }); // resultatblokker kommer hele
+    }
+    ev.push({ type: 'content_block_stop', index });
+  });
+  ev.push({ type: 'message_delta', delta: { stop_reason, stop_sequence: null }, usage: { output_tokens: usage.output_tokens || 0, ...(usage.server_tool_use ? { server_tool_use: usage.server_tool_use } : {}) } });
+  ev.push({ type: 'message_stop' });
+  return ev;
+}
+const sseText = (events) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+
+// Et søk med to treff og et svar med kilder
+const SEARCH_ID = 'srvtoolu_01TestSearch';
+const RESULT = {
+  type: 'web_search_tool_result',
+  tool_use_id: SEARCH_ID,
+  content: [
+    { type: 'web_search_result', url: 'https://www.eater.com/maps/best-coffee-mexico-city', title: 'The Best Coffee Shops in Mexico City - Eater', encrypted_content: 'EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y==', page_age: 'October 2, 2026' },
+    { type: 'web_search_result', url: 'https://guide.michelin.com/mx/es/ciudad-de-mexico/restaurantes', title: 'Guía MICHELIN Ciudad de México', encrypted_content: 'Ep8BCioIAhgBIiQyYjQ0OWJmZi1lNm==', page_age: null },
+  ],
+};
+const CIT_EATER = { type: 'web_search_result_location', url: 'https://www.eater.com/maps/best-coffee-mexico-city', title: 'The Best Coffee Shops in Mexico City - Eater', encrypted_index: 'Eo8BCioIAhgBIiQyYjQ0OWJmZi1lNm..', cited_text: 'Café Nin in Roma Norte bakes some of the best pastries in the city…' };
+const SEARCH_ANSWER = {
+  stop_reason: 'end_turn',
+  usage: { input_tokens: 9200, cache_read_input_tokens: 12000, cache_creation_input_tokens: 0, output_tokens: 380, server_tool_use: { web_search_requests: 1 } },
+  content: [
+    { type: 'server_tool_use', id: SEARCH_ID, name: 'web_search', input: { query: 'mejor café de especialidad Roma Norte 2026' } },
+    RESULT,
+    { type: 'text', text: '**Fra idéene deres**\n- Curva Café de Especialidad i Centro – Stine: «Kult kaffested i Centro.»\n\n**Andre forslag**\n- ' },
+    { type: 'text', text: 'Café Nin i Roma Norte har noen av byens beste bakervarer', citations: [CIT_EATER] },
+    { type: 'text', text: '.' },
+  ],
+};
+// Søket ble brukt opp (feil kommer som blokk, ikke som HTTP-feil)
+const MAX_USES_ANSWER = {
+  stop_reason: 'end_turn',
+  usage: { input_tokens: 500, output_tokens: 40, server_tool_use: { web_search_requests: 0 } },
+  content: [
+    { type: 'server_tool_use', id: 'srvtoolu_01Max', name: 'web_search', input: { query: 'x' } },
+    { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_01Max', content: { type: 'web_search_tool_result_error', error_code: 'max_uses_exceeded' } },
+    { type: 'text', text: 'Fant lite fra gode kilder.' },
+  ],
+};
+// Pause midt i et søk: svaret skal sendes tilbake uendret
+const PAUSE_ANSWER = {
+  stop_reason: 'pause_turn',
+  usage: { input_tokens: 800, output_tokens: 30, server_tool_use: { web_search_requests: 1 } },
+  content: [
+    { type: 'text', text: 'Jeg sjekker åpningstidene.' },
+    { type: 'server_tool_use', id: 'srvtoolu_01Pause', name: 'web_search', input: { query: 'Museo Tamayo horario' } },
+  ],
+};
+const AFTER_PAUSE = {
+  stop_reason: 'end_turn',
+  usage: { input_tokens: 2000, output_tokens: 60, server_tool_use: { web_search_requests: 0 } },
+  content: [
+    { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_01Pause', content: [{ type: 'web_search_result', url: 'https://www.museotamayo.org/visita', title: 'Visita – Museo Tamayo', encrypted_content: 'EpauseX==', page_age: null }] },
+    { type: 'text', text: 'Museo Tamayo er åpent tirsdag–søndag', citations: [{ type: 'web_search_result_location', url: 'https://www.museotamayo.org/visita', title: 'Visita – Museo Tamayo', encrypted_index: 'Eidx==', cited_text: 'Martes a domingo de 10:00 a 18:00 h' }] },
+    { type: 'text', text: ' fra kl. 10.' },
+  ],
+};
+// Nettsøk og eget verktøy i samme runde: søket venter til verktøysvaret er sendt (stop_reason tool_use)
+const MIXED_ANSWER = {
+  stop_reason: 'tool_use',
+  usage: { input_tokens: 700, output_tokens: 50 },
+  content: [
+    { type: 'server_tool_use', id: 'srvtoolu_01Mixed', name: 'web_search', input: { query: 'Café Nin horario' } },
+    { type: 'tool_use', id: 'toolu_01Sok', name: 'sok_sted', input: { sporring: 'Café Nin', naer: 'Mexico by' } },
+  ],
+};
+// Nettsøk er slått av for organisasjonen (Console): 400 før noe kjøres
+const WEB_DISABLED = { type: 'error', error: { type: 'invalid_request_error', message: 'Web search is not enabled for this organization. An administrator can enable it in the Claude Console.' } };
+
+module.exports = { sseEvents, sseText, SEARCH_ANSWER, MAX_USES_ANSWER, PAUSE_ANSWER, AFTER_PAUSE, MIXED_ANSWER, WEB_DISABLED, CIT_EATER, RESULT };

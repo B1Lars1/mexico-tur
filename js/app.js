@@ -1836,8 +1836,14 @@
   }
 
   // Svar fra modellen: litt markdown (avsnitt, lister, fet), alt annet som tekst
-  function mdLite(t) {
-    const inline = (s) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '$1');
+  // Kildemerker (fra answerParts) står i teksten som \uE000n,m\uE001 og blir små lenker til kildene
+  const SRC_RE = /\uE000([\d,]+)\uE001/g;
+  function mdLite(t, sources) {
+    const cite = (s) => s.replace(SRC_RE, (_, ns) => ns.split(',').map((n) => {
+      const so = sources && sources[Number(n) - 1];
+      return so ? `<a class="cite" href="${esc(so.url)}" target="_blank" rel="noopener noreferrer" title="${esc(so.title)}">${esc(so.host || 'kilde')}</a>` : '';
+    }).join(''));
+    const inline = (s) => cite(esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '$1'));
     const out = [];
     let list = null, para = [];
     const flushP = () => { if (para.length) { out.push(`<p>${para.map(inline).join('<br>')}</p>`); para = []; } };
@@ -1891,10 +1897,14 @@
     }
     return chat.view.map((v) => {
       if (v.kind === 'user') return `<div class="msg me"><p>${esc(v.text).replace(/\n/g, '<br>')}</p></div>`;
-      if (v.kind === 'bot') return `<div class="msg bot">${mdLite(v.text)}${v.cost != null ? `<p class="msg-cost">ca. ${esc(AG.fmtCost(v.cost, usdNok()))}</p>` : ''}</div>`;
+      if (v.kind === 'bot') {
+        const src = v.sources && v.sources.length ? `<details class="msg-src"><summary>Kilder (${v.sources.length})</summary><ol>${v.sources.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener noreferrer">${esc(so.title)}</a> <span>${esc(so.host)}</span></li>`).join('')}</ol></details>` : '';
+        const meta = [v.cost != null ? `ca. ${esc(AG.fmtCost(v.cost, usdNok()))}` : '', v.searches ? `${v.searches} nettsøk` : ''].filter(Boolean).join(' · ');
+        return `<div class="msg bot">${mdLite(v.text, v.sources)}${src}${meta ? `<p class="msg-cost">${meta}</p>` : ''}</div>`;
+      }
       if (v.kind === 'note') return `<p class="msg-note">${ico(v.icon || 'search')}<span>${esc(v.text)}</span></p>`;
       if (v.kind === 'prop') return propHtml(v.id);
-      if (v.kind === 'error') return `<div class="msg err" role="alert"><p>${esc(v.text)}</p>${v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
+      if (v.kind === 'error') return `<div class="msg err" role="alert"><p>${esc(v.text)}</p>${v.webOff && AG.getWeb() ? `<button type="button" class="link-btn inline" data-web-off>Slå av nettsøk og prøv igjen</button>` : v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
       return '';
     }).join('') + (chat.busy ? `<div class="msg bot typing" aria-label="Claude skriver"><span></span><span></span><span></span></div>` : '');
   }
@@ -1923,7 +1933,7 @@
         <header class="page-head"><h1>Spør</h1><p>Still spørsmål om turen til Claude, en AI-assistent som kjenner hele planen.</p></header>
         <section class="panel">
           <h2>${ico('key')} Legg inn API-nøkkel</h2>
-          <p>Claude trenger en API-nøkkel fra Anthropic. Den legges inn én gang per telefon og lagres bare her. Hvert spørsmål koster litt (som regel under 1 øre).</p>
+          <p>Claude trenger en API-nøkkel fra Anthropic. Den legges inn én gang per telefon og lagres bare her. Hvert spørsmål koster litt (som regel under 1 øre, ca. 10–35 øre når Claude søker på nettet).</p>
           <form id="ai-form" class="idea-form" autocomplete="off">
             <label class="field"><span>API-nøkkel</span><input name="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" required></label>
             <div class="actions"><button type="submit" class="primary">${ico('check')}Lagre nøkkelen</button></div>
@@ -1947,11 +1957,11 @@
           <textarea id="chat-q" name="q" rows="1" maxlength="2000" placeholder="Spør om turen …" enterkeyhint="send"></textarea>
           <button type="submit" id="chat-send" class="chat-send" aria-label="Send">${ico('send')}</button>
         </form>
-        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
+        <p class="chat-foot hint"><span id="chat-model">${esc(m.label)} (${esc(m.name)})${AG.getWeb() ? ' · nettsøk på' : ''}</span> · <span id="chat-sum"></span> <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="ai-panel">Innstillinger</button></p>
       </div>`;
     } else {
       const m = AG.MODELS[AG.getModel()];
-      $('chat-model').textContent = `${m.label} (${m.name})`;
+      $('chat-model').textContent = `${m.label} (${m.name})${AG.getWeb() ? ' · nettsøk på' : ''}`;
     }
     renderLog(false);
   }
@@ -2018,27 +2028,51 @@
     const msgs = lastMsg && lastMsg.role === 'user'
       ? [...chat.msgs.slice(0, -1), { role: 'user', content: [...lastMsg.content, ...content] }]
       : [...chat.msgs, { role: 'user', content }];
-    chat.msgs = AG.prepareHistory(msgs);
+    const web = AG.getWeb();
+    chat.msgs = AG.prepareHistory(msgs, undefined, !web);
     chat.view.forEach((v) => { if (v.retry) v.retry = false; });
     chat.view.push({ kind: 'user', text: q });
     chat.busy = true;
     chat.ctl = new AbortController();
     renderLog();
-    let cost = 0, answered = false;
+    let cost = 0, answered = false, searches = 0, pauses = 0;
     const model = AG.getModel();
+    // Nettsøk: én rolig statuslinje per søk, oppdatert med søkeordene når de er klare
+    let searchNote = null;
+    const onEvent = (ev) => {
+      if (ev.type === 'search') {
+        const text = ev.query ? `Søker på nettet: «${ev.query}» …` : 'Søker på nettet …';
+        if (searchNote && !searchNote.done) searchNote.text = text;
+        else { searchNote = { kind: 'note', icon: 'search', text }; chat.view.push(searchNote); }
+        renderLog();
+      } else if (ev.type === 'searched' && searchNote) {
+        searchNote.done = true;
+        searchNote.text = searchNote.text.replace(/^Søker/, 'Søkte').replace(/ …$/, ev.error ? ` (${AG.searchErrorText(ev.error)})` : '');
+        renderLog(false);
+      }
+    };
     try {
-      for (let round = 0; round < AG.LOOP_MAX; round++) {
-        const res = await AG.ask(key, AG.buildRequest({ model, plan: state.plan, messages: chat.msgs }), { signal: chat.ctl.signal });
+      for (let round = 0; round < AG.LOOP_MAX + AG.PAUSE_MAX; round++) {
+        const res = await AG.ask(key, AG.buildRequest({ model, plan: state.plan, messages: chat.msgs, web }), { signal: chat.ctl.signal, onEvent });
         cost += AG.costUSD(res.usage, model);
+        searches += AG.searchCount(res.usage);
         if (res.stop_reason === 'refusal') {
           chat.msgs.push({ role: 'assistant', content: [{ type: 'text', text: '(Avslått.)' }] });
           chat.view.push({ kind: 'error', text: 'Claude ville ikke svare på dette. Prøv å spørre på en annen måte.' });
           answered = true;
           break;
         }
+        // Svaret lagres uendret (søkeblokker, citations og encrypted_content må sendes tilbake som de kom)
         chat.msgs.push({ role: 'assistant', content: res.content });
-        const txt = AG.textOf(res);
-        if (txt) { chat.view.push({ kind: 'bot', text: txt }); answered = true; }
+        const ap = AG.answerParts(res);
+        const txt = ap.parts.map((pt) => pt.text + (pt.src.length ? `\uE000${pt.src.join(',')}\uE001` : '')).join('').trim();
+        if (txt.replace(SRC_RE, '').trim()) { chat.view.push({ kind: 'bot', text: txt, sources: ap.sources }); answered = true; }
+        // Lang runde med nettsøk: API-et tok pause. Send svaret tilbake uendret, så fortsetter det.
+        if (res.stop_reason === 'pause_turn') {
+          if (++pauses > AG.PAUSE_MAX) { chat.view.push({ kind: 'error', text: 'Søket tok for lang tid. Spør gjerne mer avgrenset.' }); break; }
+          renderLog();
+          continue;
+        }
         const uses = AG.toolUses(res);
         if (res.stop_reason !== 'tool_use' || !uses.length) {
           if (res.stop_reason === 'max_tokens') chat.view.push({ kind: 'error', text: 'Svaret ble for langt og er kuttet. Spør gjerne mer avgrenset.' });
@@ -2055,7 +2089,7 @@
       chat.msgs = prevMsgs;
       chat.failedAt = viewBefore;
       if (e && e.code === 'abort') chat.view.push({ kind: 'note', icon: 'stop', text: 'Stoppet.' });
-      else chat.view.push({ kind: 'error', text: (e && e.message) || 'Noe gikk galt.', retry: !['auth', 'saldo', 'forbidden'].includes(e && e.code) });
+      else chat.view.push({ kind: 'error', text: (e && e.message) || 'Noe gikk galt.', retry: !['auth', 'saldo', 'forbidden'].includes(e && e.code), webOff: e && e.code === 'nettsok' });
       if (e && e.code === 'auth') { chat.view.push({ kind: 'note', icon: 'key', text: 'Bytt nøkkel under Mer → Nyttig → Spør Claude.' }); }
     } finally {
       chat.busy = false;
@@ -2063,7 +2097,7 @@
       chat.cost += cost;
       if (cost) {
         const lastBot = [...chat.view].reverse().find((v) => v.kind === 'bot');
-        if (lastBot && chat.view.indexOf(lastBot) >= viewBefore) lastBot.cost = cost;
+        if (lastBot && chat.view.indexOf(lastBot) >= viewBefore) { lastBot.cost = cost; lastBot.searches = searches; }
       }
       renderLog();
     }
@@ -2107,6 +2141,8 @@
       ${has ? `<p><strong>API-nøkkelen er lagret på denne telefonen.</strong></p>
         <fieldset class="field"><legend>Modell</legend><div class="seg">${Object.entries(AG.MODELS).map(([k, m]) => `<label><input type="radio" name="ai-model" value="${k}" ${k === cur ? 'checked' : ''}><span>${esc(m.label)}</span></label>`).join('')}</div></fieldset>
         <p class="hint">Rask (${esc(AG.MODELS.rask.name)}) koster som regel under 1 øre per spørsmål. Grundig (${esc(AG.MODELS.grundig.name)}) er rundt 20 ganger dyrere; bruk den for vanskelige spørsmål. Priser fra ${esc(AG.PRICES_DATE)}.</p>
+        <fieldset class="field"><legend>Nettsøk</legend><div class="seg"><label><input type="radio" name="ai-web" value="1" ${AG.getWeb() ? 'checked' : ''}><span>På</span></label><label><input type="radio" name="ai-web" value="0" ${AG.getWeb() ? '' : 'checked'}><span>Av</span></label></div></fieldset>
+        <p class="hint">Med nettsøk kan Claude sjekke åpningstider og finne nye steder (høyst ${AG.WEB_MAX_USES} søk per spørsmål, ikke Tripadvisor eller Yelp). Hvert søk koster ca. ${esc(AG.fmtCost(AG.WEB_SEARCH_USD, usdNok()))}, pluss litt for å lese resultatene. Kildene vises i svaret.</p>
         <div class="actions"><button type="button" id="ai-test">${ico('check')}Test nøkkelen</button><button type="button" id="ai-remove" class="danger">${ico('trash')}Fjern fra telefonen</button></div>`
       : `<p>Legg inn en API-nøkkel fra Anthropic for å stille spørsmål om turen.</p><div class="actions"><button type="button" data-tab-target="sporsmal">${ico('chat')}Gå til Spør</button></div>`}
       <p class="hint" id="ai-status" aria-live="polite"></p>
@@ -2261,6 +2297,7 @@
       if (t.closest('#map-full')) { setFullMap(!document.body.classList.contains('map-full')); return; }
       // Spør
       const ca = t.closest('[data-chat-ask]'); if (ca) { chatAsk(ca.dataset.chatAsk); return; }
+      if (t.closest('[data-web-off]')) { if (chat.busy) return; AG.setWeb(false); renderChat(); if (chat.failedAt != null) chat.view.length = chat.failedAt; chatAsk(chat.last); return; }
       if (t.closest('[data-chat-retry]')) { if (chat.busy) return; if (chat.failedAt != null) chat.view.length = chat.failedAt; chatAsk(chat.last); return; }
       if (t.closest('#chat-new')) { chatReset(); return; }
       const po = t.closest('[data-prop-ok]'); if (po) { propSave(po.dataset.propOk); return; }
@@ -2361,11 +2398,15 @@
         applyTheme();
       } else if (t.name === 'near' && t.form && t.form.id === 'idea-search') {
         if (String(new FormData(t.form).get('q') || '').trim().length >= 2) onSearchInput(t.form);
+      } else if (t.name === 'ai-web') {
+        AG.setWeb(t.value === '1');
+        $('ai-status').textContent = AG.getWeb() ? 'Nettsøk er på.' : 'Nettsøk er av. Claude svarer bare ut fra planen og det den vet.';
+        if ($('chat-model')) renderChat();
       } else if (t.name === 'ai-model') {
         AG.setModel(t.value);
         const m = AG.MODELS[AG.getModel()];
         $('ai-status').textContent = `Bruker nå ${m.label.toLowerCase()} (${m.name}).`;
-        if ($('chat-model')) $('chat-model').textContent = `${m.label} (${m.name})`;
+        if ($('chat-model')) $('chat-model').textContent = `${m.label} (${m.name})${AG.getWeb() ? ' · nettsøk på' : ''}`;
       } else if (t.name === 'idea-sort') {
         store.set(KEY.ideaSort, t.value);
         renderIdeas();

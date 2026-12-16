@@ -65,6 +65,10 @@ Nøkkelen sendes bare til api.github.com. Med den kan man endre filer i dette re
 
 Fanen **Spør** er en assistent (Claude fra Anthropic) som kjenner hele planen. Spør om tider, adresser, hva dere gjør i dag, når dere må dra, eller be om forslag til steder. Den svarer på norsk, kort og konkret.
 
+Spør dere etter noe å gjøre eller spise («kaffe i Roma Norte», «hva gjør vi i Oaxaca søndag»), svarer den i to deler: **Fra idéene deres** (det som passer i idélista, med Stines kommentar der tipset er fra henne) og **Andre forslag** (1–3 steder som ikke står i planen).
+
+**Nettsøk** (på som standard): Claude kan søke på nettet når svaret trenger ferske opplysninger, f.eks. åpningstider, hva som skjer de dagene eller nye steder. Høyst 3 søk per spørsmål. Mens den søker, står det «Søker på nettet: «…» …». Kildene vises som små lenker etter påstanden og samlet under «Kilder» nederst i svaret. Den bruker ikke Tripadvisor, Yelp eller lignende sider med masseanmeldelser (de er sperret), men ser etter Michelin, Eater, Time Out, Condé Nast Traveler, The Infatuation, Chilango, lokale matskribenter og stedenes egne sider. Finner den lite fra gode kilder, sier den det. Nettsøk slås av og på under **Mer → Nyttig → Spør Claude**.
+
 Den kan også **foreslå endringer** i idéene og de planlagte avtalene: legge til et sted, legge en idé i tidslinjen, endre tid eller slette. Forslaget vises som et kort med det som endres, og **ingenting lagres før du trykker «Lagre»**. Sletting må bekreftes en gang til. Fly, hotell, bookinger og huskelista kan den bare lese. For å lagre trengs GitHub-nøkkelen over; uten den kan assistenten bare svare. Trenger den adressen til et nytt sted, slår appen opp i OpenStreetMap, så koordinatene er ekte.
 
 ### Lag nøkkelen (Ben, på console.anthropic.com)
@@ -75,6 +79,7 @@ Den kan også **foreslå endringer** i idéene og de planlagte avtalene: legge t
 4. **Sett en månedlig utgiftsgrense:** under **Settings → Limits** (eller på workspacet), f.eks. **5 dollar i måneden**. Da kan nøkkelen aldri koste mer, selv om den kommer på avveie.
 5. **API Keys → Create Key**, velg workspacet `mexico-tur` og kall nøkkelen `mexico-tur-app`. Bruk en egen nøkkel bare for appen.
 6. Kopier nøkkelen (starter med `sk-ant-`). Den vises bare én gang.
+7. **Nettsøk:** ifølge Anthropics dokumentasjon er nettsøk slått på for API-kontoen med mindre en administrator har slått det av. Det styres i Console under **Settings → Capabilities** (https://platform.claude.com/settings/capabilities), der man også kan begrense hvilke domener det søker i. Er det slått av, viser appen «Nettsøk er ikke slått på for API-kontoen» med en knapp for å svare uten nettsøk. Navnene i Console kan ha endret seg; jeg har ikke kunnet sjekke siden selv.
 
 Del den med Mari på en trygg måte (AirDrop eller passordbehandler). Ikke lim den inn i repoet, på GitHub eller til Claude Code.
 
@@ -92,7 +97,8 @@ Appen viser omtrentlig pris under hvert svar og for hele økten (nede i fanen).
 
 - **Rask** (Claude Haiku 5.5, standard): som regel **under 1 øre per spørsmål**. Planen bufres hos Anthropic i 5 minutter, så spørsmål tett etter hverandre er billigst.
 - **Grundig** (Claude Sonnet 5.5, velges under Mer → Nyttig): rundt **10–20 øre per spørsmål**. Bruk den hvis Rask ikke får til et vanskelig spørsmål.
-- Eksempel: 30 spørsmål om dagen i tre uker med Rask koster rundt 5 kroner. Prisene er fra november 2026.
+- **Nettsøk:** hvert søk koster 10 dollar per 1000 søk, altså ca. **10 øre per søk**, pluss tokens for å lese søkeresultatene (et par øre med Rask, mer med Grundig). Et spørsmål med søk koster derfor typisk 10–35 øre. Bare spørsmål som trenger ferske opplysninger søker. Under hvert svar står prisen og hvor mange søk som ble brukt.
+- Eksempel: 30 spørsmål om dagen i tre uker med Rask koster rundt 5 kroner uten søk; søker hvert femte spørsmål, blir det rundt 15 kroner til. Prisene er fra desember 2026.
 
 ### Feilmeldinger
 
@@ -100,6 +106,8 @@ Appen viser omtrentlig pris under hvert svar og for hele økten (nede i fanen).
 - **«Tomt for kreditt»:** fyll på under Billing, eller øk utgiftsgrensen.
 - **«For mange spørsmål» / «overbelastet»:** vent litt og trykk «Prøv igjen».
 - **«Er du på nett?»:** assistenten trenger nett. Resten av appen virker uten.
+- **«Nettsøk er ikke slått på for API-kontoen»:** slå det på i Console (se punkt 7 over), eller trykk «Slå av nettsøk og prøv igjen».
+- **«Søkte på nettet … (brukte opp de tre søkene)»** o.l.: søket ga ikke svar. Claude svarer likevel med det den har.
 
 ## Legge inn bookinger
 
@@ -155,7 +163,7 @@ Kartet trenger WebGL, som alle nyere telefoner har. Uten kart vises tidslinjen l
 
 - Ren HTML, CSS og JavaScript uten byggesteg. All data ligger i `data/plan.json`.
 - Idéer fra appen lagres med GitHub sitt REST API (contents-endepunktet, med sha så ingen endringer overskrives). Stedsøk: Photon (komoot) for forslag mens man skriver, OpenStreetMap Nominatim for «Søk» og detaljer om det valgte stedet. Beskrivelser: Wikipedia/Wikidata.
-- «Spør» kaller Claude Messages API rett fra nettleseren med nøkkelen på telefonen (ingen server). Planen sendes med og bufres (prompt caching). Endringer går gjennom de samme sjekkene og den samme lagringen som idéene (`js/agent.js`).
+- «Spør» kaller Claude Messages API rett fra nettleseren med nøkkelen på telefonen (ingen server), strømmet (SSE). Planen og en oversikt over idéene per by sendes med og bufres (prompt caching). Nettsøk er Anthropics server-verktøy `web_search` med `blocked_domains`. Endringer går gjennom de samme sjekkene og den samme lagringen som idéene (`js/agent.js`).
 - Claude følger instruksene i [CLAUDE.md](CLAUDE.md) når den legger inn bookinger (felter, regler, koordinater).
 - Publiseres med GitHub Pages fra `main`. En GitHub Action validerer planen og lager ruter, klimadata og kalender på nytt.
 - Test lokalt: `python3 -m http.server 8000`, åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var den dagen.

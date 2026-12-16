@@ -320,6 +320,104 @@ const tests = {
     assert.strictEqual(pr.places[0][0], 's3');
     assert.ok(!/"lat"|17/.test(pr.text) && /"sted_id":"s3"/.test(pr.text));
   },
+  'Spør: nettsøk – forespørsel, strømming, blokker, kostnad og historikk': async () => {
+    const fk = require(path.join(__dirname, 'fake-claude.js'));
+    const key = 'sk-ant-api03-' + 'x'.repeat(40);
+    const u = (t) => ({ role: 'user', content: [{ type: 'text', text: t }] });
+    // Forespørselen: nettsøket sist, bare blocked_domains, Mexico som sted, maks 3 søk, strømmet
+    const req = ag.buildRequest({ model: 'rask', plan, messages: [u('kaffe i Roma Norte?')], web: true });
+    const w = req.tools[req.tools.length - 1];
+    assert.strictEqual(req.stream, true);
+    assert.deepStrictEqual([w.type, w.name, w.max_uses], ['web_search_20250305', 'web_search', 3]);
+    assert.ok(!('allowed_domains' in w) && w.blocked_domains.includes('tripadvisor.com') && w.blocked_domains.includes('tripadvisor.com.mx') && w.blocked_domains.includes('yelp.com'));
+    assert.ok(w.blocked_domains.every((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d) && !d.includes('*')), 'ingen jokertegn eller skjema');
+    assert.strictEqual(new Set(w.blocked_domains).size, w.blocked_domains.length);
+    assert.deepStrictEqual([w.user_location.type, w.user_location.country, w.user_location.timezone], ['approximate', 'MX', 'America/Mexico_City']);
+    assert.deepStrictEqual(req.tools.slice(0, 2).map((t) => t.name), ['sok_sted', 'foresla_endring']);
+    assert.ok(!ag.buildRequest({ model: 'rask', plan, messages: [u('x')], web: false }).tools.some((t) => t.name === 'web_search'));
+    // Systemprompten: idéene først, så andre forslag; gode kilder; idéoversikt med Stines kommentarer
+    assert.match(ag.RULES, /Fra idéene deres/);
+    assert.match(ag.RULES, /Andre forslag/);
+    assert.match(ag.RULES, /Tripadvisor/);
+    assert.match(ag.RULES, /Michelin/);
+    const sys = req.system.map((x) => x.text).join('\n');
+    assert.match(sys, /IDÉENE per by/);
+    assert.match(sys, /Stine: «/);
+    assert.ok(req.system[req.system.length - 1].cache_control, 'planen og idéoversikten bufres');
+
+    // Strømmet svar i ujevne biter (også midt i et flerbytetegn) blir nøyaktig likt det ferdige svaret
+    const streamFetch = (msg, size) => async (url, init) => {
+      const bytes = Buffer.from(fk.sseText(fk.sseEvents(msg)), 'utf8');
+      let i = 0;
+      return { ok: true, status: 200, headers: { get: (h) => (h.toLowerCase() === 'content-type' ? 'text/event-stream; charset=utf-8' : null) },
+        body: { getReader: () => ({ read: async () => (i >= bytes.length ? { done: true } : { done: false, value: bytes.subarray(i, (i += size)) }) }) } };
+    };
+    for (const size of [7, 64, 100000]) {
+      const seen = [];
+      const res = await ag.ask(key, req, { fetch: streamFetch(fk.SEARCH_ANSWER, size), onEvent: (e) => seen.push(e) });
+      assert.deepStrictEqual(res.content, fk.SEARCH_ANSWER.content, `bitstørrelse ${size}`);
+      assert.strictEqual(res.stop_reason, 'end_turn');
+      assert.deepStrictEqual(res.usage.server_tool_use, { web_search_requests: 1 });
+      assert.ok(seen.some((e) => e.type === 'search' && e.query === 'mejor café de especialidad Roma Norte 2026'));
+      assert.ok(seen.some((e) => e.type === 'searched' && e.results === 2 && !e.error));
+    }
+    // Tenkeblokker settes også riktig sammen
+    const th = { stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: 'thinking', thinking: 'hmm', signature: 'sig==' }, { type: 'text', text: 'Hei' }] };
+    assert.deepStrictEqual((await ag.ask(key, req, { fetch: streamFetch(th, 13) })).content, th.content);
+    // Uten getReader (eldre nettlesere): hele teksten på en gang
+    const textFetch = (msg) => async () => ({ ok: true, status: 200, headers: { get: () => 'text/event-stream' }, text: async () => fk.sseText(fk.sseEvents(msg)) });
+    assert.deepStrictEqual((await ag.ask(key, req, { fetch: textFetch(fk.PAUSE_ANSWER) })).content, fk.PAUSE_ANSWER.content);
+    // Feil midt i strømmen, og strøm som blir kuttet
+    const errFetch = (events) => async () => ({ ok: true, status: 200, headers: { get: () => 'text/event-stream' }, text: async () => fk.sseText(events) });
+    const ev = fk.sseEvents(fk.SEARCH_ANSWER);
+    await assert.rejects(ag.ask(key, req, { fetch: errFetch([ev[0], { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }]) }), /overbelastet/);
+    await assert.rejects(ag.ask(key, req, { fetch: errFetch(ev.slice(0, 6)) }), /avbrutt/);
+    // 400 når nettsøk er slått av i Console: egen norsk melding
+    const r400 = async () => ({ ok: false, status: 400, headers: { get: () => 'application/json' }, json: async () => fk.WEB_DISABLED });
+    await assert.rejects(ag.ask(key, req, { fetch: r400 }), (e) => e.code === 'nettsok' && /Claude Console/.test(e.message) && /Mer → Nyttig/.test(e.message));
+
+    // Kilder per tekstbit, samme lenke får samme nummer; feil fra søket; ventende søk
+    const ap = ag.answerParts(fk.SEARCH_ANSWER);
+    assert.strictEqual(ap.sources.length, 1);
+    assert.deepStrictEqual(ap.sources[0], { n: 1, url: fk.CIT_EATER.url, title: fk.CIT_EATER.title, host: 'eater.com' });
+    assert.deepStrictEqual(ap.parts.map((x) => x.src), [[], [1], []]);
+    assert.deepStrictEqual(ag.answerParts({ content: [{ type: 'text', text: 'a', citations: [fk.CIT_EATER, { ...fk.CIT_EATER, url: 'javascript:alert(1)' }] }, { type: 'text', text: 'b', citations: [fk.CIT_EATER] }] }).sources.length, 1);
+    assert.deepStrictEqual(ag.searchErrors(fk.MAX_USES_ANSWER), ['brukte opp de tre søkene']);
+    assert.deepStrictEqual(ag.searchErrors(fk.SEARCH_ANSWER), []);
+    assert.deepStrictEqual(ag.pendingServerTools(fk.MIXED_ANSWER).map((b) => b.id), ['srvtoolu_01Mixed']);
+    assert.deepStrictEqual(ag.pendingServerTools(fk.SEARCH_ANSWER), []);
+    assert.deepStrictEqual(ag.toolUses(fk.MIXED_ANSWER).map((b) => b.name), ['sok_sted']);
+
+    // Kostnad: tokens + 10 USD per 1000 søk
+    const base = ag.costUSD({ ...fk.SEARCH_ANSWER.usage, server_tool_use: undefined }, 'rask');
+    assert.ok(Math.abs(ag.costUSD(fk.SEARCH_ANSWER.usage, 'rask') - base - 0.01) < 1e-12);
+    assert.strictEqual(ag.searchCount(fk.SEARCH_ANSWER.usage), 1);
+    assert.strictEqual(ag.searchCount({}), 0);
+
+    // Historikken: søkeblokkene sendes tilbake helt uendret (bare tenking fjernes fra eldre svar)
+    const a1 = { role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 's' }, ...fk.SEARCH_ANSWER.content] };
+    const hist = [u('kaffe?'), a1, u('og i morgen?')];
+    const h = ag.prepareHistory(JSON.parse(JSON.stringify(hist)));
+    assert.deepStrictEqual(h[1].content, fk.SEARCH_ANSWER.content);
+    assert.ok(ag.hasServerBlocks(h[1]));
+    // pause_turn: svaret sist i lista får ikke cache_control (sendes uendret)
+    const paused = ag.buildRequest({ model: 'rask', plan, messages: [u('Tamayo?'), { role: 'assistant', content: fk.PAUSE_ANSWER.content }], web: true });
+    assert.deepStrictEqual(paused.messages[1].content, fk.PAUSE_ANSWER.content);
+    assert.ok(paused.messages[0].content.every((b) => !b.cache_control));
+    // Ventende søk + eget verktøy: neste melding har bare tool_result-blokker
+    const mixed = ag.buildRequest({ model: 'rask', plan, messages: [u('Nin?'), { role: 'assistant', content: fk.MIXED_ANSWER.content }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_01Sok', content: '[]' }] }], web: true });
+    assert.ok(mixed.messages[2].content.every((b) => b.type === 'tool_result'));
+    // Nettsøk slått av: eldre svar med søk sendes ikke (de krever verktøyet)
+    const off = ag.prepareHistory([u('a'), a1, u('b'), { role: 'assistant', content: [{ type: 'text', text: 'B' }] }, u('c')], 10, true);
+    assert.deepStrictEqual(off.map((m) => m.content[0].text), ['b', 'B', 'c']);
+    assert.ok(!off.some(ag.hasServerBlocks));
+    assert.deepStrictEqual(ag.prepareHistory([u('a'), a1, u('c')], 10, true).map((m) => m.content[0].text), ['c']);
+    // Bryteren: på som standard
+    const mem = { v: {}, getItem(k) { return k in this.v ? this.v[k] : null; }, setItem(k, x) { this.v[k] = String(x); }, removeItem(k) { delete this.v[k]; } };
+    assert.strictEqual(ag.getWeb(mem), true);
+    ag.setWeb(false, mem); assert.strictEqual(ag.getWeb(mem), false);
+    ag.setWeb(true, mem); assert.strictEqual(ag.getWeb(mem), true);
+  },
   'planen i repoet er gyldig': () => {
     const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js')], { encoding: 'utf8' });
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);

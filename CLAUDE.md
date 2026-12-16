@@ -22,7 +22,7 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `scripts/validate.js` | Validering av planen, inkludert konfliktsjekk. Node 22, ingen avhengigheter. |
 | `scripts/oppdater.js` | Validerer og lager `routes.json`, `klima.json` og `kalender.ics` på nytt. |
 | `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |
-| `scripts/test.js` | Tester for valideringen, prislogikken og idéene fra appen (inkludert lagring mot en falsk GitHub). Kjør etter endringer i `validate.js`, `core.js` eller `github.js`. |
+| `scripts/test.js` | Tester for valideringen, prislogikken, idéene fra appen (inkludert lagring mot en falsk GitHub) og «Spør» (mot falske svar fra `scripts/fake-claude.js`). Kjør etter endringer i `validate.js`, `core.js`, `github.js` eller `agent.js`. |
 | `scripts/format.js` | Skriver `plan.json` på nytt med standard formatering. |
 | `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene. |
 
@@ -125,10 +125,13 @@ Appen skriver bare elementer av typen `restaurant`, `kafe`, `bar`, `marked`, `ak
 
 Fanen «Spør» lar Ben og Mari stille spørsmål om turen til Claude (standard `claude-haiku-5-5`, valgfritt `claude-sonnet-5-5` under Mer → Nyttig).
 - Nøkkelen (fra console.anthropic.com) ligger i localStorage (`mexico-tur:claude-nokkel`), aldri i repoet. Ser du en `sk-ant-…`-nøkkel i en fil eller melding, ikke lagre den, og si fra til Ben.
-- Planen sendes med i systemprompten og bufres (prompt caching). Dato, tid, dag i turen og hotellet står i hver brukermelding. Samtalen er bare i minnet; de siste ~10 meldingene sendes.
+- Planen og en oversikt over idéene per by (med starten av Stines kommentarer) sendes med i systemprompten og bufres (prompt caching). Dato, tid, dag i turen og hotellet står i hver brukermelding. Samtalen er bare i minnet; de siste ~10 meldingene sendes.
+- Ønsker om forslag besvares i to deler: «Fra idéene deres» (med Stines kommentar) og «Andre forslag» (1–3 steder som ikke er i planen). Styres av `RULES` i `js/agent.js`.
+- **Nettsøk:** server-verktøyet `web_search_20250305` (grunnversjonen uten dynamic filtering: ingen container eller kodekjøring) med `max_uses: 3`, `user_location` Mexico og `blocked_domains` (Tripadvisor i alle landsdomener, Yelp, Restaurant Guru, Foursquare, Booking, Expedia, Viator m.fl.; Maris krav). API-et tar ikke jokertegn i domenet og ikke `allowed_domains` sammen med `blocked_domains`. Svarene strømmes (SSE) så appen kan vise «Søker på nettet …». Svarblokkene (`server_tool_use`, `web_search_tool_result` med `encrypted_content`, tekst med `citations`) lagres og sendes tilbake **uendret**; `pause_turn` fortsettes ved å sende svaret tilbake. Kildene (citations) vises som lenker. Kan slås av under Mer → Nyttig (`mexico-tur:claude-nettsok`); da tas eldre svar med søk ut av historikken. Pris: `WEB_SEARCH_USD` (10 USD per 1000 søk) × `usage.server_tool_use.web_search_requests`.
 - Endringer: modellen kan bare *foreslå* (`foresla_endring`) for idéer og planlagte avtaler (samme typer og regler som «Idéer fra appen»). Forslaget sjekkes med `TripCore.checkAppItem`, vises med det som endres, og lagres først når brukeren trykker «Lagre» (sletting har egen bekreftelse). Lagringen er den samme som for idéene (`TripGitHub.save`, med 409-håndtering), så commit-meldingene ser like ut.
 - Koordinater kommer alltid fra appens søk (`sok_sted`: Photon, ellers Nominatim), aldri fra modellen.
-- Prisene for kostnadsvisningen står i `MODELS` i `js/agent.js` (med dato). Oppdater dem hvis Anthropic endrer prisene.
+- Prisene for kostnadsvisningen står i `MODELS` og `WEB_SEARCH_USD` i `js/agent.js` (med dato). Oppdater dem hvis Anthropic endrer prisene.
+- Falske API-svar for testene ligger i `scripts/fake-claude.js`.
 - `sw.js` lagrer aldri kall til api.anthropic.com.
 
 ### Konfliktsjekk
