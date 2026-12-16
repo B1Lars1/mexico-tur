@@ -40,13 +40,16 @@
     document.body.appendChild(probe);
     return probe;
   }
+  // v30: «Indre rulling» (html.top-indre). Dokumentet kan ikke rulle, og da er bunnen av viewporten for høy hos Ben (iOS 27).
+  // På iPhone som hjemskjerm-app (navigator.standalone, finnes bare på iOS) rettes det alltid, uansett hva innerHeight sier.
+  const indre = () => root.classList.contains('top-indre') && navigator.standalone === true;
   // Hvor mye bunnen av viewporten mangler i forhold til skjermen (bare hjemskjerm-app, stående, uten tastatur)
   function missing() {
     if (!standalone() || !portrait() || typing() || !window.screen) return 0;
     const expect = Math.max(screen.width, screen.height);
     const bottom = getProbe().getBoundingClientRect().bottom;
     // Bare når innerHeight også er krympet (det kjente iOS-avviket); ellers kan målingen være feil, og da rettes ingenting
-    if (Math.abs(window.innerHeight - bottom) > 2) return 0;
+    if (!indre() && Math.abs(window.innerHeight - bottom) > 2) return 0;
     const d = Math.round(expect - bottom);
     return d >= 8 && d <= 140 ? d : 0;
   }
@@ -54,7 +57,7 @@
     if (!document.body || typing()) return; // med tastaturet oppe beholdes forrige retting
     log.runs++; log.last = why || '';
     log.maxH = Math.max(log.maxH, window.innerHeight);
-    const fix = get() === 'auto' ? missing() : 0;
+    const fix = get() === 'auto' || indre() ? missing() : 0;
     if (fix !== log.fix) { log.fix = fix; root.style.setProperty('--vp-fix', fix + 'px'); }
   }
   // Som i kjente omveier: tving iOS til å regne ut viewporten på nytt når tastaturet er lukket
@@ -167,7 +170,7 @@
     o.className = 'diag';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'Måletall');
-    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v29) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v30) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
     o.addEventListener('click', hideDiag);
     document.body.appendChild(o);
   }

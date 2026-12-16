@@ -140,18 +140,26 @@ html.top-uten-stripe .sb-cover { display: none; }
 /* v29: «Indre rulling» (html.top-indre, testbryteren over). Dokumentet ruller ikke lenger, så WebView-ens egen rullevisning
    (der iOS legger den uskarpe kanten) har ingenting å rulle. I stedet ruller <main>, som starter rett under statuslinja
    (.sb-cover). Innholdet forsvinner da bak den faste brune stripen. <main> er position: absolute uten z-index, så den lager
-   ingen egen stabel: fullskjermkartet (z-index 3000) ligger fortsatt over fanelinja. --sat-in er toppmargen for innhold
+   ingen egen stabel (v29; v30: fixed, se under). --sat-in er toppmargen for innhold
    i flyten (0 her, fordi <main> allerede starter under statuslinja). Rullingen styres i js/app.js (scroller()). */
 :root { --sat-in: env(safe-area-inset-top); }
 html.top-indre { --sat-in: 0px; }
 html.top-indre, html.top-indre body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.top-indre body { padding-bottom: 0 !important; }
 html.top-indre #main {
-  position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; bottom: 0; min-height: 0 !important;
+  position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; bottom: calc(-1 * var(--vp-fix)); min-height: 0 !important;
   overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding-bottom: var(--tabbar-h); box-sizing: border-box;
 }
 html.top-indre body.no-scroll #main { overflow-y: hidden; }
+/* v30: på iPhone (hjemskjerm) er bunnen av viewporten ca. 50–59 pt for høyt når dokumentet ikke kan rulle (samme iOS-feil som
+   i Spør, se js/fanelinje.js). I denne modusen måler fanelinje.js alltid avviket mot skjermhøyden og setter --vp-fix, og <main>,
+   fanelinja, Spør, arket og fullskjermkartet strekkes ned så mye. <main> er position: fixed (bidrar ikke til at dokumentet
+   kan rulle), og lager dermed sin egen stabel: i fullskjerm skjules fanelinja, så kartet ligger øverst. */
+html.top-indre body.map-full .tabbar { display: none; }
+html.top-indre .chat { position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--tabbar-h) - var(--vp-fix)); height: auto; }
+html.top-indre body[data-tab="sporsmal"] { padding-bottom: 0; }
+html.top-indre body.map-full .map-box { bottom: calc(-1 * var(--vp-fix)); }
 .hero-in { position: relative; z-index: 1; padding: calc(14px + var(--sb-luft)) 16px 9px; max-width: 760px; }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .hero-title { min-width: 0; }
