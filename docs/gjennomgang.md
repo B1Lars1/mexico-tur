@@ -305,7 +305,7 @@ Hele appen er testet fra ende til ende med Playwright og Chromium, lokalt og på
   - Hvert kort var to tabulatorstopp. Nå er det ett, og kartet følger kortet som har fokus.
   - Kartmarkørene ga 11 stopp før tidslinjen på PC. De tas nå ikke med; lista har det samme.
   - Kartknappene hadde engelske navn for skjermleser. Nå er de norske.
-- **Reisetid over en time** sto som «240 min». Nå står det «ca. 2 t 15 min med taxi». Anslaget for lange bilturer (før ruta er hentet) regnet med bytrafikk hele veien; over 20 km regnes det nå med landevei.
+- **Reisetid over en time** sto som «240 min». Nå står det for eksempel «ca. 2 t 20 min med taxi». Anslaget for lange bilturer (før ruta er hentet) regnet med bytrafikk hele veien; over 20 km regnes det nå med landevei.
 - **Første besøk lastet kartmotoren ned to ganger.** Service workeren hentet alt på nytt med `no-store`. Nå bruker den `no-cache`, så filer siden nettopp har lastet gir bare et lite 304-svar.
 - **Reservekartet uten WebGL virket ikke uten nett.** `map-lite.js` var ikke i offline-lageret. Det er lagt til. Leaflet lagres første gang det brukes, så telefoner med WebGL slipper å laste det ned.
 
