@@ -474,6 +474,7 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Midlertidig diagnose:** «Vis måleknapp» i samme panel gir en «Mål»-knapp øverst til høyre i alle faner. Fem raske trykk på en overskrift, eller `#diagnose`, åpner også måletallene: innerHeight, screen, visualViewport, svh/dvh/lvh/vh, safe-area, rektangler for fanelinja, Spør, skrivefeltet, stripa og body, og hva som er rettet. Trykk for å lukke. Fjernes når det er avklart.
 - **Testet:** Playwright (Chromium, iPhone 14 Pro, safe-area 59/34 px, WebKit finnes ikke): alle faner med fanelinja nederst (760–852), Spør tom og med lang samtale, ingen vannrett rulling, ingen feil. Simulert krympet viewport (793 av 852): «Mål og rett» flytter fanelinja til 760–852 og skrivefeltet rett over; «Fast ramme» og vanlig nettleser retter ingenting. `scripts/test.js` OK.
 - **Ikke testet:** selve iOS-feilen (krever ekte iPhone) og tastaturet (kan ikke simuleres).
+- **v27:** Ben ser feilen bare i Spør, den eneste fanen der siden ikke kan rulle. Standarden gjør derfor også siden i Spør 1 px høyere enn skjermen (`min-height: calc(100lvh + 1px)` på `#main`), i tillegg til den faste rammen og målingen. «Rullbar» er det samme uten rammen og målingen.
 
 ## Fremdrift i natt
 

@@ -524,7 +524,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top) + var(--sb-luf
 /* v25: Spør har fast høyde og ruller inni samtalen, ikke i hele siden. Da kan ikke siden bli litt for høy og få fanelinja til å hoppe på iPhone. */
 html.fl-v25 body[data-tab="sporsmal"] { overflow: hidden; padding-bottom: 0; }
 /* v26: fanelinja hoppet fortsatt. Midlertidig testbryter «Fanelinja» (Mer → Nyttig), klasse på <html>, se js/fanelinje.js:
-   fl-auto (standard): Spør er en fast ramme mellom toppen og fanelinja, og hvis bunnen av viewporten mangler noe i forhold
+   fl-auto (standard): siden kan rulle 1 px, Spør er en fast ramme mellom toppen og fanelinja, og hvis bunnen av viewporten mangler noe i forhold
    til skjermen (kjent iOS-feil i hjemskjerm-apper etter tastaturet), flyttes fanelinja og rammen ned så mye (--vp-fix).
    fl-fast: samme ramme, uten å måle. fl-rull: siden i Spør kan rulle 1 px (iOS oppfører seg ellers som i Plan). fl-v25: som før. */
 :root { --vp-fix: 0px; }
@@ -532,7 +532,8 @@ html.fl-v25 body[data-tab="sporsmal"] { overflow: hidden; padding-bottom: 0; }
 html.fl-auto .chat, html.fl-fast .chat { position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--tabbar-h) - var(--vp-fix)); height: auto; }
 html.fl-auto body[data-tab="sporsmal"], html.fl-fast body[data-tab="sporsmal"] { padding-bottom: 0; }
 html.fl-rull body[data-tab="sporsmal"] { padding-bottom: 0; }
-html.fl-rull body[data-tab="sporsmal"] #main { min-height: calc(100lvh + 1px); }
+/* v27: Ben ser feilen bare i Spør, den eneste fanen der siden ikke kan rulle. Standard og «Rullbar» gjør siden 1 px høyere enn skjermen. */
+html.fl-auto body[data-tab="sporsmal"] #main, html.fl-rull body[data-tab="sporsmal"] #main { min-height: calc(100lvh + 1px); }
 .chat-head, .chat-foot { flex: none; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .chat-head h1 { margin: 4px 0 2px; font-family: var(--display); font-size: 1.6rem; letter-spacing: -.01em; font-weight: var(--display-w); }

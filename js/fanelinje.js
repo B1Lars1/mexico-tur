@@ -131,7 +131,7 @@
     o.className = 'diag';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-label', 'Måletall');
-    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v26) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+    o.innerHTML = `<div class="diag-in"><p class="diag-h">Måletall (v27) – ta skjermbilde, trykk for å lukke</p><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
     o.addEventListener('click', hideDiag);
     document.body.appendChild(o);
   }
