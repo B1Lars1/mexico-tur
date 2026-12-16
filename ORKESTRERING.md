@@ -76,7 +76,8 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mexico-tur: tips fra Stine | `session_01DBhL5ufRCF8ECKkb3ZnUuW` | Ferdig (54 idéer; ~25 omtrentlige koordinater) | ~60 tips som idéer (Sonnet). |
 | Mexico-tur: adresser og nettsider for Stines tips | `session_01DBhL5zK4j3JvFPMX1WPnDT` | Ferdig (21 rettet, 7 fortsatt usikre) | Nøyaktige adresser/url (Sonnet). |
 | Mexico-tur: kart i tre størrelser | `session_01DBhL5yEufJN5gobUkSDy5s` | Ferdig (v14) | Lite/stort/fullskjerm på mobil (Opus). |
-| Mexico-tur: byvalg i idélista | `session_01DBhL5yM4zsmE8MFudRzDe7` | I gang | Maris ønske: velg by i Idéer (Opus). |
+| Mexico-tur: byvalg i idélista | `session_01DBhL5yM4zsmE8MFudRzDe7` | Ferdig (v15) | Maris ønske: velg by i Idéer (Opus). |
+| Mexico-tur: ny fargeprofil og mindre skrift | `session_01DBhL5vCL4418DWNx4W5mmF` | I gang | Kø punkt 0 (Opus). |
 | Mexico-tur: hjemmesider for hotellene | `session_01DBhL5vxeKL1JsWJKVZX8HK` | Ferdig | Legger hotellenes offisielle nettsider i `url` (Sonnet, bare data). |
 
 ### Det gjennomgangen gjør (bestilt av Ben 15.12.2026)
@@ -128,7 +129,7 @@ Logg for natten:
 
 ## Kø
 
-0. **Ny fargeprofil og mindre skrift (bestilt av Ben 16.12.; start når «byvalg i idélista» er ferdig):** Opus. Rolig og lys, mer eksklusivt preg (Maris ønske): varm off-white/sand bakgrunn, mørk tekst, én dempet aksentfarge (f.eks. terrakotta), dempede kategorifarger, eksklusiv typografi. Mørkt tema tilsvarende. Skrift ca. 10–15 % mindre, mindre overskrifter og luft, så flere kort får plass.
+0. **Ny fargeprofil og mindre skrift (bestilt av Ben 16.12., startet 16.12.):** Opus. Rolig og lys, mer eksklusivt preg (Maris ønske): varm off-white/sand bakgrunn, mørk tekst, én dempet aksentfarge (f.eks. terrakotta), dempede kategorifarger, eksklusiv typografi. Mørkt tema tilsvarende. Skrift ca. 10–15 % mindre, mindre overskrifter og luft, så flere kort får plass.
 1. **AI-agent i appen (ferdig 16.12., v13, fanen «Spør»):** egen sesjon (Opus). Ben valgte alternativ 1. Han har 28 $ på Claude Console.
    - Ny fane med chat. Kaller Claude API rett fra nettleseren (`anthropic-dangerous-direct-browser-access: true`). Nøkkelen legges inn én gang per telefon og lagres lokalt, som GitHub-nøkkelen. Aldri i repoet.
    - Planen sendes med som kontekst. Bruk en rask og billig modell som standard (Haiku/Sonnet), med prompt-caching av planen. Vis gjerne omtrentlig kostnad.
