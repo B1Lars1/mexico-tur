@@ -71,6 +71,8 @@ Spør dere etter noe å gjøre eller spise («kaffe i Roma Norte», «hva gjør 
 
 Den kan også **foreslå endringer** i idéene og de planlagte avtalene: legge til et sted, legge en idé i tidslinjen, endre tid eller slette. Forslaget vises som et kort med det som endres, og **ingenting lagres før du trykker «Lagre»**. Sletting må bekreftes en gang til. Fly, hotell, bookinger og huskelista kan den bare lese. For å lagre trengs GitHub-nøkkelen over; uten den kan assistenten bare svare. Trenger den adressen til et nytt sted, slår appen opp i OpenStreetMap, så koordinatene er ekte.
 
+**Legg inn et sted som idé:** skriv f.eks. «Legg inn Pepe's Fish Tacos i Puerto Escondido som idé». Den havner i idélista uten dato. Du kan også lime inn en **lang Google Maps-lenke** (den starter med `google.com/maps/place/…`). Appen leser navnet og den nøyaktige plasseringen rett fra lenken, så de er alltid riktige. Har lenken bare plasseringen, spør Claude hva stedet heter. **Korte delelenker** (`maps.app.goo.gl/…`, det du får med «Kopier lenke» i Google Maps-appen) kan ikke åpnes fra appen. Da svarer appen med en gang, uten å bruke penger, og forklarer hva du kan gjøre: skrive navnet og byen, eller åpne google.com/maps i Safari, søke opp stedet og kopiere lenken fra adresselinjen.
+
 ### Lag nøkkelen (Ben, på console.anthropic.com)
 
 1. Logg inn på https://console.anthropic.com (egen konto, ikke det samme som claude.ai-abonnementet).

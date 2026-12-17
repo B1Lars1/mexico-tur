@@ -236,7 +236,9 @@ const tests = {
     assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', sted_id: 's9' }, plan, places).error, /Ukjent sted_id/);
     assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', type: 'hotell' }, plan, places).error, /Typen må være/);
     assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', dato: '2027-04-01' }, plan, places).error, /innenfor turen|i turen/);
-    assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', tid: '10:00' }, plan, places).error, /Sett dato/);
+    // Tid uten dato: blir en idé uten tid (ikke avvist), og modellen får vite hvorfor
+    p = ag.buildProposal({ handling: 'legg_til', tittel: 'X', tid: '10:00' }, plan, places);
+    assert.ok(!p.error && p.item.status === 'ide' && p.item.time === '' && /idé ikke har tid/.test(p.remarks.join(' ')));
     assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', notat: 'Ring +52 951 123 4567' }, plan, places).error, /telefonnummeret/);
     assert.match(ag.buildProposal({ handling: 'flytt' }, plan, places).error, /Ukjent handling/);
     // Fly, hotell, bookinger og oppgaver kan bare leses
@@ -264,6 +266,100 @@ const tests = {
     assert.ok(!ag.buildProposal({ handling: 'slett', id: 'ide-a' }, p2, places).error);
     p2.items.push({ id: 'oppg', type: 'oppgave', status: 'aktiv', title: 'Kjøp billetter', date: '2027-02-25', time: '', end: '', endTime: '', place: '', lat: null, lng: null, ref: '', url: '', cost: '', note: '', about: 'ide-a' });
     assert.match(ag.buildProposal({ handling: 'slett', id: 'ide-a' }, p2, places).error, /Kjøp billetter/);
+  },
+  'Spør: «legg inn X som idé» uten dato går alltid gjennom': () => {
+    const places = new Map();
+    const ok = (inp) => { const p = ag.buildProposal({ handling: 'legg_til', tittel: "Pepe's Fish Tacos", type: 'restaurant', ...inp }, plan, places); assert.ok(!p.error, `${JSON.stringify(inp)}: ${p.error}`); assert.strictEqual(p.item.status, 'ide'); assert.strictEqual(p.item.date, ''); assert.deepStrictEqual(core.checkAppItem(p.item, plan), []); return p; };
+    // Slik små modeller gjerne fyller ut «tomme» felt (feilen Ben fikk: «krever dato»)
+    for (const v of ['', '""', "''", 'null', 'ingen', 'idé', 'ide', '-', 'none', ' ']) ok({ dato: v, tid: v, sluttid: v });
+    ok({}); ok({ dato: null, tid: null }); ok({ status: 'ide' }); ok({ status: 'idé' }); ok({ status: '' });
+    // status ide vinner over en dato
+    let p = ok({ status: 'ide', dato: '2027-03-01', tid: '12:00' });
+    assert.match(p.remarks.join(' '), /idé ikke har dato/);
+    assert.strictEqual(p.title, "Pepe's Fish Tacos");
+    assert.match(ag.commitMessage(p), /^Idé: legg til «Pepe's Fish Tacos»$/);
+    // Presise feil (hva som er galt og hvordan det rettes)
+    assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', status: 'planlagt' }, plan, places).error, /krever dato.*status "ide"/);
+    assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', dato: 'fredag' }, plan, places).error, /YYYY-MM-DD.*status "ide"/);
+    assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', dato: '2027-04-01' }, plan, places).error, /status "ide"/);
+    assert.match(ag.buildProposal({ handling: 'legg_til', tittel: 'X', status: 'booket' }, plan, places).error, /status må være/);
+    assert.match(ag.buildProposal({ handling: 'legg_til', type: 'restaurant' }, plan, places).error, /mangler «tittel».*Ikke finn på/);
+    // Planlagt med dato virker fortsatt
+    p = ag.buildProposal({ handling: 'legg_til', tittel: 'X', status: 'planlagt', dato: '2027-03-01', tid: '19:00' }, plan, places);
+    assert.ok(!p.error && p.item.status === 'planlagt' && p.item.time === '19:00');
+    // Endre: status ide flytter tilbake til idélista
+    const p2 = JSON.parse(JSON.stringify(plan));
+    p2.items.push(idea({ id: 'ide-b', status: 'planlagt', date: '2027-03-01', time: '10:00' }));
+    p = ag.buildProposal({ handling: 'endre', id: 'ide-b', status: 'ide' }, p2, places);
+    assert.ok(!p.error && p.item.status === 'ide' && p.item.date === '' && p.item.time === '', p.error);
+    // Verktøyet og reglene sier det tydelig
+    const props = ag.TOOLS.find((t) => t.name === 'foresla_endring').input_schema.properties;
+    assert.deepStrictEqual(props.status.enum, ['ide', 'planlagt']);
+    assert.ok(!/""/.test(props.dato.description), 'ingen «""» i beskrivelsen (modellen skrev det inn bokstavelig)');
+    assert.match(ag.RULES, /status "ide" og uten dato/);
+    assert.match(ag.RULES, /Si aldri at en idé krever dato/);
+    assert.match(ag.RULES, /Finn aldri på et navn/);
+  },
+  'Spør: Google Maps-lenker leses av appen': () => {
+    const bello = 'https://www.google.com/maps/place/Bello+Puerto+(Cocina+De+Mar)/@15.8622153,-97.0724181,869m/data=!3m1!1e3!4m6!3m5!1s0x85b8f1:0x7a9c!8m2!3d15.8622917!4d-97.0708218!16s%2Fg%2F11y3';
+    const glou = 'https://www.google.com/maps/place/Glou+Glou/@15.8301,-97.0425,17z/data=!4m6!3m5!1s0x85b8:0x1!8m2!3d15.8304659!4d-97.0419811!16s';
+    let l = ag.mapsLinks(`Legg inn denne som idé: ${bello}.`);
+    assert.strictEqual(l.length, 1);
+    assert.deepStrictEqual([l[0].name, l[0].lat, l[0].lng, l[0].mexico, l[0].short, l[0].center], ['Bello Puerto (Cocina De Mar)', 15.8622917, -97.0708218, true, false, false]);
+    assert.ok(l[0].url.endsWith('16s%2Fg%2F11y3'), 'punktum etter lenken er ikke med');
+    l = ag.mapsLinks(glou);
+    assert.deepStrictEqual([l[0].name, l[0].lat, l[0].lng], ['Glou Glou', 15.8304659, -97.0419811]);
+    // Andre former
+    const one = (u) => ag.parseMapsUrl(u);
+    assert.deepStrictEqual([one('https://www.google.com/maps/search/?api=1&query=15.8304659,-97.0419811').lat, one('https://www.google.com/maps/search/?api=1&query=15.8304659,-97.0419811').name], [15.8304659, '']);
+    assert.strictEqual(one('https://www.google.com/maps/search/?api=1&query=Pepe%27s+Fish+Tacos+Puerto+Escondido').name, "Pepe's Fish Tacos Puerto Escondido");
+    assert.deepStrictEqual([one('https://maps.google.com/?q=15.86,-97.07').lat, one('https://maps.google.com/?q=15.86,-97.07').lng], [15.86, -97.07]);
+    assert.deepStrictEqual([one('https://www.google.com/maps?q=17.0654,-96.7237').lat], [17.0654]);
+    let x = one('https://www.google.com/maps/place/Casa+Oaxaca/@17.0654,-96.7237,17z');
+    assert.deepStrictEqual([x.name, x.lat, x.center], ['Casa Oaxaca', 17.0654, true]);
+    x = one('https://www.google.com/maps/@15.8304659,-97.0419811,17z');
+    assert.deepStrictEqual([x.name, x.lat, x.lng, x.mexico], ['', 15.8304659, -97.0419811, true]);
+    assert.ok(one('https://www.google.no/maps/place/X/@15.8,-97.0,17z').mexico);
+    assert.strictEqual(one('https://www.google.com/maps/place/Oslo/@59.91,10.75,12z').mexico, false);
+    assert.strictEqual(one('https://example.com/maps/place/X/@15.8,-97.0'), null);
+    assert.strictEqual(one('https://www.google.com/search?q=tacos'), null);
+    // Korte lenker
+    for (const u of ['https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic', 'https://goo.gl/maps/abc123']) assert.ok(one(u).short, u);
+    assert.ok(ag.shortOnly(ag.mapsLinks('https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic')));
+    assert.ok(!ag.shortOnly(ag.mapsLinks(`https://maps.app.goo.gl/x ${bello}`)));
+    assert.ok(!ag.shortOnly([]));
+    assert.match(ag.SHORT_LINK_MSG, /kort Google Maps-lenke.*kan ikke åpnes herfra/);
+    assert.match(ag.SHORT_LINK_MSG, /google\.com\/maps\/place/);
+    // Beskjeden til modellen
+    l = ag.mapsLinks(bello)[0];
+    let note = ag.linkNote(l, 'gm1', { place: 'Av. Pérez Gasga, Puerto Escondido', type: 'restaurant' });
+    assert.match(note, /sted_id gm1.*«Bello Puerto \(Cocina De Mar\)».*15\.862292, -97\.070822.*Pérez Gasga/);
+    assert.match(note, /ikke søk/);
+    note = ag.linkNote(one('https://www.google.com/maps/@15.8304659,-97.0419811,17z'), 'gm2');
+    assert.match(note, /ikke navnet.*spør hva stedet heter.*Ikke gjett/);
+    assert.match(ag.linkNote(one('https://www.google.com/maps/place/Oslo/@59.91,10.75,12z'), ''), /utenfor Mexico/);
+    assert.match(ag.linkNote(one('https://maps.google.com/?q=Glou+Glou'), ''), /ingen koordinater.*sok_sted/);
+    // Forslag fra lenken: tittel og koordinater fra lenken, ikke fra modellen
+    const places = new Map([['gm1', { title: l.name, type: 'restaurant', place: 'Av. Pérez Gasga, Puerto Escondido', lat: l.lat, lng: l.lng, url: '', note: '', fromLink: true }]]);
+    let p = ag.buildProposal({ handling: 'legg_til', sted_id: 'gm1', status: 'ide' }, plan, places);
+    assert.ok(!p.error, p.error);
+    assert.deepStrictEqual([p.item.title, p.item.lat, p.item.lng, p.item.status, p.item.type], ['Bello Puerto (Cocina De Mar)', 15.86229, -97.07082, 'ide', 'restaurant']);
+    assert.deepStrictEqual(core.checkAppItem(p.item, plan), []);
+    // Lenke uten navn: presis feil hvis modellen ikke har tittel
+    places.set('gm2', { title: '', type: '', place: '', lat: 15.8304659, lng: -97.0419811, url: '', note: '', fromLink: true });
+    assert.match(ag.buildProposal({ handling: 'legg_til', sted_id: 'gm2' }, plan, places).error, /Spør brukeren hva stedet heter/);
+    p = ag.buildProposal({ handling: 'legg_til', sted_id: 'gm2', tittel: 'Glou Glou', type: 'bar' }, plan, places);
+    assert.deepStrictEqual([p.item.title, p.item.lat, p.item.type], ['Glou Glou', 15.83047, 'bar']);
+    // Søketreff nær lenken: koordinatene fra lenken vinner
+    places.set('s1', { title: 'Bello Puerto', type: 'restaurant', place: 'Calle X, Puerto Escondido', lat: 15.8631, lng: -97.0712, url: '', note: '' });
+    p = ag.buildProposal({ handling: 'legg_til', sted_id: 's1' }, plan, places);
+    assert.deepStrictEqual([p.item.lat, p.item.lng, p.item.place], [15.86229, -97.07082, 'Calle X, Puerto Escondido']);
+    // Treff langt unna en lenke beholder sine egne
+    places.set('s2', { title: 'Café de Olla', type: 'kafe', place: 'Oaxaca', lat: 17.06321, lng: -96.72412, url: '', note: '' });
+    assert.strictEqual(ag.buildProposal({ handling: 'legg_til', sted_id: 's2' }, plan, places).item.lat, 17.06321);
+    assert.strictEqual(ag.guessType("Pepe's Fish Tacos"), 'restaurant');
+    assert.strictEqual(ag.guessType('Café Nin'), 'kafe');
+    assert.strictEqual(ag.guessType('Mezcalería In Situ'), 'bar');
   },
   'Spør: historikk, forespørsel, kostnad og feil': async () => {
     const u = (t) => ({ role: 'user', content: [{ type: 'text', text: t }] });

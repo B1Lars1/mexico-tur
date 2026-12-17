@@ -98,4 +98,17 @@ const MIXED_ANSWER = {
 // Nettsøk er slått av for organisasjonen (Console): 400 før noe kjøres
 const WEB_DISABLED = { type: 'error', error: { type: 'invalid_request_error', message: 'Web search is not enabled for this organization. An administrator can enable it in the Claude Console.' } };
 
-module.exports = { sseEvents, sseText, SEARCH_ANSWER, MAX_USES_ANSWER, PAUSE_ANSWER, AFTER_PAUSE, MIXED_ANSWER, WEB_DISABLED, CIT_EATER, RESULT };
+// «Legg inn X som idé»: sok_sted, så foresla_endring med status ide og uten dato, så et kort svar
+const tool = (id, name, input) => ({ stop_reason: 'tool_use', usage: { input_tokens: 600, cache_read_input_tokens: 12000, output_tokens: 60 }, content: [{ type: 'tool_use', id, name, input }] });
+const said = (text) => ({ stop_reason: 'end_turn', usage: { input_tokens: 700, cache_read_input_tokens: 12000, output_tokens: 40 }, content: [{ type: 'text', text }] });
+const IDEA_SEARCH = tool('toolu_01IdeSok', 'sok_sted', { sporring: "Pepe's Fish Tacos", naer: 'Puerto Escondido' });
+const IDEA_PROPOSE = (stedId) => tool('toolu_01IdeNy', 'foresla_endring', { handling: 'legg_til', tittel: "Pepe's Fish Tacos", type: 'restaurant', status: 'ide', ...(stedId ? { sted_id: stedId } : {}) });
+// Slik Haiku trolig gjorde det da Ben fikk «krever dato»: tomme felt fylt med «""»
+const IDEA_PROPOSE_QUOTES = tool('toolu_01IdeQ', 'foresla_endring', { handling: 'legg_til', tittel: "Pepe's Fish Tacos", type: 'restaurant', dato: '""', tid: '""' });
+const IDEA_DONE = said("Jeg har foreslått **Pepe's Fish Tacos** som idé i Puerto Escondido. Trykk «Lagre» for å legge den inn.");
+// Google Maps-lenke: appen har lest lenken og gitt sted_id gm1
+const LINK_PROPOSE = (id) => tool('toolu_01Lenke', 'foresla_endring', { handling: 'legg_til', sted_id: id || 'gm1', status: 'ide' });
+const LINK_DONE = said('Foreslått som idé, med plassering fra Google Maps-lenken. Trykk «Lagre».');
+const ASK_NAME = said('Lenken har bare plasseringen, ikke navnet. Hva heter stedet?');
+
+module.exports = { sseEvents, sseText, SEARCH_ANSWER, MAX_USES_ANSWER, PAUSE_ANSWER, AFTER_PAUSE, MIXED_ANSWER, WEB_DISABLED, CIT_EATER, RESULT, IDEA_SEARCH, IDEA_PROPOSE, IDEA_PROPOSE_QUOTES, IDEA_DONE, LINK_PROPOSE, LINK_DONE, ASK_NAME };

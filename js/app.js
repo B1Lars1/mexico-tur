@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 37; // samme som ?v= i index.html
+  const ASSET_V = 38; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1810,7 +1810,7 @@
   // Logikken (forespørsel, verktøy, forslag, kostnad) ligger i js/agent.js. Her er samtalen og visningen.
   // Samtalen ligger bare i minnet (forsvinner når appen lukkes). Ingenting lagres i planen uten «Lagre».
   const AG = window.TripAgent;
-  const chat = { failedAt: null, msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, props: new Map(), propNo: 1, events: [], cost: 0, last: '' };
+  const chat = { failedAt: null, msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, linkNo: 1, props: new Map(), propNo: 1, events: [], cost: 0, last: '' };
   const usdNok = () => (state.plan && state.plan.rates && state.plan.rates.toNOK && state.plan.rates.toNOK.USD) || 10;
   const hasAiKey = () => !!(AG && AG.getKey());
 
@@ -1999,13 +1999,61 @@
     r.places.forEach(([id, info]) => chat.places.set(id, info));
     return { text: r.text };
   }
+  // Google Maps-lenke: adresse, kategori og nettside fra OSM (Photon) for stedet i lenken. Koordinatene fra lenken
+  // beholdes alltid. Først et navnesøk rundt punktet (treff innen 300 m), ellers nærmeste adresse.
+  async function linkInfo(link) {
+    const pos = { lat: link.lat, lng: link.lng };
+    const info = { title: link.name, type: AG.guessType(link.name), place: '', lat: link.lat, lng: link.lng, url: '', note: '', fromLink: true };
+    if (link.name) {
+      try {
+        const res = await timedFetch(C.photonUrl(link.name, pos, 10), 6000);
+        const hit = res.ok ? C.photonResults(await res.json(), pos).find((x) => x.km <= 0.3 && C.osmRank(x.r) < 2) : null;
+        if (hit) {
+          const o = C.ideaFromOsm(hit.r);
+          Object.assign(info, { place: o.place, type: o.type || info.type, url: o.url, note: o.note });
+        }
+      } catch (e) { /* adressen er ikke nødvendig */ }
+    }
+    if (!info.place) {
+      try {
+        const res = await timedFetch(`https://photon.komoot.io/reverse?${new URLSearchParams({ lat: link.lat.toFixed(6), lon: link.lng.toFixed(6), limit: '1' })}`, 6000);
+        const f = res.ok ? ((await res.json()).features || [])[0] : null;
+        const r = f ? C.photonToOsm(f) : null;
+        if (r && C.km(pos, { lat: +r.lat, lng: +r.lon }) <= 0.3) info.place = C.osmPlace(r);
+      } catch (e) { /* uten adresse */ }
+    }
+    return info;
+  }
+  // Leser Google Maps-lenkene i spørsmålet. Gir teksten som sendes til modellen (lenkene byttet ut med
+  // korte merker) og beskjeden om hver lenke. Stedene får sted_id gm1, gm2 … så modellen kan bruke dem.
+  async function readLinks(q, links, ctl) {
+    let text = q;
+    const notes = [];
+    for (const link of links) {
+      let info = null, id = '';
+      if (!link.short && link.lat != null && link.mexico) {
+        id = `gm${chat.linkNo++}`;
+        info = await linkInfo(link);
+        if (ctl && ctl.signal.aborted) break;
+        chat.places.set(id, info);
+        chat.view.push({ kind: 'note', icon: 'map', text: `Leste Google Maps-lenken: ${link.name ? `«${link.name}»` : 'uten navn'}${info.place ? `, ${info.place}` : ''}` });
+      } else if (!link.short) {
+        chat.view.push({ kind: 'note', icon: 'map', text: link.lat != null ? 'Google Maps-lenken peker utenfor Mexico.' : link.name ? `Leste Google Maps-lenken: «${link.name}» (uten plassering)` : 'Fant verken navn eller plassering i Google Maps-lenken.' });
+      }
+      text = text.split(link.url).join(id ? `[Google Maps-lenke ${id}]` : '[Google Maps-lenke]');
+      notes.push(AG.linkNote(link, id, info));
+    }
+    renderLog();
+    return { text, notes };
+  }
   function toolPropose(input) {
     const p = AG.buildProposal(input, state.plan, chat.places);
     if (p.error) return { text: p.error, error: true };
     const id = `p${chat.propNo++}`;
     chat.props.set(id, { ...p, id, state: 'ny' });
     chat.view.push({ kind: 'prop', id });
-    return { text: `Forslaget (${id}: ${p.kind} «${p.title}») vises nå for brukeren med knappene «Lagre» og «Avvis». Ingenting er lagret ennå.${canEdit() ? '' : ' Denne telefonen har ingen GitHub-nøkkel, så det kan ikke lagres herfra – si det kort.'}` };
+    const rm = p.remarks && p.remarks.length ? ` ${p.remarks.join(' ')}` : '';
+    return { text: `Forslaget (${id}: ${p.kind} «${p.title}», ${p.item ? (p.item.status === 'ide' ? 'idé uten dato' : `planlagt ${p.item.date}`) : 'slettes'}) vises nå for brukeren med knappene «Lagre» og «Avvis». Ingenting er lagret ennå.${rm}${canEdit() ? '' : ' Denne telefonen har ingen GitHub-nøkkel, så det kan ikke lagres herfra – si det kort.'}` };
   }
   async function runTool(u) {
     let r;
@@ -2024,8 +2072,31 @@
     chat.last = q;
     const prevMsgs = chat.msgs;
     const viewBefore = chat.view.length;
+    const links = AG.mapsLinks(q);
+    // Bare korte Google Maps-lenker: de kan ikke åpnes herfra. Fast svar, uten å kalle Claude (gratis).
+    if (AG.shortOnly(links)) {
+      chat.view.forEach((v) => { if (v.retry) v.retry = false; });
+      chat.view.push({ kind: 'user', text: q }, { kind: 'bot', text: AG.SHORT_LINK_MSG });
+      renderLog();
+      return;
+    }
+    chat.view.forEach((v) => { if (v.retry) v.retry = false; });
+    chat.view.push({ kind: 'user', text: q });
+    chat.busy = true;
+    chat.ctl = new AbortController();
+    renderLog();
+    // Google Maps-lenker leses av appen (navn og koordinater), så modellen får det som står i dem
+    const ctl = chat.ctl;
+    const lk = links.length ? await readLinks(q, links, ctl) : { text: q, notes: [] };
+    if (ctl.signal.aborted) {
+      if (chat.ctl !== ctl) return; // ny samtale startet mens lenken ble lest
+      Object.assign(chat, { busy: false, ctl: null, failedAt: viewBefore });
+      chat.view.push({ kind: 'note', icon: 'stop', text: 'Stoppet.' });
+      renderLog();
+      return;
+    }
     const pre = chat.events.length ? `\n[Siden forrige melding: ${chat.events.join(' ')}]` : '';
-    const content = [{ type: 'text', text: agentContext() + pre }, { type: 'text', text: q }];
+    const content = [{ type: 'text', text: agentContext() + pre }, { type: 'text', text: lk.text }, ...(lk.notes.length ? [{ type: 'text', text: lk.notes.join('\n') }] : [])];
     // Verktøyrundene ble avbrutt sist: da ender historikken med verktøysvar; spørsmålet legges i samme melding
     const lastMsg = chat.msgs[chat.msgs.length - 1];
     const msgs = lastMsg && lastMsg.role === 'user'
@@ -2033,11 +2104,6 @@
       : [...chat.msgs, { role: 'user', content }];
     const web = AG.getWeb();
     chat.msgs = AG.prepareHistory(msgs, undefined, !web);
-    chat.view.forEach((v) => { if (v.retry) v.retry = false; });
-    chat.view.push({ kind: 'user', text: q });
-    chat.busy = true;
-    chat.ctl = new AbortController();
-    renderLog();
     let cost = 0, answered = false, searches = 0, pauses = 0;
     const model = AG.getModel();
     // Nettsøk: én rolig statuslinje per søk, oppdatert med søkeordene når de er klare
@@ -2107,7 +2173,7 @@
   }
   function chatReset() {
     if (chat.ctl) chat.ctl.abort();
-    Object.assign(chat, { msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, props: new Map(), propNo: 1, events: [] });
+    Object.assign(chat, { msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, linkNo: 1, props: new Map(), propNo: 1, events: [] });
     renderLog();
     const q = $('chat-q');
     if (q) q.focus();
