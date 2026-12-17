@@ -1,7 +1,8 @@
 /* Mexico-tur: lenke-innboksen (data/lenker.json) for korte Google Maps-lenker (maps.app.goo.gl).
    Nettleseren kan ikke følge omdirigeringen (CORS). Appen skriver derfor lenken til data/lenker.json på main,
    og GitHub Action «Lenker» (.github/workflows/lenker.yml, scripts/lenker.js) åpner den, finner navn og
-   koordinater, legger stedet inn som idé i data/plan.json og skriver resultatet tilbake hit.
+   koordinater og skriver et ferdig forslag (status «klar», feltet «forslag») tilbake hit. Appen viser
+   forslaget som et kort som kan rettes, og legger idéen i data/plan.json først når man trykker «Lagre».
    Her er bare den felles logikken (sjekk av lenken, oppføringer, rydding, svartekst), så både appen,
    skriptet og testene bruker den samme. Ingenting om brukeren lagres: bare lenken, valgfri kategori og by. */
 (function (root, factory) {
@@ -12,9 +13,12 @@
   'use strict';
 
   const PATH = 'data/lenker.json';
-  const KEEP_DAYS = 14;  // ferdige og feilede oppføringer slettes etter så mange dager
+  const KEEP_DAYS = 7;   // ferdige, avviste og feilede oppføringer slettes etter så mange dager
+  const KLAR_DAYS = 30;  // forslag som ingen har svart på, slettes etter så mange dager
   const MAX = 40;        // aldri flere oppføringer enn dette i fila
-  const STATUSES = ['ny', 'ferdig', 'feil'];
+  const DUP_KM = 0.1;    // samme navn innen 100 m = finnes fra før
+  // ny: venter på Action. klar: forslaget venter på Lagre/Avvis i appen. ferdig: lagret (eller fantes fra før).
+  const STATUSES = ['ny', 'klar', 'ferdig', 'avvist', 'feil'];
   const TYPES = ['restaurant', 'kafe', 'bar', 'marked', 'aktivitet', 'annet'];
 
   // ---------- Lenkene ----------
@@ -130,12 +134,14 @@
   // ---------- Fila ----------
   const empty = () => ({ lenker: [] });
   function list(doc) { return doc && Array.isArray(doc.lenker) ? doc.lenker : []; }
-  // Tar bort gamle ferdige/feilede oppføringer. Nye ligger alltid igjen til Action har sett dem.
+  // Tar bort gamle ferdige/avviste/feilede oppføringer (og forslag ingen har svart på i en måned).
+  // Nye ligger alltid igjen til Action har sett dem.
   function prune(doc, nowMs) {
     const now = nowMs == null ? Date.now() : nowMs;
-    const keep = list(doc).filter((e) => e && (e.status === 'ny' || !(now - Date.parse(e.behandlet || e.opprettet) > KEEP_DAYS * 864e5)));
+    const age = (e) => now - Date.parse(e.behandlet || e.opprettet);
+    const keep = list(doc).filter((e) => e && (e.status === 'ny' || !(age(e) > (e.status === 'klar' ? KLAR_DAYS : KEEP_DAYS) * 864e5)));
     while (keep.length > MAX) {
-      const i = keep.findIndex((e) => e.status !== 'ny');
+      const i = keep.findIndex((e) => e.status !== 'ny' && e.status !== 'klar');
       keep.splice(i >= 0 ? i : 0, 1);
     }
     return Object.assign({}, doc && typeof doc === 'object' ? doc : {}, { lenker: keep });
@@ -171,6 +177,38 @@
     };
   }
   const find = (doc, id) => list(doc).find((e) => e && e.id === id) || null;
+  // Svar fra appen på et forslag (Lagre → ferdig, Avvis → avvist). Bare hvis det fortsatt er «klar»,
+  // så to telefoner ikke overskriver hverandre.
+  function answer(doc, id, result, nowIso) {
+    const e = find(doc, id);
+    if (!e || e.status !== 'klar') return doc;
+    return finish(doc, id, result, nowIso);
+  }
+
+  // ---------- Forslaget (status «klar») ----------
+  const bare = (t) => C.fold(t || '').replace(/[^a-z0-9]+/g, '');
+  function sameName(a, b) {
+    const x = bare(a), y = bare(b);
+    return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))));
+  }
+  // Et sted i planen med samme navn innen 100 m, eller null
+  function findDuplicate(plan, name, pos) {
+    if (!pos || typeof pos.lat !== 'number' || typeof pos.lng !== 'number') return null;
+    return ((plan && plan.items) || []).find((it) => it && typeof it.lat === 'number' && typeof it.lng === 'number'
+      && C.km(pos, it) <= DUP_KM && sameName(it.title, name)) || null;
+  }
+  const EDIT_KEYS = ['title', 'type', 'place', 'note', 'url'];
+  // Idéen slik den lagres: forslaget fra Action med endringene fra kortet (tittel, kategori, adresse,
+  // notat, lenke). Koordinatene kommer alltid fra Action. Id-en lages av tittelen mot siste versjon av planen.
+  // Gir { item, errors, dup }.
+  function proposalItem(entry, edits, plan) {
+    const f = Object.assign({}, (entry && entry.forslag) || {});
+    EDIT_KEYS.forEach((k) => { if (edits && edits[k] != null) f[k] = String(edits[k]).trim(); });
+    if (f.url && !/^https?:\/\//i.test(f.url)) f.url = `https://${f.url}`;
+    Object.assign(f, { id: C.newId(f.title || '', plan), date: '', time: '', end: '', endTime: '' });
+    const item = C.makeAppItem(f);
+    return { item, errors: C.checkAppItem(item, plan), dup: findDuplicate(plan, item.title, item) };
+  }
 
   // Sjekk av fila (validate.js). Gir { errors, warnings }.
   function check(doc) {
@@ -186,6 +224,13 @@
       if (!allowed(e.url)) errors.push(`${w}: lenken må være https og til maps.app.goo.gl, goo.gl/maps eller google.com/maps.`);
       if (!STATUSES.includes(e.status)) errors.push(`${w}: ugyldig status «${e.status}».`);
       if (e.kategori && !TYPES.includes(e.kategori)) errors.push(`${w}: ugyldig kategori.`);
+      if (e.status === 'klar') {
+        if (!e.forslag || typeof e.forslag !== 'object') errors.push(`${w}: «klar» uten «forslag».`);
+        else {
+          const errs = C.checkAppItem(C.makeAppItem(e.forslag), null);
+          if (errs.length) errors.push(`${w}: forslaget er ugyldig: ${errs.join(' ')}`);
+        }
+      }
       if (e.status === 'ny' && Date.now() - Date.parse(e.opprettet) > 864e5) warnings.push(`${w}: har stått som «ny» i over et døgn. Kjør workflowen «Lenker» på nytt.`);
     });
     if (doc.lenker.length > MAX) warnings.push(`data/lenker.json har ${doc.lenker.length} oppføringer (rydd: maks ${MAX}).`);
@@ -194,13 +239,13 @@
 
   // ---------- Svar i appen ----------
   const TYPE_NAME = { restaurant: 'restaurant', kafe: 'kafé', bar: 'bar', marked: 'marked', aktivitet: 'aktivitet', annet: 'annet' };
-  // Teksten i Spør når Action er ferdig. Gir { ok, text }.
+  // Teksten når Action er ferdig og det ikke blir noe forslagskort (fantes fra før, eller feil). Gir { ok, text }.
   function resultText(e) {
     if (!e) return { ok: false, text: '' };
-    if (e.status === 'ferdig') {
+    if (e.status === 'ferdig' || e.status === 'klar') {
       const bits = [e.by, TYPE_NAME[e.type] || ''].filter(Boolean).join(', ');
       const what = `${e.navn || 'Stedet'}${bits ? ` (${bits})` : ''}`;
-      return { ok: true, text: e.fantes ? `${what} står allerede i planen. Se under Idéer.` : `Lagt inn: ${what}. Se under Idéer.` };
+      return { ok: true, text: e.fantes ? `${what} står allerede i planen. Se under Idéer.` : e.status === 'klar' ? `Fant ${what}.` : `Lagt inn: ${what}. Se under Idéer.` };
     }
     if (e.status === 'feil') {
       return { ok: false, text: `Fikk ikke lagt inn stedet fra lenken: ${e.melding || 'ukjent feil'}\n\nSkriv heller navnet på stedet og byen (f.eks. «Legg inn Pepe’s Fish Tacos i Puerto Escondido som idé»), eller lim inn den lange lenken (google.com/maps/place/…).` };
@@ -208,5 +253,6 @@
     return { ok: false, text: '' };
   }
 
-  return { PATH, KEEP_DAYS, MAX, STATUSES, TYPES, allowed, isShort, clean, parseQuery, olcDecode, olcRecover, hints, empty, list, prune, newId, add, finish, find, check, resultText };
+  return { PATH, KEEP_DAYS, KLAR_DAYS, MAX, DUP_KM, STATUSES, TYPES, allowed, isShort, clean, parseQuery, olcDecode, olcRecover, hints, empty, list, prune, newId, add, finish, find, answer,
+    sameName, findDuplicate, proposalItem, check, resultText };
 });

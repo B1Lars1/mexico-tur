@@ -1,10 +1,9 @@
 name: Lenker
 
 # Lenke-innboksen: appen skriver korte Google Maps-lenker (maps.app.goo.gl) til data/lenker.json.
-# Denne jobben åpner dem (scripts/lenker.js), legger stedene inn som idéer i data/plan.json, skriver
-# resultatet tilbake til data/lenker.json, lager ruter, klima og kalender på nytt og pusher til main.
-# Commits fra GITHUB_TOKEN starter ikke andre workflows, så «Oppdater plan» gjøres her også.
-# Ingen hemmeligheter trengs.
+# Denne jobben åpner dem (scripts/lenker.js) og skriver et forslag til idé tilbake i data/lenker.json
+# (status «klar»). Planen (data/plan.json) endres ikke her: appen viser forslaget som et kort, og idéen
+# lagres først når man trykker «Lagre» der. Gamle oppføringer ryddes. Ingen hemmeligheter trengs.
 
 on:
   push:
@@ -66,12 +65,16 @@ jobs:
             else
               node scripts/lenker.js --cache "$CACHE" --msg-file "$MSG"
             fi
-            if git diff --quiet -- data/plan.json data/lenker.json; then
+            if ! git diff --quiet -- data/plan.json; then
+              echo "Planen skal ikke endres av denne jobben."
+              exit 1
+            fi
+            if git diff --quiet -- data/lenker.json; then
               echo "Ingenting å lagre."
               exit 0
             fi
-            node scripts/oppdater.js
-            git add data/plan.json data/lenker.json data/routes.json data/klima.json kalender.ics
+            node scripts/validate.js
+            git add data/lenker.json
             git commit -F "$MSG"
             if git push origin HEAD:main; then exit 0; fi
             echo "Main ble endret samtidig. Prøver igjen ($i) …"

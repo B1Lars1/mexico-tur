@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /*
- * Lenke-innboksen: åpner korte Google Maps-lenker (maps.app.goo.gl) og legger stedene inn som idéer.
+ * Lenke-innboksen: åpner korte Google Maps-lenker (maps.app.goo.gl) og lager et forslag til idé for hver.
  * Kjøres av GitHub Action «Lenker» (.github/workflows/lenker.yml) når appen har skrevet til data/lenker.json.
+ * Planen (data/plan.json) endres IKKE her: forslaget skrives i oppføringen (status «klar», feltet «forslag»),
+ * og appen viser det som et kort som kan rettes før det lagres. Gamle oppføringer ryddes (L.prune).
  *
  *   node scripts/lenker.js                      behandler alle oppføringer med status «ny»
- *   node scripts/lenker.js --url <lenke>         legger lenken i innboksen og behandler den
+ *   node scripts/lenker.js --url <lenke>         legger lenken i innboksen og behandler den (gir et forslag)
  *   node scripts/lenker.js --url <lenke> --dry-run   bare åpner lenken og skriver navn, koordinater og adresse
  *   --cache <fil>     husker hva lenkene ga (så et nytt forsøk etter konflikt ikke spør Google igjen)
  *   --msg-file <fil>  skriver commit-meldingen hit
@@ -26,7 +28,6 @@ const L = require(path.join(__dirname, '..', 'js', 'lenker.js'));
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const NOMINATIM_UA = 'mexico-tur-reiseplan';
 const MAX_HOPS = 5;
-const DUP_KM = 0.1;
 
 // ---------- Ett steg i omdirigeringen (curl uten -L) ----------
 // opts.rewrite: bare for testene (sender forespørselen til en lokal falsk server over http)
@@ -99,11 +100,7 @@ async function nominatim(pathAndQuery, opts) {
     return res.ok ? await res.json() : null;
   } catch (e) { return null; }
 }
-const bare = (t) => C.fold(t || '').replace(/[^a-z0-9]+/g, '');
-function sameName(a, b) {
-  const x = bare(a), y = bare(b);
-  return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))));
-}
+const { sameName, findDuplicate } = L;
 // Finner stedet i OSM: navnesøk rundt punktet (treff innen 150 m med samme navn), ellers nærmeste adresse
 async function osmInfo(link, opts) {
   const pos = { lat: link.lat, lng: link.lng };
@@ -152,11 +149,6 @@ function cityFromAddress(a) {
   const parts = String(a || '').split(/\s*,\s*/).filter(Boolean);
   const pc = parts.find((x) => /^\d{5}\s+\S/.test(x));
   return pc ? pc.replace(/^\d{5}\s+/, '') : '';
-}
-// Gir { item } (ny idé), { existing } (finnes fra før) eller { error }
-function findDuplicate(plan, name, pos) {
-  return ((plan && plan.items) || []).find((it) => it && typeof it.lat === 'number' && typeof it.lng === 'number'
-    && C.km(pos, it) <= DUP_KM && sameName(it.title, name)) || null;
 }
 function buildItem(plan, link, osm, entry, gAddress) {
   const m = osm.match ? C.ideaFromOsm(osm.match) : null;
@@ -223,7 +215,8 @@ async function placeFromUrl(final, entry, opts) {
   return { name, address, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null, how };
 }
 
-// Én oppføring: åpne lenken, finn stedet og legg det inn. Gir { plan, result } (result går inn i lenker.json).
+// Én oppføring: åpne lenken, finn stedet og lag forslaget. Gir { plan, result } (result går inn i lenker.json).
+// plan endres ikke; den brukes bare til id, by og sjekken mot steder som finnes fra før.
 async function processEntry(plan, entry, opts) {
   const o = opts || {};
   const cache = o.cache || {};
@@ -242,11 +235,10 @@ async function processEntry(plan, entry, opts) {
   const osm = await osmInfo(link, o);
   const b = buildItem(plan, link, osm, entry, pl.address);
   if (b.error) return fail(b.error);
-  const next = C.applyOp(plan, { kind: 'upsert', item: b.item });
-  return { plan: next, item: b.item, result: { status: 'ferdig', ide: b.item.id, navn: b.item.title, type: b.item.type, by: b.city }, log: { ...res, place: pl } };
+  return { plan, item: b.item, result: { status: 'klar', navn: b.item.title, type: b.item.type, by: b.city, forslag: b.item }, log: { ...res, place: pl } };
 }
 
-// Alle nye oppføringer. Gir { plan, doc, done: [{ entry, result, item }] }.
+// Alle nye oppføringer. Gir { plan (uendret), doc, done: [{ entry, result, item }] }.
 async function processAll(plan, doc, opts) {
   const now = (opts && opts.now) || new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   let curPlan = plan, curDoc = L.prune(doc, Date.parse(now));
@@ -264,8 +256,8 @@ async function processAll(plan, doc, opts) {
 function commitMessage(done) {
   const added = done.filter((d) => d.item);
   const t = (s) => String(s).replace(/[\r\n"«»]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-  if (added.length === 1) return `Idé fra lenke: legg til «${t(added[0].item.title)}»`;
-  if (added.length > 1) return `Idé fra lenke: legg til ${added.length} steder`;
+  if (added.length === 1) return `Lenke: forslag «${t(added[0].item.title)}»`;
+  if (added.length > 1) return `Lenke: ${added.length} forslag`;
   return `Lenker: ${done.length === 1 ? (done[0].result.status === 'ferdig' ? 'stedet fantes fra før' : 'fikk ikke åpnet lenken') : `${done.length} lenker behandlet`}`;
 }
 
@@ -311,9 +303,8 @@ async function main() {
     doc = L.add(doc, { url }, new Date().toISOString().replace(/\.\d+Z$/, 'Z')).doc;
   }
   const r = await processAll(plan, doc, { cache });
-  r.done.forEach((d) => console.log(`${d.result.status === 'ferdig' ? 'OK  ' : 'FEIL'} ${d.entry.url}: ${d.result.status === 'ferdig' ? `${d.result.fantes ? 'fantes fra før' : 'lagt inn'} ${d.result.ide} «${d.result.navn}» (${d.result.type}${d.result.by ? `, ${d.result.by}` : ''})` : d.result.melding}`));
+  r.done.forEach((d) => console.log(`${d.result.status !== 'feil' ? 'OK  ' : 'FEIL'} ${d.entry.url}: ${d.result.status === 'ferdig' || d.result.status === 'klar' ? `${d.result.fantes ? `fantes fra før ${d.result.ide}` : 'forslag'} «${d.result.navn}» (${d.result.type}${d.result.by ? `, ${d.result.by}` : ''})` : d.result.melding}`));
   if (!r.done.length) console.log('Ingen nye lenker.');
-  writeJSON(planFile, r.plan);
   writeJSON(docFile, r.doc);
   if (cacheFile) fs.writeFileSync(cacheFile, JSON.stringify(cache));
   if (msgFile) fs.writeFileSync(msgFile, `${r.done.length ? commitMessage(r.done) : 'Lenker: rydd i innboksen'}\n\nFra GitHub Action «Lenker».\n`);

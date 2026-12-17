@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 40; // samme som ?v= i index.html
+  const ASSET_V = 41; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1021,6 +1021,7 @@
     sh.hidden = true;
     document.body.classList.remove('no-scroll');
     if (sheetReturn && document.body.contains(sheetReturn)) sheetReturn.focus();
+    if (linkWaiting.length) setTimeout(showWaitingLink, 350);
   }
   let toastTimer = 0;
   function toast(html, kind, ms) {
@@ -1167,7 +1168,7 @@
       box.innerHTML = '<p class="hint">Sender lenken …</p>';
       const entry = await submitLink(shortUrl, { kategori: '', by: '' }, false); // «Nær» er bare et forvalg, ikke byen til stedet
       box.innerHTML = entry
-        ? `<p class="link-sent">${ico('map')}<span><strong>Henter stedet fra lenken.</strong> Det dukker opp i idélista om ca. 1–2 minutter. Du kan lukke dette.</span></p>`
+        ? `<p class="link-sent">${ico('map')}<span><strong>Henter stedet fra lenken.</strong> Om ca. 1–2 minutter får du et forslag her som du kan rette før det lagres. Holder du appen åpen, kommer det av seg selv; ellers neste gang du åpner Idéer.</span></p>`
         : '<p class="hint error">Fikk ikke sendt lenken. Prøv igjen, eller skriv navnet på stedet.</p>';
       return;
     }
@@ -1918,6 +1919,7 @@
       }
       if (v.kind === 'note') return `<p class="msg-note">${ico(v.icon || 'search')}<span>${esc(v.text)}</span></p>`;
       if (v.kind === 'prop') return propHtml(v.id);
+      if (v.kind === 'lprop') return linkPropHtml(v.id);
       if (v.kind === 'error') return `<div class="msg err" role="alert">${esc(v.text).split(/\n{2,}/).map((t) => `<p>${t.replace(/\n/g, '<br>')}</p>`).join('')}${v.webOff && AG.getWeb() ? `<button type="button" class="link-btn inline" data-web-off>Slå av nettsøk og prøv igjen</button>` : v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
       return '';
     }).join('') + (chat.busy ? `<div class="msg bot typing" aria-label="Claude skriver"><span></span><span></span><span></span></div>` : '');
@@ -2069,10 +2071,12 @@
   }
   // ---------- Lenke-innboksen: korte Google Maps-lenker (maps.app.goo.gl) ----------
   // Nettleseren kan ikke følge omdirigeringen (CORS). Appen skriver lenken til data/lenker.json på main
-  // (samme lagring som idéene, med 409-håndtering), og GitHub Action «Lenker» åpner den og legger stedet
-  // inn som idé. Appen spør GitHub hvert 12. sekund (i inntil ca. 3,5 minutter) om oppføringen er ferdig.
-  // Spørringen stopper når appen er i bakgrunnen eller man er på en annen fane enn Spør og Idéer,
-  // og fortsetter når man kommer tilbake. Ingen kall til Claude og ingen kostnad.
+  // (samme lagring som idéene, med 409-håndtering), og GitHub Action «Lenker» åpner den og skriver et
+  // forslag tilbake (status «klar»). Appen spør GitHub hvert 12. sekund (i inntil ca. 3,5 minutter) om
+  // oppføringen er klar, og viser da et forslagskort (Spør: i samtalen, Idéer: i et ark) der navn, kategori,
+  // adresse, notat og lenke kan rettes før «Lagre». Spørringen stopper når appen er i bakgrunnen eller man
+  // er på en annen fane enn Spør og Idéer, og fortsetter når man kommer tilbake. Forslag som ikke ble vist
+  // (appen ble lukket), hentes når Spør eller Idéer åpnes neste gang. Ingen kall til Claude og ingen kostnad.
   const LK = window.TripLenker;
   const POLL_FIRST = 25000, POLL_EVERY = 12000, POLL_MAX = 210000;
   const linkJobs = new Map(); // id → { id, note, chat, started }
@@ -2110,14 +2114,15 @@
     } finally { if (inChat) renderLog(); }
   }
   function linkDone(job, e) {
-    const r = e ? LK.resultText(e) : { ok: false, text: 'Det tar lengre tid enn vanlig å hente stedet fra lenken. Det dukker opp under Idéer når det er klart. Ser du det ikke om noen minutter, skriv navnet på stedet og byen i stedet.' };
-    if (job.note) job.note.text = !e ? 'Venter fortsatt på lenken …' : e.status === 'ferdig' ? 'Hentet stedet fra lenken.' : 'Fikk ikke hentet stedet fra lenken.';
-    if (e && e.status === 'ferdig') chat.events.push(`Appen la inn «${e.navn}» fra en Google Maps-lenke som idé${e.fantes ? ' (fantes fra før)' : ''} [id ${e.ide}].`);
+    const r = e ? LK.resultText(e) : { ok: false, text: 'Det tar lengre tid enn vanlig å hente stedet fra lenken. Forslaget dukker opp her eller under Idéer når det er klart. Ser du det ikke om noen minutter, skriv navnet på stedet og byen i stedet.' };
+    if (job.note) job.note.text = !e ? 'Venter fortsatt på lenken …' : e.status === 'feil' ? 'Fikk ikke hentet stedet fra lenken.' : 'Hentet stedet fra lenken.';
+    if (e && e.status === 'klar') { showLinkProp(e, job.chat); if (job.chat) renderLog(); return; }
+    if (e && e.status === 'ferdig' && e.fantes) chat.events.push(`Stedet i Google Maps-lenken («${e.navn}») fantes fra før [id ${e.ide}].`);
     if (job.chat) {
       chat.view.push(e && e.status === 'feil' ? { kind: 'error', text: r.text } : { kind: 'bot', text: r.text, btn: r.ok ? { tab: 'ideer', label: 'Vis idéene' } : null });
       renderLog();
     } else if (r.ok) toast(`${ico('check')}<span><strong>${esc(r.text)}</strong></span>`, 'ok', 9000);
-    else toast(`<span><strong>Fikk ikke lagt inn stedet fra lenken.</strong> ${esc(e ? e.melding || '' : 'Det tar lengre tid enn vanlig.')} Skriv heller navnet og byen.</span>`, 'error', 12000);
+    else toast(`<span><strong>Fikk ikke hentet stedet fra lenken.</strong> ${esc(e ? e.melding || '' : 'Det tar lengre tid enn vanlig.')} Skriv heller navnet og byen.</span>`, 'error', 12000);
   }
   async function pollLinks() {
     pollTimer = 0;
@@ -2127,20 +2132,173 @@
     polling = true;
     try {
       const r = await GH.load(token, { path: LK.PATH });
+      inboxCheckedAt = Date.now();
       const done = [];
       for (const job of linkJobs.values()) {
         const e = LK.find(r.plan, job.id);
         if (e && e.status !== 'ny') done.push([job, e]);
         else if (Date.now() - job.started > POLL_MAX) done.push([job, null]);
       }
-      // Planen hentes rett fra GitHub (Pages kan bruke minutter på å vise den nye idéen)
-      if (done.some(([, e]) => e && e.status === 'ferdig')) {
-        const pr = await GH.load(token);
-        if (pr && pr.plan && Array.isArray(pr.plan.items)) { store.set(KEY.saved, { at: Date.now(), plan: pr.plan }); applyPlan(pr.plan); }
-      }
       done.forEach(([job, e]) => { linkJobs.delete(job.id); linkDone(job, e); });
     } catch (e) { /* nettet eller GitHub: prøv igjen neste runde */ } finally { polling = false; }
     if (linkJobs.size) schedulePoll(POLL_EVERY);
+  }
+
+  // ---------- Forslagskortet for en lenke (status «klar») ----------
+  // Samme utseende som forslagene i Spør («Forslag: ny idé», Avvis/Lagre), men feltene kan rettes.
+  // Lagre: idéen inn i planen (TripGitHub.save med checkAppItem, nekter duplikat), så «ferdig» i innboksen.
+  // Avvis: «avvist» i innboksen. Koordinatene kommer alltid fra Action.
+  const linkProps = new Map(); // id i innboksen → { id, entry, f, state: ny|lagrer|lagret|avvist, err, where: chat|sheet }
+  const linkWaiting = [];      // forslag som venter på at et annet ark lukkes
+  let inboxCheckedAt = 0, inboxChecking = false;
+  const lpFields = (it) => ({ title: it.title || '', type: it.type || 'annet', place: it.place || '', note: it.note || '', url: it.url || '' });
+  const chatReady = () => !!$('chat-log');
+  function showLinkProp(e, inChat) {
+    if (!e || !e.forslag || linkProps.has(e.id)) return;
+    const lp = { id: e.id, entry: e, f: lpFields(e.forslag), state: 'ny', err: '', where: inChat && chatReady() && state.tab === 'sporsmal' ? 'chat' : 'sheet' };
+    linkProps.set(e.id, lp);
+    if (lp.where === 'chat') { chat.view.push({ kind: 'lprop', id: e.id }); return; }
+    linkWaiting.push(e.id);
+    showWaitingLink();
+  }
+  // Ark i Idéer (og i Spør uten API-nøkkel). Står et annet ark åpent (ikke søket der lenken ble sendt), vent.
+  function showWaitingLink() {
+    const sh = $('sheet');
+    if (!linkWaiting.length || (!sh.hidden && (!$('search-results') || sh.querySelector('[data-lprop]')))) return;
+    const id = linkWaiting.shift();
+    if (!linkProps.has(id)) return;
+    openSheet('Forslag fra lenken', linkPropHtml(id));
+  }
+  function lpCheck(lp) { return LK.proposalItem(lp.entry, lp.f, state.plan); }
+  function linkPropHtml(id) {
+    const lp = linkProps.get(id);
+    if (!lp) return '';
+    const e = lp.entry, f = lp.f, fs0 = e.forslag;
+    const sub = [e.by, fs0.lat != null ? 'på kartet' : 'ikke på kartet'].filter(Boolean).join(' · ');
+    const head = `<p class="prop-head">${ico(C.TYPES[f.type] ? f.type : 'annet')}<span>Forslag: ny idé</span></p>
+      <p class="prop-sub">Fra Google Maps-lenken${sub ? ` · ${esc(sub)}` : ''}</p>`;
+    if (lp.state === 'lagret' || lp.state === 'avvist') {
+      const foot = lp.state === 'lagret'
+        ? `<p class="prop-done">${ico('check')}<span>Lagret.</span><button type="button" class="link-btn inline" data-tab-target="ideer">Vis idéene</button></p>`
+        : '<p class="prop-done muted">Avvist. Ingenting er lagret.</p>';
+      return `<div class="prop t-${esc(f.type)}" data-lprop="${esc(id)}">${head}<p class="prop-title">${esc(f.title)}</p>${foot}</div>`;
+    }
+    const chk = lpCheck(lp);
+    const busy = lp.state === 'lagrer';
+    return `<div class="prop lprop t-${esc(f.type)}" data-lprop="${esc(id)}">${head}
+      <form class="lprop-form" data-lprop-form="${esc(id)}" novalidate autocomplete="off">
+        <p class="prop-warn" data-lprop-dup ${chk.dup ? '' : 'hidden'}>${chk.dup ? lpDupText(chk.dup) : ''}</p>
+        <label class="field"><span>Navn</span><input name="title" required maxlength="120" value="${esc(f.title)}"></label>
+        <fieldset class="field"><legend>Kategori</legend><div class="seg">${TYPE_CHOICES.map(([v, l]) => `<label><input type="radio" name="type" value="${v}" ${f.type === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>
+        <label class="field"><span>Adresse</span><input name="place" maxlength="200" value="${esc(f.place)}"></label>
+        <label class="field"><span>Beskrivelse og notat</span><textarea name="note" rows="3" maxlength="1500">${esc(f.note)}</textarea></label>
+        <label class="field"><span>Lenke <small>(valgfritt)</small></span><input name="url" type="url" inputmode="url" maxlength="500" placeholder="https://" value="${esc(f.url)}"></label>
+        <p class="form-err" data-lprop-err role="alert" ${lp.err ? '' : 'hidden'}>${esc(lp.err)}</p>
+        ${canEdit() ? `<div class="prop-btns">
+          <button type="button" class="btn-soft" data-lprop-no="${esc(id)}" ${busy ? 'disabled' : ''}>Avvis</button>
+          <button type="submit" class="btn-main" ${busy || chk.dup ? 'disabled' : ''}>${busy ? 'Lagrer …' : `${ico('check')}Lagre`}</button>
+        </div>` : `<p class="hint">Kan ikke lagres fra denne telefonen. <button type="button" class="link-btn inline" data-tab-target="nyttig" data-scroll="gh-panel">Legg inn GitHub-nøkkel</button></p>`}
+      </form>
+    </div>`;
+  }
+  const lpDupText = (d) => `«${esc(d.title)}» står allerede i planen (samme navn, under 100 m unna). Det lagres ikke to ganger.`;
+  function lpRender(id) {
+    const lp = linkProps.get(id);
+    if (!lp) return;
+    if (lp.where === 'chat') { renderLog(false); return; }
+    const el = document.querySelector(`#sheet-body [data-lprop="${CSS.escape(id)}"]`);
+    if (el) el.outerHTML = linkPropHtml(id);
+  }
+  // Mens man skriver: husk verdiene (samtalen tegnes på nytt) og oppdater fargen og duplikatvarselet
+  function lpInput(form, t) {
+    const lp = linkProps.get(form.dataset.lpropForm);
+    if (!lp || !t.name || !(t.name in lp.f)) return;
+    if (t.type === 'radio' && !t.checked) return;
+    lp.f[t.name] = t.value;
+    const card = form.closest('[data-lprop]');
+    if (t.name === 'type') {
+      card.className = card.className.replace(/\bt-[a-z]+/, `t-${t.value}`);
+      const hi = card.querySelector('.prop-head .ico');
+      if (hi) hi.outerHTML = ico(C.TYPES[t.value] ? t.value : 'annet');
+    }
+    const chk = lpCheck(lp);
+    const w = form.querySelector('[data-lprop-dup]');
+    if (w) { w.hidden = !chk.dup; w.innerHTML = chk.dup ? lpDupText(chk.dup) : ''; }
+    const b = form.querySelector('button[type="submit"]');
+    if (b && lp.state === 'ny') b.disabled = !!chk.dup;
+  }
+  // Svar i innboksen (ferdig/avvist). Gjelder bare hvis den fortsatt er «klar». Feil her er ikke farlig:
+  // forslaget vises da igjen neste gang, og duplikatsjekken hindrer at det lagres to ganger.
+  async function lpAnswer(lp, result, what) {
+    const nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    try {
+      await GH.save(GH.getToken(), (doc) => LK.answer(doc, lp.id, result, nowIso),
+        `Lenke: ${what} «${shortTitle(lp.f.title)}»\n\nLagret fra appen.`, { path: LK.PATH });
+    } catch (e) { /* se over */ }
+  }
+  async function linkPropSave(id) {
+    const lp = linkProps.get(id);
+    if (!lp || lp.state !== 'ny') return;
+    const token = GH.getToken();
+    if (!token) return;
+    const pre = lpCheck(lp);
+    if (pre.errors.length || pre.dup) { lp.err = pre.dup ? '' : pre.errors.join(' '); lpRender(id); return; }
+    lp.state = 'lagrer'; lp.err = '';
+    lpRender(id);
+    let item = null, dup = null;
+    try {
+      const res = await GH.save(token, (plan) => {
+        const r = LK.proposalItem(lp.entry, lp.f, plan);
+        if (r.dup) { dup = r.dup; throw new Error(`«${r.dup.title}» står allerede i planen.`); }
+        if (r.errors.length) throw new Error(r.errors.join(' '));
+        item = r.item;
+        return C.applyOp(plan, { kind: 'upsert', item: r.item });
+      }, `Idé fra lenke: legg til «${shortTitle(lp.f.title)}»\n\nLagret fra appen.`, {
+        onRetry: () => toast('Planen ble endret samtidig. Prøver igjen med den nyeste versjonen …', 'busy', 0),
+      });
+      store.set(KEY.saved, { at: Date.now(), plan: res.plan });
+      applyPlan(res.plan);
+      lp.state = 'lagret';
+      chat.events.push(`Brukeren lagret stedet fra Google Maps-lenken som idé: «${item.title}» [id ${item.id}].`);
+      if (lp.where === 'sheet') { closeSheet(); toast(`${ico('check')}<span><strong>Lagret: ${esc(item.title)}.</strong> Det ligger under Idéer.</span>`, 'ok', 7000); }
+      else { $('toast').hidden = true; lpRender(id); }
+      lpAnswer(lp, { status: 'ferdig', ide: item.id, navn: item.title, type: item.type }, 'lagret');
+    } catch (e) {
+      lp.state = 'ny';
+      lp.err = dup ? '' : `Ikke lagret: ${(e && e.message) || 'Noe gikk galt.'}`;
+      if ($('toast').classList.contains('busy')) $('toast').hidden = true;
+      if (dup) {
+        // Lagret på en annen telefon i mellomtiden: oppdater planen så varselet vises
+        try { const pr = await GH.load(token); if (pr && pr.plan) { store.set(KEY.saved, { at: Date.now(), plan: pr.plan }); applyPlan(pr.plan); } } catch (x) { /* */ }
+      }
+      lpRender(id);
+    } finally { if (lp.where === 'sheet' && lp.state !== 'lagret') setTimeout(showWaitingLink, 0); }
+  }
+  function linkPropReject(id) {
+    const lp = linkProps.get(id);
+    if (!lp || lp.state !== 'ny') return;
+    lp.state = 'avvist';
+    chat.events.push(`Brukeren avviste stedet fra Google Maps-lenken («${lp.f.title}»).`);
+    if (lp.where === 'sheet') { closeSheet(); toast('Avvist. Ingenting er lagret.', '', 4000); }
+    else lpRender(id);
+    lpAnswer(lp, { status: 'avvist' }, 'avvis');
+  }
+  // Forslag som er klare, men ikke vist (appen ble lukket): hentes når Spør eller Idéer åpnes (høyst hvert minutt)
+  async function checkInbox() {
+    if (!LK || inboxChecking || !canEdit() || document.hidden || !(state.tab === 'sporsmal' || state.tab === 'ideer')) return;
+    if (Date.now() - inboxCheckedAt < 60000) return;
+    inboxChecking = true;
+    inboxCheckedAt = Date.now();
+    try {
+      const r = await GH.load(GH.getToken(), { path: LK.PATH });
+      const inChat = state.tab === 'sporsmal' && chatReady();
+      let added = false;
+      LK.list(r.plan).filter((e) => e && e.status === 'klar' && !linkJobs.has(e.id) && !linkProps.has(e.id)).forEach((e) => {
+        showLinkProp(e, inChat);
+        if (inChat) added = true;
+      });
+      if (added) renderLog();
+    } catch (e) { /* uten nett: neste gang */ } finally { inboxChecking = false; }
   }
   function toolPropose(input) {
     const p = AG.buildProposal(input, state.plan, chat.places);
@@ -2284,6 +2442,8 @@
   }
   function chatReset() {
     if (chat.ctl) chat.ctl.abort();
+    // Forslag fra lenker som ikke er besvart, kan hentes igjen (fra innboksen)
+    linkProps.forEach((lp, id) => { if (lp.where === 'chat' && lp.state === 'ny') { linkProps.delete(id); inboxCheckedAt = 0; } });
     Object.assign(chat, { msgs: [], view: [], busy: false, ctl: null, places: new Map(), placeNo: 1, linkNo: 1, props: new Map(), propNo: 1, events: [] });
     renderLog();
     const q = $('chat-q');
@@ -2394,6 +2554,7 @@
     if (tab === 'nyttig') renderUseful();
     if (tab === 'sporsmal') renderChat();
     resumePoll();
+    checkInbox();
     if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
     if (changed && !(opt && opt.keepScroll)) scrollToY((mapTab && scrollPos[tab]) || 0);
     if (window.TripVP) window.TripVP.measure();
@@ -2484,6 +2645,7 @@
       if (t.closest('#chat-new')) { chatReset(); return; }
       const po = t.closest('[data-prop-ok]'); if (po) { propSave(po.dataset.propOk); return; }
       const pn = t.closest('[data-prop-no]'); if (pn) { propReject(pn.dataset.propNo); return; }
+      const ln = t.closest('[data-lprop-no]'); if (ln) { linkPropReject(ln.dataset.lpropNo); return; }
       if (t.closest('#ai-test')) { testAiKey(AG.getKey(), $('ai-status')); return; }
       if (t.closest('#ai-remove')) {
         AG.setKey('');
@@ -2596,11 +2758,14 @@
     });
     document.addEventListener('input', (e) => {
       if (e.target && e.target.id === 'search-q') { sg.active = -1; onSearchInput(e.target.form); }
+      const lf = e.target && e.target.closest && e.target.closest('[data-lprop-form]');
+      if (lf) lpInput(lf, e.target);
       if (e.target && e.target.id === 'chat-q') { const q = e.target; q.style.height = 'auto'; q.style.height = `${Math.min(q.scrollHeight, 160)}px`; }
     });
     document.addEventListener('submit', async (e) => {
       const f = e.target;
-      if (f.id === 'idea-search') { e.preventDefault(); runSearch(f); }
+      if (f.dataset && f.dataset.lpropForm) { e.preventDefault(); linkPropSave(f.dataset.lpropForm); }
+      else if (f.id === 'idea-search') { e.preventDefault(); runSearch(f); }
       else if (f.id === 'idea-form') { e.preventDefault(); submitIdea(f); }
       else if (f.id === 'when-form') { e.preventDefault(); submitWhen(f); }
       else if (f.id === 'ai-form') { e.preventDefault(); submitAiKey(f); }
@@ -2643,7 +2808,7 @@
       else setTab(h || 'plan', { noHash: true });
     });
     setInterval(() => { renderBigClocks(); renderNow(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); resumePoll(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); resumePoll(); checkInbox(); } });
   }
   function updateBadges() {
     const n = state.model.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it))).length;

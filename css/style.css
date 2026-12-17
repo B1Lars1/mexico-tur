@@ -591,6 +591,14 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .prop-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .prop-done { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 650; color: var(--ok); }
 .prop-done.muted { color: var(--muted); font-weight: 550; }
+.prop-sub { margin: 4px 0 10px; font-size: .86rem; color: var(--muted); }
+.lprop-form { display: grid; gap: 12px; }
+.lprop-form .field textarea { min-height: 84px; }
+.lprop-form .prop-btns { margin-top: 2px; }
+.lprop-form .prop-btns button { min-height: 44px; }
+.prop-warn { margin: 0; padding: 9px 11px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: .9rem; font-weight: 600; }
+.prop-warn[hidden], .lprop-form .form-err[hidden] { display: none; }
+#sheet-body .prop { padding: 0; border: 0; box-shadow: none; background: none; }
 .chat-form { flex: none; display: flex; gap: 8px; align-items: flex-end; padding: 8px 0 10px; background: var(--bg); }
 .chat-form textarea { flex: 1; min-height: 46px; max-height: 160px; resize: none; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; } /* 16 px: ellers zoomer Safari */
 .chat-form textarea:focus { outline: 3px solid color-mix(in srgb, var(--focus) 45%, transparent); border-color: var(--focus); }

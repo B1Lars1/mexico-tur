@@ -550,7 +550,27 @@ const tests = {
     // Ferdig og gammel: ryddes bort. Ny: blir liggende.
     let doc = L.finish(r.doc, r.entry.id, { status: 'ferdig', ide: 'ide-x', navn: 'X', type: 'bar', by: 'Oaxaca' }, t0);
     assert.strictEqual(L.prune(doc, Date.parse('2026-12-20T00:00:00Z')).lenker.length, 1);
-    assert.strictEqual(L.prune(doc, Date.parse('2027-01-10T00:00:00Z')).lenker.length, 0);
+    assert.strictEqual(L.prune(doc, Date.parse('2026-12-25T00:00:00Z')).lenker.length, 0, 'ferdige ryddes etter 7 dager');
+    // Klar (forslag som venter): ligger i 30 dager. Avvist: 7 dager.
+    const klar = L.finish(r.doc, r.entry.id, { status: 'klar', navn: 'X', type: 'bar', by: 'Oaxaca', forslag: core.makeAppItem({ id: 'ide-x', type: 'bar', title: 'X', place: '', lat: 17.06, lng: -96.72, url: '', note: '' }) }, t0);
+    assert.strictEqual(L.prune(klar, Date.parse('2027-01-10T00:00:00Z')).lenker.length, 1);
+    assert.strictEqual(L.prune(klar, Date.parse('2027-01-20T00:00:00Z')).lenker.length, 0);
+    assert.deepStrictEqual(L.check(klar).errors, []);
+    assert.ok(L.check(L.finish(r.doc, r.entry.id, { status: 'klar' }, t0)).errors.some((e) => /uten «forslag»/.test(e)));
+    assert.ok(L.check(L.finish(klar, r.entry.id, { forslag: { ...L.find(klar, r.entry.id).forslag, note: 'Ring +52 954 123 4567' } }, t0)).errors.some((e) => /telefonnummeret/.test(e)));
+    // Svar fra appen: bare på «klar»
+    const avv = L.answer(klar, r.entry.id, { status: 'avvist' }, t0);
+    assert.strictEqual(L.find(avv, r.entry.id).status, 'avvist');
+    assert.strictEqual(L.answer(avv, r.entry.id, { status: 'ferdig' }, t0), avv, 'avvist på en annen telefon: ikke overskriv');
+    assert.strictEqual(L.prune(avv, Date.parse('2026-12-25T00:00:00Z')).lenker.length, 0);
+    // Forslaget med endringer fra kortet: ny id fra tittelen, koordinatene fra Action, duplikatsjekk
+    const pi = L.proposalItem(L.find(klar, r.entry.id), { title: 'Bar X Oaxaca', type: 'kafe', note: 'God kaffe', url: 'barx.mx', lat: 0 }, plan);
+    assert.deepStrictEqual([pi.item.id, pi.item.title, pi.item.type, pi.item.note, pi.item.url, pi.item.lat, pi.item.status, pi.errors, pi.dup], ['ide-bar-x-oaxaca', 'Bar X Oaxaca', 'kafe', 'God kaffe', 'https://barx.mx', 17.06, 'ide', [], null]);
+    assert.ok(L.proposalItem(L.find(klar, r.entry.id), { title: 'Bar', note: 'post@bar.mx' }, plan).errors.some((e) => /e-postadressen/.test(e)));
+    assert.ok(L.proposalItem(L.find(klar, r.entry.id), { title: '' }, plan).errors.length);
+    const withX = { ...plan, items: [...plan.items, { ...pi.item, title: 'X', lat: 17.0604, lng: -96.7201 }] };
+    assert.strictEqual(L.proposalItem(L.find(klar, r.entry.id), {}, withX).dup.title, 'X', 'samme navn innen 100 m');
+    assert.strictEqual(L.proposalItem(L.find(klar, r.entry.id), {}, { ...plan, items: [...plan.items, { ...pi.item, title: 'X', lat: 17.07, lng: -96.72 }] }).dup, null, 'over 100 m unna');
     assert.strictEqual(L.prune(r.doc, Date.parse('2027-05-10T00:00:00Z')).lenker.length, 1);
     let big = L.empty();
     for (let i = 0; i < 50; i++) big = L.finish(L.add(big, { url: `https://maps.app.goo.gl/kode${i}` }, t0, `k${String(i).padStart(3, '0')}`).doc, `l-20261217090000-k${String(i).padStart(3, '0')}`, { status: 'feil', melding: 'x' }, t0);
@@ -618,7 +638,7 @@ const tests = {
       assert.ok(evil.error && evil.blocked === '169.254.169.254' && evil.hops.length === 1, 'følger aldri en omdirigering ut av Google Maps');
       assert.match(S.resolveUrl('https://maps.app.goo.gl/goneA', opts).error, /finnes ikke/);
       assert.match(S.resolveUrl('https://example.com/x', opts).error, /ikke en Google Maps-lenke/);
-      // Hele flyten: fire lenker, to blir idéer, én finnes fra før, én feiler
+      // Hele flyten: fire lenker, to blir forslag («klar»), to feiler. Planen endres ikke.
       const t0 = '2026-12-17T09:00:00Z';
       let doc = L_add(L_add(L_add(L_add({ lenker: [] }, 'https://maps.app.goo.gl/okA?g_st=ic', { kategori: '' }), 'https://maps.app.goo.gl/pepeA', { by: '' }), 'https://maps.app.goo.gl/consentA', {}), 'https://maps.app.goo.gl/outsideA', {});
       function L_add(d, url, f) { return require(path.join(__dirname, '..', 'js', 'lenker.js')).add(d, { url, ...f }, t0, Math.random().toString(36).slice(2, 6)).doc; }
@@ -627,38 +647,50 @@ const tests = {
       const r = await S.processAll(base, doc, { ...opts, cache, now: t0 });
       const by = (u) => r.done.find((d) => d.entry.url === u);
       const bello = by('https://maps.app.goo.gl/okA');
-      assert.strictEqual(bello.result.status, 'ferdig', JSON.stringify(bello.result));
+      assert.strictEqual(bello.result.status, 'klar', JSON.stringify(bello.result));
+      assert.deepStrictEqual(bello.result.forslag, bello.item);
       assert.deepStrictEqual([bello.item.title, bello.item.type, bello.item.status, bello.item.date, bello.item.lat, bello.item.lng], ['Bello Puerto (Cocina De Mar)', 'restaurant', 'ide', '', 15.86229, -97.07082]);
       assert.strictEqual(bello.item.url, 'https://bello.example/');
       assert.ok(!/954/.test(JSON.stringify(bello.item)), 'telefonnummeret fra OSM tas ikke med');
       assert.strictEqual(bello.result.by, 'Puerto Escondido');
       const pepe = by('https://maps.app.goo.gl/pepeA');
-      assert.strictEqual(pepe.result.status, 'ferdig', JSON.stringify(pepe.result));
+      assert.strictEqual(pepe.result.status, 'klar', JSON.stringify(pepe.result));
       assert.deepStrictEqual([pepe.item.title, pepe.item.type, pepe.item.place], ["Pepe's Fish Tacos", 'restaurant', 'Av. Oaxaca, Linda Vista, 70934 Brisas de Zicatela, Oax.']);
       assert.ok(core.km(pepe.item, { lat: 15.84548, lng: -97.0451 }) < 0.02);
       assert.match(by('https://maps.app.goo.gl/consentA').result.melding, /samtykke/);
       assert.match(by('https://maps.app.goo.gl/outsideA').result.melding, /utenfor Mexico/);
       for (const d of r.done.filter((x) => x.item)) assert.deepStrictEqual(core.checkAppItem(d.item, r.plan), []);
-      assert.strictEqual(r.plan.items.length, base.items.length + 2);
+      assert.strictEqual(r.plan, base, 'planen endres ikke av Action');
+      assert.strictEqual(core.planText(r.plan), core.planText(base));
       // Mot den ekte planen: Bello Puerto finnes fra før
       const real = await S.processAll(plan, L_add({ lenker: [] }, 'https://maps.app.goo.gl/okC', {}), { ...opts, cache, now: t0 });
       assert.deepStrictEqual([real.done[0].result.fantes, real.plan.items.length], [true, plan.items.length]);
       assert.ok(nomCalls.every((c) => c.ua === 'mexico-tur-reiseplan' && c.url.startsWith('https://nominatim.test/')));
       // Statusen i fila
       const st = r.doc.lenker.map((e) => e.status).sort();
-      assert.deepStrictEqual(st, ['feil', 'feil', 'ferdig', 'ferdig']);
+      assert.deepStrictEqual(st, ['feil', 'feil', 'klar', 'klar']);
       assert.ok(r.doc.lenker.every((e) => e.behandlet === t0));
-      assert.match(S.commitMessage(r.done), /^Idé fra lenke: legg til 2 steder$/);
-      // Gyldig plan etterpå (validate.js), og ny kjøring gir ikke duplikat
+      assert.deepStrictEqual(require(path.join(__dirname, '..', 'js', 'lenker.js')).check(r.doc).errors, [], 'lenker.json er gyldig med forslagene');
+      assert.match(S.commitMessage(r.done), /^Lenke: 2 forslag$/);
+      // Appen lagrer forslaget (som Lagre i kortet). Deretter: samme lenke på nytt gir «finnes fra før».
+      const LL = require(path.join(__dirname, '..', 'js', 'lenker.js'));
+      const bEntry = LL.find(r.doc, bello.entry.id);
+      const pr = LL.proposalItem(bEntry, { title: bEntry.forslag.title }, base);
+      assert.deepStrictEqual([pr.errors, pr.dup], [[], null]);
+      const saved = core.applyOp(base, { kind: 'upsert', item: pr.item });
       const pf = path.join(dir, 'plan-lenker.json');
-      fs.writeFileSync(pf, core.planText(r.plan));
+      fs.writeFileSync(pf, core.planText(saved));
       const v = spawnSync(process.execPath, [path.join(__dirname, 'validate.js'), pf], { encoding: 'utf8' });
       assert.strictEqual(v.status, 0, v.stdout + v.stderr);
-      doc = L_add(r.doc, 'https://maps.app.goo.gl/okB', {});
-      const r2 = await S.processAll(r.plan, doc, { ...opts, cache, now: t0 });
-      assert.deepStrictEqual([r2.done.length, r2.done[0].result.status, r2.done[0].result.fantes, r2.done[0].result.ide], [1, 'ferdig', true, bello.item.id]);
-      assert.strictEqual(r2.plan.items.length, r.plan.items.length);
+      assert.strictEqual(LL.proposalItem(bEntry, {}, saved).dup.id, pr.item.id, 'kortet kan ikke lagre samme sted to ganger');
+      doc = L_add(LL.answer(r.doc, bello.entry.id, { status: 'ferdig', ide: pr.item.id }, t0), 'https://maps.app.goo.gl/okB', {});
+      const r2 = await S.processAll(saved, doc, { ...opts, cache, now: t0 });
+      assert.deepStrictEqual([r2.done.length, r2.done[0].result.status, r2.done[0].result.fantes, r2.done[0].result.ide], [1, 'ferdig', true, pr.item.id]);
+      assert.strictEqual(r2.plan, saved);
       assert.match(S.commitMessage(r2.done), /fantes fra før/);
+      // Rydding i Action: gamle ferdige/avviste forsvinner
+      const later = await S.processAll(saved, r2.doc, { ...opts, cache, now: '2027-01-02T00:00:00Z' });
+      assert.deepStrictEqual(later.doc.lenker.map((e) => e.status).sort(), ['klar'], 'bare forslaget som venter, er igjen');
     } finally { child.kill(); }
   },
   'Lenker: appen lagrer i innboksen via GitHub (med 409), og workflowen er trygg': async () => {
@@ -688,7 +720,8 @@ const tests = {
     assert.match(wf, /concurrency:\s*\n\s*group: lenker/);
     assert.ok(!/secrets\./.test(wf));
     assert.match(wf, /data\/lenker\.json/);
-    assert.match(wf, /node scripts\/oppdater\.js/);
+    assert.ok(!/git add[^\n]*plan\.json/.test(wf), 'workflowen committer aldri planen');
+    assert.match(wf, /Planen skal ikke endres/);
     // Skriptet: ingen falsk User-Agent eller nettleser-etterligning i curl
     const src = fs.readFileSync(path.join(__dirname, 'lenker.js'), 'utf8');
     assert.ok(!/Mozilla|--user-agent|'-A'|"-A"|-H', 'User-Agent/i.test(src));
