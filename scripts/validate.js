@@ -244,6 +244,19 @@ if (!errors.length && Array.isArray(items)) {
   }
 }
 
+// ---- lenke-innboksen (data/lenker.json): bare advarsler, den stopper aldri planen ----
+{
+  const lf = path.join(dataDir, 'lenker.json');
+  if (fs.existsSync(lf)) {
+    let doc = null;
+    try { doc = JSON.parse(fs.readFileSync(lf, 'utf8')); } catch (e) { warn('data/lenker.json', 'er ikke gyldig JSON'); }
+    if (doc) {
+      const r = require(path.join(__dirname, '..', 'js', 'lenker.js')).check(doc);
+      r.errors.concat(r.warnings).forEach((m) => warnings.push(m));
+    }
+  }
+}
+
 // ---- rapport ----
 const shown = path.relative(process.cwd(), file).startsWith('..') ? file : path.relative(process.cwd(), file);
 const n = Array.isArray(items) ? items.length : 0;

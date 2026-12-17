@@ -1,0 +1,80 @@
+name: Lenker
+
+# Lenke-innboksen: appen skriver korte Google Maps-lenker (maps.app.goo.gl) til data/lenker.json.
+# Denne jobben åpner dem (scripts/lenker.js), legger stedene inn som idéer i data/plan.json, skriver
+# resultatet tilbake til data/lenker.json, lager ruter, klima og kalender på nytt og pusher til main.
+# Commits fra GITHUB_TOKEN starter ikke andre workflows, så «Oppdater plan» gjøres her også.
+# Ingen hemmeligheter trengs.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/lenker.json'
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Kort Google Maps-lenke (https://maps.app.goo.gl/…). Tom = behandle innboksen.'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Bare åpne lenken og skrive navn, koordinater og adresse i loggen (ingen commit)'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lenker
+  cancel-in-progress: false
+
+jobs:
+  lenker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tørrkjøring (bare logg)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run && inputs.url != ''
+        env:
+          LENKE: ${{ inputs.url }}
+        run: node scripts/lenker.js --url "$LENKE" --dry-run
+
+      - name: Behandle innboksen og pushe
+        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run || inputs.url == ''
+        env:
+          LENKE: ${{ inputs.url }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          CACHE="$RUNNER_TEMP/lenker-cache.json"
+          MSG="$RUNNER_TEMP/lenker-melding.txt"
+          for i in 1 2 3 4; do
+            # Alltid på siste main (appen og «Oppdater plan» kan ha pushet i mellomtiden)
+            git fetch origin main
+            git reset --hard origin/main
+            if [ -n "$LENKE" ]; then
+              node scripts/lenker.js --url "$LENKE" --cache "$CACHE" --msg-file "$MSG"
+            else
+              node scripts/lenker.js --cache "$CACHE" --msg-file "$MSG"
+            fi
+            if git diff --quiet -- data/plan.json data/lenker.json; then
+              echo "Ingenting å lagre."
+              exit 0
+            fi
+            node scripts/oppdater.js
+            git add data/plan.json data/lenker.json data/routes.json data/klima.json kalender.ics
+            git commit -F "$MSG"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Main ble endret samtidig. Prøver igjen ($i) …"
+            sleep $((i * 5))
+          done
+          exit 1
