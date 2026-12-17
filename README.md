@@ -67,11 +67,13 @@ Fanen **Spør** er en assistent (Claude fra Anthropic) som kjenner hele planen. 
 
 Spør dere etter noe å gjøre eller spise («kaffe i Roma Norte», «hva gjør vi i Oaxaca søndag»), svarer den i to deler: **Fra idéene deres** (det som passer i idélista, med Stines kommentar der tipset er fra henne) og **Andre forslag** (1–3 steder som ikke står i planen).
 
-**Nettsøk** (på som standard): Claude kan søke på nettet når svaret trenger ferske opplysninger, f.eks. åpningstider, hva som skjer de dagene eller nye steder. Høyst 3 søk per spørsmål. Mens den søker, står det «Søker på nettet: «…» …». Kildene vises som små lenker etter påstanden og samlet under «Kilder» nederst i svaret. Den bruker ikke Tripadvisor, Yelp eller lignende sider med masseanmeldelser (de er sperret), men ser etter Michelin, Eater, Time Out, Condé Nast Traveler, The Infatuation, Chilango, lokale matskribenter og stedenes egne sider. Finner den lite fra gode kilder, sier den det. Nettsøk slås av og på under **Mer → Nyttig → Spør Claude**.
+**Nettsøk** (på som standard): Claude kan søke på nettet når svaret trenger ferske opplysninger, f.eks. åpningstider, hva som skjer de dagene eller nye steder. Som regel 1–3 søk per spørsmål, høyst 5 (når den leter etter et sted som skal legges inn). Mens den søker, står det «Søker på nettet: «…» …». Kildene vises som små lenker etter påstanden og samlet under «Kilder» nederst i svaret. Den bruker ikke Tripadvisor, Yelp eller lignende sider med masseanmeldelser (de er sperret), men ser etter Michelin, Eater, Time Out, Condé Nast Traveler, The Infatuation, Chilango, lokale matskribenter og stedenes egne sider. Finner den lite fra gode kilder, sier den det. Nettsøk slås av og på under **Mer → Nyttig → Spør Claude**.
 
 Den kan også **foreslå endringer** i idéene og de planlagte avtalene: legge til et sted, legge en idé i tidslinjen, endre tid eller slette. Forslaget vises som et kort med det som endres, og **ingenting lagres før du trykker «Lagre»**. Sletting må bekreftes en gang til. Fly, hotell, bookinger og huskelista kan den bare lese. For å lagre trengs GitHub-nøkkelen over; uten den kan assistenten bare svare. Trenger den adressen til et nytt sted, slår appen opp i OpenStreetMap, så koordinatene er ekte.
 
-**Legg inn et sted som idé:** skriv f.eks. «Legg inn Pepe's Fish Tacos i Puerto Escondido som idé». Den havner i idélista uten dato. Du kan også lime inn en **lang Google Maps-lenke** (den starter med `google.com/maps/place/…`). Appen leser navnet og den nøyaktige plasseringen rett fra lenken, så de er alltid riktige. Har lenken bare plasseringen, spør Claude hva stedet heter. **Korte delelenker** (`maps.app.goo.gl/…`, det du får med «Kopier lenke» i Google Maps-appen) kan ikke åpnes fra appen. Da svarer appen med en gang, uten å bruke penger, og forklarer hva du kan gjøre: skrive navnet og byen, eller åpne google.com/maps i Safari, søke opp stedet og kopiere lenken fra adresselinjen.
+**Legg inn et sted som idé:** skriv f.eks. «Legg inn Pepe's Fish Tacos i Puerto Escondido som idé». Den havner i idélista uten dato. Du kan også lime inn en **lang Google Maps-lenke** (den starter med `google.com/maps/place/…`). Appen leser navnet og den nøyaktige plasseringen rett fra lenken, så de er alltid riktige. Har lenken bare plasseringen, spør Claude hva stedet heter. **Korte delelenker** (`maps.app.goo.gl/…`, det du får med «Kopier lenke» i Google Maps-appen) kan ikke åpnes direkte fra appen. Appen ber da Claude hente lenken (et lite ekstra kall, under 1 øre). Går det, brukes navnet og plasseringen som med en lang lenke. Går det ikke (Google kan stoppe slike hentinger), forklarer appen hva du kan gjøre: skrive navnet og byen, eller åpne google.com/maps i Safari, søke opp stedet og kopiere lenken fra adresselinjen.
+
+**Finner ikke stedet?** Små steder mangler ofte i OpenStreetMap. Da søker Claude på nettet etter navnet, byen og bydelen og slår opp adressen den finner. Treff i en annen by (f.eks. Puerto Vallarta når du skrev Puerto Escondido) regnes ikke. Finner den det fortsatt ikke, legges idéen inn uten kart, og den spør om bydel eller en lang lenke.
 
 ### Lag nøkkelen (Ben, på console.anthropic.com)
 
@@ -109,7 +111,7 @@ Appen viser omtrentlig pris under hvert svar og for hele økten (nede i fanen).
 - **«For mange spørsmål» / «overbelastet»:** vent litt og trykk «Prøv igjen».
 - **«Er du på nett?»:** assistenten trenger nett. Resten av appen virker uten.
 - **«Nettsøk er ikke slått på for API-kontoen»:** slå det på i Console (se punkt 7 over), eller trykk «Slå av nettsøk og prøv igjen».
-- **«Søkte på nettet … (brukte opp de tre søkene)»** o.l.: søket ga ikke svar. Claude svarer likevel med det den har.
+- **«Søkte på nettet … (brukte opp alle søkene)»** o.l.: søket ga ikke svar. Claude svarer likevel med det den har.
 
 ## Legge inn bookinger
 

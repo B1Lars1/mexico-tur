@@ -687,7 +687,9 @@
   // Adresse som i resten av planen: «Gate 12, Bydel, 06170 By»
   function osmPlace(r) {
     const a = (r && r.address) || {};
-    const street = [a.road || a.pedestrian || a.footway || a.square, a.house_number].filter(Boolean).join(' ');
+    // Treffet er selve gata (Photon: navnet er gata, «street» er tom): ta med gatenavnet
+    const road = a.road || a.pedestrian || a.footway || a.square || (r && r.category === 'highway' && r.name) || '';
+    const street = [road, a.house_number].filter(Boolean).join(' ');
     const area = a.neighbourhood || a.suburb || a.quarter || a.hamlet || '';
     const city = osmCity(r);
     const parts = [street, area && area !== city ? area : '', [a.postcode, city].filter(Boolean).join(' ')].filter(Boolean);

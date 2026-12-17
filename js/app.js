@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 38; // samme som ?v= i index.html
+  const ASSET_V = 39; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1983,18 +1983,23 @@
     }
     chat.view.push({ kind: 'note', text: `Søker etter «${q}»${near ? ` nær ${near.name}` : ''} …` });
     renderLog();
-    let list = [];
+    // Byen modellen ba om (naer): bare treff innen 40 km teller. Puerto Vallarta er ikke Puerto Escondido.
+    const city = near && want;
+    const inCity = (arr) => (city ? arr.filter((x) => x.km <= 40) : arr);
+    let list = [], far = [], photonOk = false;
     try {
       const res = await timedFetch(C.photonUrl(q, near, 10), 8000);
-      if (res.ok) list = C.photonResults(await res.json(), near);
+      if (res.ok) { const all = C.photonResults(await res.json(), near); list = inCity(all); far = all; photonOk = true; }
     } catch (e) { /* prøv Nominatim */ }
     if (!list.length) {
-      try { list = await searchPlaces(q, near); } catch (e) {
-        return { text: navigator.onLine === false ? 'Telefonen er uten nett, så søket virket ikke.' : 'Søket virket ikke akkurat nå.', error: true };
+      try { const all = await searchPlaces(q, near); list = inCity(all); far = far.concat(all); } catch (e) {
+        if (!photonOk) return { text: navigator.onLine === false ? 'Telefonen er uten nett, så søket virket ikke.' : 'Søket virket ikke akkurat nå.', error: true };
       }
     }
-    const infos = list.slice(0, 5).map((x) => ({ ...C.ideaFromOsm(x.r), km: near ? x.km : null }));
-    const r = AG.placeResults(infos, chat.placeNo);
+    const info = (x) => ({ ...C.ideaFromOsm(x.r), km: near ? x.km : null });
+    const infos = list.slice(0, 5).map(info);
+    const inPlan = C.planMatches((state.plan && state.plan.items) || [], q, 3);
+    const r = AG.placeResults(infos, chat.placeNo, { inPlan, near: near ? near.name : '', far: city ? far.map(info) : [] });
     chat.placeNo += infos.length;
     r.places.forEach(([id, info]) => chat.places.set(id, info));
     return { text: r.text };
@@ -2046,6 +2051,26 @@
     renderLog();
     return { text, notes };
   }
+  // Korte Google Maps-lenker: reservevalg via Claude (web_fetch). Feiler det, brukes den faste beskjeden.
+  async function resolveShort(links, key, ctl) {
+    let cost = 0;
+    const out = [];
+    for (const l of links) {
+      if (!l.short || ctl.signal.aborted) { out.push(l); continue; }
+      const note = { kind: 'note', icon: 'map', text: 'Prøver å åpne den korte Google Maps-lenken …' };
+      chat.view.push(note);
+      renderLog();
+      let got = null;
+      try {
+        const res = await AG.ask(key, AG.buildResolveRequest(l.url), { signal: ctl.signal });
+        cost += AG.costUSD(res.usage, 'rask');
+        got = AG.resolvedFromFetch(res, l.url);
+      } catch (e) { got = null; /* alle feil gir den faste beskjeden */ }
+      note.text = got ? 'Åpnet den korte lenken.' : 'Den korte lenken kunne ikke åpnes.';
+      out.push(got || l);
+    }
+    return { links: out, cost };
+  }
   function toolPropose(input) {
     const p = AG.buildProposal(input, state.plan, chat.places);
     if (p.error) return { text: p.error, error: true };
@@ -2072,24 +2097,31 @@
     chat.last = q;
     const prevMsgs = chat.msgs;
     const viewBefore = chat.view.length;
-    const links = AG.mapsLinks(q);
-    // Bare korte Google Maps-lenker: de kan ikke åpnes herfra. Fast svar, uten å kalle Claude (gratis).
-    if (AG.shortOnly(links)) {
-      chat.view.forEach((v) => { if (v.retry) v.retry = false; });
-      chat.view.push({ kind: 'user', text: q }, { kind: 'bot', text: AG.SHORT_LINK_MSG });
-      renderLog();
-      return;
-    }
+    let links = AG.mapsLinks(q);
     chat.view.forEach((v) => { if (v.retry) v.retry = false; });
     chat.view.push({ kind: 'user', text: q });
     chat.busy = true;
     chat.ctl = new AbortController();
     renderLog();
-    // Google Maps-lenker leses av appen (navn og koordinater), så modellen får det som står i dem
     const ctl = chat.ctl;
-    const lk = links.length ? await readLinks(q, links, ctl) : { text: q, notes: [] };
+    // Korte lenker: prøv å åpne dem via Claude (web_fetch). Går ikke det, og det bare er korte lenker: fast svar.
+    let fetchCost = 0;
+    if (links.some((l) => l.short)) {
+      const r = await resolveShort(links, key, ctl);
+      links = r.links;
+      fetchCost = r.cost;
+    }
+    if (!ctl.signal.aborted && AG.shortOnly(links)) {
+      chat.view.push({ kind: 'bot', text: AG.SHORT_LINK_MSG, ...(fetchCost ? { cost: fetchCost } : {}) });
+      Object.assign(chat, { busy: false, ctl: null, cost: chat.cost + fetchCost });
+      renderLog();
+      return;
+    }
+    // Google Maps-lenker leses av appen (navn og koordinater), så modellen får det som står i dem
+    const lk = links.length && !ctl.signal.aborted ? await readLinks(q, links, ctl) : { text: q, notes: [] };
     if (ctl.signal.aborted) {
       if (chat.ctl !== ctl) return; // ny samtale startet mens lenken ble lest
+      chat.cost += fetchCost;
       Object.assign(chat, { busy: false, ctl: null, failedAt: viewBefore });
       chat.view.push({ kind: 'note', icon: 'stop', text: 'Stoppet.' });
       renderLog();
@@ -2104,7 +2136,7 @@
       : [...chat.msgs, { role: 'user', content }];
     const web = AG.getWeb();
     chat.msgs = AG.prepareHistory(msgs, undefined, !web);
-    let cost = 0, answered = false, searches = 0, pauses = 0;
+    let cost = fetchCost, answered = false, searches = 0, pauses = 0;
     const model = AG.getModel();
     // Nettsøk: én rolig statuslinje per søk, oppdatert med søkeordene når de er klare
     let searchNote = null;

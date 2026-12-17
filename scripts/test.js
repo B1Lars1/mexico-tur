@@ -328,7 +328,7 @@ const tests = {
     assert.ok(ag.shortOnly(ag.mapsLinks('https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic')));
     assert.ok(!ag.shortOnly(ag.mapsLinks(`https://maps.app.goo.gl/x ${bello}`)));
     assert.ok(!ag.shortOnly([]));
-    assert.match(ag.SHORT_LINK_MSG, /kort Google Maps-lenke.*kan ikke åpnes herfra/);
+    assert.match(ag.SHORT_LINK_MSG, /kort Google Maps-lenke.*kunne ikke åpnes herfra/);
     assert.match(ag.SHORT_LINK_MSG, /google\.com\/maps\/place/);
     // Beskjeden til modellen
     l = ag.mapsLinks(bello)[0];
@@ -360,6 +360,42 @@ const tests = {
     assert.strictEqual(ag.guessType("Pepe's Fish Tacos"), 'restaurant');
     assert.strictEqual(ag.guessType('Café Nin'), 'kafe');
     assert.strictEqual(ag.guessType('Mezcalería In Situ'), 'bar');
+  },
+  'Spør: korte lenker via web_fetch (reservevalg) og stedssøk i riktig by': () => {
+    const fk = require(path.join(__dirname, 'fake-claude.js'));
+    const short = 'https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic';
+    const req = ag.buildResolveRequest(short);
+    assert.deepStrictEqual([req.model, req.tools.length, req.tools[0].type, req.tools[0].name], ['claude-haiku-5-5', 1, 'web_fetch_20250910', 'web_fetch']);
+    assert.deepStrictEqual(req.tools[0].allowed_domains, ['goo.gl', 'google.com', 'google.com.mx']);
+    assert.ok(!req.stream && req.max_tokens <= 400 && req.messages[0].content.includes(short));
+    let l = ag.resolvedFromFetch(fk.FETCH_OK, short);
+    assert.deepStrictEqual([l.name, l.lat, l.lng, l.mexico, l.short, l.url], ['Bello Puerto (Cocina De Mar)', 15.8622917, -97.0708218, true, false, short]);
+    l = ag.resolvedFromFetch(fk.FETCH_META, short);
+    assert.deepStrictEqual([l.name, l.lat, l.lng], ['Glou Glou', 15.8304659, -97.0419811]);
+    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_CONSENT, short), null);
+    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_ERROR, short), null);
+    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_INVENTED, short), null, 'modellens tekst brukes aldri');
+    assert.strictEqual(ag.resolvedFromFetch({ content: [] }, short), null);
+    assert.strictEqual(ag.resolvedFromFetch(null, short), null);
+    assert.strictEqual(ag.titleName('Google Maps'), '');
+    assert.strictEqual(ag.titleName('Café Nin - Google Maps'), 'Café Nin');
+    // Den løste lenken går videre som en vanlig lenke
+    const note = ag.linkNote(ag.resolvedFromFetch(fk.FETCH_OK, short), 'gm1', {});
+    assert.match(note, /sted_id gm1.*Bello Puerto/);
+    // sok_sted: treff i planen, og «feil by» sies tydelig
+    const pe = plan.items.find((it) => /Pepe/i.test(it.title));
+    let r = ag.placeResults([], 1, { inPlan: pe ? [pe] : [], near: 'Puerto Escondido', far: [{ title: "Pepe's Tacos", place: 'Puerto Vallarta, Jalisco', km: 812.4 }] });
+    assert.match(r.text, /Ingen treff i eller nær Puerto Escondido.*Pepe's Tacos.*Puerto Vallarta.*812 km.*feil sted|Ingen treff i eller nær Puerto Escondido.*feil sted.*Puerto Vallarta/s);
+    assert.match(r.text, /address/);
+    if (pe) assert.match(r.text, /Står allerede i planen/);
+    r = ag.placeResults([], 1, { near: 'Oaxaca' });
+    assert.match(r.text, /Ingen treff nær Oaxaca.*bydel address/);
+    // Reglene: bydeler, riktig by, adresse via sok_sted, spør til slutt
+    assert.match(ag.RULES, /Zicatela.*Jalatlaco.*Roma Norte/s);
+    assert.match(ag.RULES, /ikke f\.eks\. Puerto Vallarta/);
+    assert.match(ag.RULES, /sok_sted med adressen/);
+    assert.match(ag.RULES, /spør om bydel eller en lang Google Maps-lenke/);
+    assert.ok(ag.RULES.length < 8000, `RULES er ${ag.RULES.length} tegn`);
   },
   'Spør: historikk, forespørsel, kostnad og feil': async () => {
     const u = (t) => ({ role: 'user', content: [{ type: 'text', text: t }] });
@@ -420,11 +456,11 @@ const tests = {
     const fk = require(path.join(__dirname, 'fake-claude.js'));
     const key = 'sk-ant-api03-' + 'x'.repeat(40);
     const u = (t) => ({ role: 'user', content: [{ type: 'text', text: t }] });
-    // Forespørselen: nettsøket sist, bare blocked_domains, Mexico som sted, maks 3 søk, strømmet
+    // Forespørselen: nettsøket sist, bare blocked_domains, Mexico som sted, maks 5 søk, strømmet
     const req = ag.buildRequest({ model: 'rask', plan, messages: [u('kaffe i Roma Norte?')], web: true });
     const w = req.tools[req.tools.length - 1];
     assert.strictEqual(req.stream, true);
-    assert.deepStrictEqual([w.type, w.name, w.max_uses], ['web_search_20250305', 'web_search', 3]);
+    assert.deepStrictEqual([w.type, w.name, w.max_uses], ['web_search_20250305', 'web_search', 5]);
     assert.ok(!('allowed_domains' in w) && w.blocked_domains.includes('tripadvisor.com') && w.blocked_domains.includes('tripadvisor.com.mx') && w.blocked_domains.includes('yelp.com'));
     assert.ok(w.blocked_domains.every((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d) && !d.includes('*')), 'ingen jokertegn eller skjema');
     assert.strictEqual(new Set(w.blocked_domains).size, w.blocked_domains.length);
@@ -478,7 +514,7 @@ const tests = {
     assert.deepStrictEqual(ap.sources[0], { n: 1, url: fk.CIT_EATER.url, title: fk.CIT_EATER.title, host: 'eater.com' });
     assert.deepStrictEqual(ap.parts.map((x) => x.src), [[], [1], []]);
     assert.deepStrictEqual(ag.answerParts({ content: [{ type: 'text', text: 'a', citations: [fk.CIT_EATER, { ...fk.CIT_EATER, url: 'javascript:alert(1)' }] }, { type: 'text', text: 'b', citations: [fk.CIT_EATER] }] }).sources.length, 1);
-    assert.deepStrictEqual(ag.searchErrors(fk.MAX_USES_ANSWER), ['brukte opp de tre søkene']);
+    assert.deepStrictEqual(ag.searchErrors(fk.MAX_USES_ANSWER), ['brukte opp alle søkene']);
     assert.deepStrictEqual(ag.searchErrors(fk.SEARCH_ANSWER), []);
     assert.deepStrictEqual(ag.pendingServerTools(fk.MIXED_ANSWER).map((b) => b.id), ['srvtoolu_01Mixed']);
     assert.deepStrictEqual(ag.pendingServerTools(fk.SEARCH_ANSWER), []);
