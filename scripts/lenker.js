@@ -185,12 +185,12 @@ async function refPoint(address, by, opts) {
   const withPc = parts.find((x) => /^\d{5}\s+\S/.test(x));
   const locality = withPc ? withPc.replace(/^\d{5}\s+/, '') : '';
   const pc = withPc ? withPc.slice(0, 5) : '';
-  // Fra det sikreste: byen brukeren skrev, så stedet med postnummer (+ delstaten), så postnummeret
+  // Fra adressen Google ga (stedet med postnummer + delstaten, så postnummeret), til slutt byen brukeren skrev
   const tries = [];
-  if (by) tries.push({ q: String(by) });
   if (locality) { if (state) tries.push({ q: `${locality}, ${state}` }); tries.push({ q: locality }); }
   if (pc) tries.push({ postalcode: pc });
   if (!locality && parts.length >= 3) tries.push({ q: parts.slice(-2).map((x) => STATES[x.toLowerCase()] || x).join(', ') });
+  if (by) tries.push({ q: String(by) });
   for (const t of tries) {
     const hits = await nominatim(`/search?${new URLSearchParams({ format: 'jsonv2', ...t, countrycodes: 'mx', limit: '1' })}`, opts);
     const h = Array.isArray(hits) && hits[0];

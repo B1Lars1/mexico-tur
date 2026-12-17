@@ -1165,7 +1165,7 @@
     const shortUrl = (q.match(/https?:\/\/\S+/) || [])[0];
     if (shortUrl && LK.isShort(shortUrl)) {
       box.innerHTML = '<p class="hint">Sender lenken …</p>';
-      const entry = await submitLink(shortUrl, { kategori: '', by: near ? near.name : '' }, false);
+      const entry = await submitLink(shortUrl, { kategori: '', by: '' }, false); // «Nær» er bare et forvalg, ikke byen til stedet
       box.innerHTML = entry
         ? `<p class="link-sent">${ico('map')}<span><strong>Henter stedet fra lenken.</strong> Det dukker opp i idélista om ca. 1–2 minutter. Du kan lukke dette.</span></p>`
         : '<p class="hint error">Fikk ikke sendt lenken. Prøv igjen, eller skriv navnet på stedet.</p>';
