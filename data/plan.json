@@ -1481,6 +1481,23 @@
       "url": "https://www.bellopuerto.com/en/",
       "cost": "",
       "note": "Sjømat (cocina de mar) ved bukta i Rinconada. Ifølge én kilde kun kontanter, og åpningstidene varierer, så sjekk før dere drar."
+    },
+    {
+      "id": "ide-la-once-mil",
+      "type": "restaurant",
+      "status": "ide",
+      "title": "La Once Mil",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Calle Orizaba, Roma Norte, 06700 Ciudad de México",
+      "lat": 19.41997,
+      "lng": -99.16027,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Gatekjøkken. Åpent: 11:00–23:30.\nEneste taqueria med Michelin-stjerne i verden"
     }
   ]
 }
