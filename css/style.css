@@ -560,6 +560,9 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm); }
 .msg.err { align-self: flex-start; background: var(--danger-bg); color: var(--danger); border-bottom-left-radius: 6px; }
 .msg-cost { margin-top: 6px !important; font-size: .74rem; color: var(--faint); }
+.msg-btn { margin-top: 6px !important; }
+.link-sent { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; font-size: .92rem; line-height: 1.4; }
+.link-sent .ico { flex: none; margin-top: 2px; color: var(--accent); }
 .msg-note { align-self: flex-start; margin: 0; display: flex; gap: 6px; align-items: center; font-size: .82rem; color: var(--muted); }
 .msg-note .ico { color: var(--faint); }
 /* Kilder fra nettsøket: liten lenke etter påstanden, og hele lista under svaret */

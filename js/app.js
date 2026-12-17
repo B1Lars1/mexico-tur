@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 39; // samme som ?v= i index.html
+  const ASSET_V = 40; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -1161,6 +1161,16 @@
     const photonHits = sg.q === suggestKey(q, nearIdx) ? sg.photon : [];
     closeSuggest(true);
     if (q.length < 2) { box.innerHTML = '<p class="hint">Skriv minst to bokstaver.</p>'; return; }
+    // Kort Google Maps-lenke: send den til lenke-innboksen (GitHub Action henter stedet)
+    const shortUrl = (q.match(/https?:\/\/\S+/) || [])[0];
+    if (shortUrl && LK.isShort(shortUrl)) {
+      box.innerHTML = '<p class="hint">Sender lenken …</p>';
+      const entry = await submitLink(shortUrl, { kategori: '', by: near ? near.name : '' }, false);
+      box.innerHTML = entry
+        ? `<p class="link-sent">${ico('map')}<span><strong>Henter stedet fra lenken.</strong> Det dukker opp i idélista om ca. 1–2 minutter. Du kan lukke dette.</span></p>`
+        : '<p class="hint error">Fikk ikke sendt lenken. Prøv igjen, eller skriv navnet på stedet.</p>';
+      return;
+    }
     box.innerHTML = '<p class="hint">Søker …</p>';
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
@@ -1903,11 +1913,12 @@
       if (v.kind === 'bot') {
         const src = v.sources && v.sources.length ? `<details class="msg-src"><summary>Kilder (${v.sources.length})</summary><ol>${v.sources.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener noreferrer">${esc(so.title)}</a> <span>${esc(so.host)}</span></li>`).join('')}</ol></details>` : '';
         const meta = [v.cost != null ? `ca. ${esc(AG.fmtCost(v.cost, usdNok()))}` : '', v.searches ? `${v.searches} nettsøk` : ''].filter(Boolean).join(' · ');
-        return `<div class="msg bot">${mdLite(v.text, v.sources)}${src}${meta ? `<p class="msg-cost">${meta}</p>` : ''}</div>`;
+        const btn = v.btn ? `<p class="msg-btn"><button type="button" class="link-btn inline" data-tab-target="${esc(v.btn.tab)}">${esc(v.btn.label)}</button></p>` : '';
+        return `<div class="msg bot">${mdLite(v.text, v.sources)}${btn}${src}${meta ? `<p class="msg-cost">${meta}</p>` : ''}</div>`;
       }
       if (v.kind === 'note') return `<p class="msg-note">${ico(v.icon || 'search')}<span>${esc(v.text)}</span></p>`;
       if (v.kind === 'prop') return propHtml(v.id);
-      if (v.kind === 'error') return `<div class="msg err" role="alert"><p>${esc(v.text)}</p>${v.webOff && AG.getWeb() ? `<button type="button" class="link-btn inline" data-web-off>Slå av nettsøk og prøv igjen</button>` : v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
+      if (v.kind === 'error') return `<div class="msg err" role="alert">${esc(v.text).split(/\n{2,}/).map((t) => `<p>${t.replace(/\n/g, '<br>')}</p>`).join('')}${v.webOff && AG.getWeb() ? `<button type="button" class="link-btn inline" data-web-off>Slå av nettsøk og prøv igjen</button>` : v.retry ? `<button type="button" class="link-btn inline" data-chat-retry>Prøv igjen</button>` : ''}</div>`;
       return '';
     }).join('') + (chat.busy ? `<div class="msg bot typing" aria-label="Claude skriver"><span></span><span></span><span></span></div>` : '');
   }
@@ -2036,6 +2047,11 @@
     const notes = [];
     for (const link of links) {
       let info = null, id = '';
+      if (link.short && link.inbox) {
+        text = text.split(link.url).join('[Kort Google Maps-lenke: hentes av appen]');
+        notes.push(AG.linkNote(link, '', null));
+        continue;
+      }
       if (!link.short && link.lat != null && link.mexico) {
         id = `gm${chat.linkNo++}`;
         info = await linkInfo(link);
@@ -2051,25 +2067,80 @@
     renderLog();
     return { text, notes };
   }
-  // Korte Google Maps-lenker: reservevalg via Claude (web_fetch). Feiler det, brukes den faste beskjeden.
-  async function resolveShort(links, key, ctl) {
-    let cost = 0;
-    const out = [];
-    for (const l of links) {
-      if (!l.short || ctl.signal.aborted) { out.push(l); continue; }
-      const note = { kind: 'note', icon: 'map', text: 'Prøver å åpne den korte Google Maps-lenken …' };
-      chat.view.push(note);
+  // ---------- Lenke-innboksen: korte Google Maps-lenker (maps.app.goo.gl) ----------
+  // Nettleseren kan ikke følge omdirigeringen (CORS). Appen skriver lenken til data/lenker.json på main
+  // (samme lagring som idéene, med 409-håndtering), og GitHub Action «Lenker» åpner den og legger stedet
+  // inn som idé. Appen spør GitHub hvert 12. sekund (i inntil ca. 3,5 minutter) om oppføringen er ferdig.
+  // Spørringen stopper når appen er i bakgrunnen eller man er på en annen fane enn Spør og Idéer,
+  // og fortsetter når man kommer tilbake. Ingen kall til Claude og ingen kostnad.
+  const LK = window.TripLenker;
+  const POLL_FIRST = 25000, POLL_EVERY = 12000, POLL_MAX = 210000;
+  const linkJobs = new Map(); // id → { id, note, chat, started }
+  let pollTimer = 0, polling = false;
+  const pollWanted = () => linkJobs.size > 0 && !document.hidden && (state.tab === 'sporsmal' || state.tab === 'ideer');
+  function schedulePoll(ms) {
+    clearTimeout(pollTimer);
+    pollTimer = linkJobs.size ? setTimeout(pollLinks, ms) : 0;
+  }
+  function resumePoll() {
+    if (linkJobs.size && !pollTimer && !polling && pollWanted()) schedulePoll(800);
+  }
+  async function sendToInbox(url, hint) {
+    const nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    let entry = null;
+    await GH.save(GH.getToken(), (doc) => { const r = LK.add(doc, { url, ...hint }, nowIso); entry = r.entry; return r.doc; },
+      `Lenke: hent sted fra ${LK.clean(url).replace(/^https:\/\//, '')}\n\nLagret fra appen.`, { path: LK.PATH });
+    return entry;
+  }
+  // Sender én kort lenke. inChat: vis status og svar i Spør (ellers som melding nederst på skjermen).
+  async function submitLink(url, hint, inChat) {
+    const note = { kind: 'note', icon: 'map', text: 'Sender lenken …' };
+    if (inChat) { chat.view.push(note); renderLog(); }
+    try {
+      const entry = await sendToInbox(url, hint);
+      note.text = 'Henter stedet fra lenken … (tar ca. 1–2 minutter)';
+      linkJobs.set(entry.id, { id: entry.id, note: inChat ? note : null, chat: inChat, started: Date.now() });
+      schedulePoll(POLL_FIRST);
+      return entry;
+    } catch (e) {
+      note.text = 'Fikk ikke sendt lenken.';
+      if (inChat) chat.view.push({ kind: 'error', text: `Fikk ikke sendt lenken: ${(e && e.message) || 'ukjent feil'}` });
+      else toast(`<span><strong>Fikk ikke sendt lenken.</strong> ${esc((e && e.message) || '')}</span>`, 'error', 9000);
+      return null;
+    } finally { if (inChat) renderLog(); }
+  }
+  function linkDone(job, e) {
+    const r = e ? LK.resultText(e) : { ok: false, text: 'Det tar lengre tid enn vanlig å hente stedet fra lenken. Det dukker opp under Idéer når det er klart. Ser du det ikke om noen minutter, skriv navnet på stedet og byen i stedet.' };
+    if (job.note) job.note.text = !e ? 'Venter fortsatt på lenken …' : e.status === 'ferdig' ? 'Hentet stedet fra lenken.' : 'Fikk ikke hentet stedet fra lenken.';
+    if (e && e.status === 'ferdig') chat.events.push(`Appen la inn «${e.navn}» fra en Google Maps-lenke som idé${e.fantes ? ' (fantes fra før)' : ''} [id ${e.ide}].`);
+    if (job.chat) {
+      chat.view.push(e && e.status === 'feil' ? { kind: 'error', text: r.text } : { kind: 'bot', text: r.text, btn: r.ok ? { tab: 'ideer', label: 'Vis idéene' } : null });
       renderLog();
-      let got = null;
-      try {
-        const res = await AG.ask(key, AG.buildResolveRequest(l.url), { signal: ctl.signal });
-        cost += AG.costUSD(res.usage, 'rask');
-        got = AG.resolvedFromFetch(res, l.url);
-      } catch (e) { got = null; /* alle feil gir den faste beskjeden */ }
-      note.text = got ? 'Åpnet den korte lenken.' : 'Den korte lenken kunne ikke åpnes.';
-      out.push(got || l);
-    }
-    return { links: out, cost };
+    } else if (r.ok) toast(`${ico('check')}<span><strong>${esc(r.text)}</strong></span>`, 'ok', 9000);
+    else toast(`<span><strong>Fikk ikke lagt inn stedet fra lenken.</strong> ${esc(e ? e.melding || '' : 'Det tar lengre tid enn vanlig.')} Skriv heller navnet og byen.</span>`, 'error', 12000);
+  }
+  async function pollLinks() {
+    pollTimer = 0;
+    if (!linkJobs.size || polling || !pollWanted()) return; // fortsetter i resumePoll
+    const token = GH.getToken();
+    if (!token) { linkJobs.clear(); return; }
+    polling = true;
+    try {
+      const r = await GH.load(token, { path: LK.PATH });
+      const done = [];
+      for (const job of linkJobs.values()) {
+        const e = LK.find(r.plan, job.id);
+        if (e && e.status !== 'ny') done.push([job, e]);
+        else if (Date.now() - job.started > POLL_MAX) done.push([job, null]);
+      }
+      // Planen hentes rett fra GitHub (Pages kan bruke minutter på å vise den nye idéen)
+      if (done.some(([, e]) => e && e.status === 'ferdig')) {
+        const pr = await GH.load(token);
+        if (pr && pr.plan && Array.isArray(pr.plan.items)) { store.set(KEY.saved, { at: Date.now(), plan: pr.plan }); applyPlan(pr.plan); }
+      }
+      done.forEach(([job, e]) => { linkJobs.delete(job.id); linkDone(job, e); });
+    } catch (e) { /* nettet eller GitHub: prøv igjen neste runde */ } finally { polling = false; }
+    if (linkJobs.size) schedulePoll(POLL_EVERY);
   }
   function toolPropose(input) {
     const p = AG.buildProposal(input, state.plan, chat.places);
@@ -2104,16 +2175,25 @@
     chat.ctl = new AbortController();
     renderLog();
     const ctl = chat.ctl;
-    // Korte lenker: prøv å åpne dem via Claude (web_fetch). Går ikke det, og det bare er korte lenker: fast svar.
-    let fetchCost = 0;
-    if (links.some((l) => l.short)) {
-      const r = await resolveShort(links, key, ctl);
-      links = r.links;
-      fetchCost = r.cost;
-    }
-    if (!ctl.signal.aborted && AG.shortOnly(links)) {
-      chat.view.push({ kind: 'bot', text: AG.SHORT_LINK_MSG, ...(fetchCost ? { cost: fetchCost } : {}) });
-      Object.assign(chat, { busy: false, ctl: null, cost: chat.cost + fetchCost });
+    // Korte lenker: til lenke-innboksen (GitHub Action åpner dem). Uten GitHub-nøkkel: fast svar.
+    // Er det bare korte lenker i meldingen, kalles ikke Claude.
+    const shorts = links.filter((l) => l.short);
+    if (shorts.length && canEdit()) {
+      const hint = LK.hints(q, tripCities());
+      const seen = new Set();
+      for (const l of shorts) {
+        const u = LK.clean(l.url);
+        l.inbox = true;
+        if (u && !seen.has(u)) { seen.add(u); await submitLink(l.url, hint, true); }
+      }
+      if (links.every((l) => l.short)) {
+        Object.assign(chat, { busy: false, ctl: null });
+        renderLog();
+        return;
+      }
+    } else if (AG.shortOnly(links)) {
+      chat.view.push({ kind: 'bot', text: AG.SHORT_LINK_MSG });
+      Object.assign(chat, { busy: false, ctl: null });
       renderLog();
       return;
     }
@@ -2121,7 +2201,6 @@
     const lk = links.length && !ctl.signal.aborted ? await readLinks(q, links, ctl) : { text: q, notes: [] };
     if (ctl.signal.aborted) {
       if (chat.ctl !== ctl) return; // ny samtale startet mens lenken ble lest
-      chat.cost += fetchCost;
       Object.assign(chat, { busy: false, ctl: null, failedAt: viewBefore });
       chat.view.push({ kind: 'note', icon: 'stop', text: 'Stoppet.' });
       renderLog();
@@ -2136,7 +2215,7 @@
       : [...chat.msgs, { role: 'user', content }];
     const web = AG.getWeb();
     chat.msgs = AG.prepareHistory(msgs, undefined, !web);
-    let cost = fetchCost, answered = false, searches = 0, pauses = 0;
+    let cost = 0, answered = false, searches = 0, pauses = 0;
     const model = AG.getModel();
     // Nettsøk: én rolig statuslinje per søk, oppdatert med søkeordene når de er klare
     let searchNote = null;
@@ -2314,6 +2393,7 @@
     if (tab === 'budsjett') renderBudget();
     if (tab === 'nyttig') renderUseful();
     if (tab === 'sporsmal') renderChat();
+    resumePoll();
     if (!(opt && opt.noHash)) history.replaceState(null, '', tab === 'plan' ? location.pathname + location.search : `#${tab}`);
     if (changed && !(opt && opt.keepScroll)) scrollToY((mapTab && scrollPos[tab]) || 0);
     if (window.TripVP) window.TripVP.measure();
@@ -2563,7 +2643,7 @@
       else setTab(h || 'plan', { noHash: true });
     });
     setInterval(() => { renderBigClocks(); renderNow(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); resumePoll(); } });
   }
   function updateBadges() {
     const n = state.model.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it))).length;

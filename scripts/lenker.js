@@ -131,19 +131,41 @@ async function osmInfo(link, opts) {
 }
 
 // ---------- Fra lenke til idé ----------
+// «Av. Oaxaca, Linda Vista, 70934 Brisas de Zicatela, Oax.» → «Brisas de Zicatela»
+// Byen på turen: den samme som hotellet nærmest (innen 40 km), som i idélista i appen
+function tripCity(plan, pos) {
+  let best = null, bestKm = 40;
+  ((plan && plan.items) || []).forEach((h) => {
+    if (!h || h.type !== 'hotell' || typeof h.lat !== 'number') return;
+    const k = C.km(pos, h);
+    if (k <= bestKm) { best = h; bestKm = k; }
+  });
+  if (!best) return '';
+  const s = best.place || '';
+  if (/Ciudad de México|CDMX|Mexico by/i.test(s)) return 'Mexico by';
+  if (/Puerto Escondido/i.test(s)) return 'Puerto Escondido';
+  if (/Oaxaca/i.test(s)) return 'Oaxaca';
+  const parts = s.split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1].replace(/^\d{4,5}\s*/, '') : '';
+}
+function cityFromAddress(a) {
+  const parts = String(a || '').split(/\s*,\s*/).filter(Boolean);
+  const pc = parts.find((x) => /^\d{5}\s+\S/.test(x));
+  return pc ? pc.replace(/^\d{5}\s+/, '') : '';
+}
 // Gir { item } (ny idé), { existing } (finnes fra før) eller { error }
 function findDuplicate(plan, name, pos) {
   return ((plan && plan.items) || []).find((it) => it && typeof it.lat === 'number' && typeof it.lng === 'number'
     && C.km(pos, it) <= DUP_KM && sameName(it.title, name)) || null;
 }
-function buildItem(plan, link, osm, entry) {
+function buildItem(plan, link, osm, entry, gAddress) {
   const m = osm.match ? C.ideaFromOsm(osm.match) : null;
   const name = link.name || '';
   const type = (L.TYPES.includes(entry.kategori) && entry.kategori)
     || (m && m.type !== 'annet' && m.type) || AG.guessType(name) || (m && m.type) || 'annet';
-  const place = (m && m.place) || (osm.addr ? C.osmPlace(osm.addr) : '');
-  const city = String(entry.by || '').trim() || (m && m.city) || (osm.addr ? C.osmCity(osm.addr) : '');
-  const base = { id: C.newId(name, plan), type, title: name, place, lat: link.lat, lng: link.lng, url: (m && m.url) || '', note: (m && m.note) || '' };
+  const place = String(gAddress || '').slice(0, 200) || (m && m.place) || (osm.addr ? C.osmPlace(osm.addr) : '');
+  const city = String(entry.by || '').trim() || tripCity(plan, link) || (m && m.city) || (osm.addr ? C.osmCity(osm.addr) : '') || cityFromAddress(gAddress);
+  const base = { id: C.newId(name, plan), type, title: name, place, lat: link.lat, lng: link.lng, url: (m && m.url) || '', note: [(m && m.note) || '', 'Lagt inn fra en Google Maps-lenke.'].filter(Boolean).join('\n') };
   // Er noe i OSM-dataene ugyldig i appen (f.eks. et nummer som ligner et telefonnummer), tas det bort
   for (const drop of [[], ['note'], ['note', 'url'], ['note', 'url', 'place']]) {
     const f = { ...base };
@@ -154,6 +176,53 @@ function buildItem(plan, link, osm, entry) {
   return { error: `Idéen besto ikke sjekken: ${C.checkAppItem(C.makeAppItem(base), plan).join(' ')}` };
 }
 
+// Et punkt i nærheten av adressen (bydel/by), så den korte Plus Coden kan regnes om. Prøver fra det mest
+// lokale (bydel og postnummer) til det minste (byen brukeren skrev). Gir { lat, lng, q } eller null.
+async function refPoint(address, by, opts) {
+  const parts = String(address || '').split(/\s*,\s*/).filter(Boolean);
+  const STATES = { 'oax.': 'Oaxaca', 'q.r.': 'Quintana Roo', 'q. roo': 'Quintana Roo', 'cdmx': 'Ciudad de México', 'chis.': 'Chiapas', 'yuc.': 'Yucatán', 'gro.': 'Guerrero', 'jal.': 'Jalisco', 'pue.': 'Puebla', 'ver.': 'Veracruz' };
+  const state = parts.length >= 2 ? (STATES[parts[parts.length - 1].toLowerCase()] || parts[parts.length - 1]) : '';
+  const withPc = parts.find((x) => /^\d{5}\s+\S/.test(x));
+  const locality = withPc ? withPc.replace(/^\d{5}\s+/, '') : '';
+  const pc = withPc ? withPc.slice(0, 5) : '';
+  // Fra det sikreste: byen brukeren skrev, så stedet med postnummer (+ delstaten), så postnummeret
+  const tries = [];
+  if (by) tries.push({ q: String(by) });
+  if (locality) { if (state) tries.push({ q: `${locality}, ${state}` }); tries.push({ q: locality }); }
+  if (pc) tries.push({ postalcode: pc });
+  if (!locality && parts.length >= 3) tries.push({ q: parts.slice(-2).map((x) => STATES[x.toLowerCase()] || x).join(', ') });
+  for (const t of tries) {
+    const hits = await nominatim(`/search?${new URLSearchParams({ format: 'jsonv2', ...t, countrycodes: 'mx', limit: '1' })}`, opts);
+    const h = Array.isArray(hits) && hits[0];
+    if (h && C.inMexico({ lat: +h.lat, lng: +h.lon })) return { lat: +h.lat, lng: +h.lon, q: t.q || t.postalcode };
+  }
+  return null;
+}
+
+// Navn, adresse og punkt fra den lange adressen Google ga tilbake.
+// Gir { name, address, lat, lng, how } (lat null hvis punktet ikke ble funnet).
+async function placeFromUrl(final, entry, opts) {
+  const l = AG.parseMapsUrl(final) || {};
+  let q = '';
+  try { const u = new URL(final); q = u.searchParams.get('q') || u.searchParams.get('query') || ''; } catch (e) { /* */ }
+  const qc = q && l.lat == null ? L.parseQuery(q) : null;
+  let name = l.name || '', address = '';
+  if (qc && (qc.plus || qc.address)) { name = qc.name; address = qc.address; }
+  let pos = l.lat != null ? { lat: l.lat, lng: l.lng } : null;
+  let how = pos ? (l.center ? 'kartsenteret i lenken' : 'koordinatene i lenken') : '';
+  if (!pos && qc && qc.plus) {
+    const ref = await refPoint(address, entry && entry.by, opts);
+    const p = ref ? L.olcRecover(qc.plus, ref) : null;
+    if (p && C.km(p, ref) <= 40) { pos = p; how = `Plus Code ${qc.plus} (nær «${ref.q}»)`; }
+  }
+  if (!pos && name && address) {
+    const hits = await nominatim(`/search?${new URLSearchParams({ format: 'jsonv2', q: `${name}, ${address}`, countrycodes: 'mx', limit: '3' })}`, opts);
+    const h = Array.isArray(hits) && hits.find((r) => sameName(C.osmName(r), name));
+    if (h) { pos = { lat: +h.lat, lng: +h.lon }; how = 'OpenStreetMap (navn og adresse)'; }
+  }
+  return { name, address, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null, how };
+}
+
 // Én oppføring: åpne lenken, finn stedet og legg det inn. Gir { plan, result } (result går inn i lenker.json).
 async function processEntry(plan, entry, opts) {
   const o = opts || {};
@@ -161,18 +230,20 @@ async function processEntry(plan, entry, opts) {
   let res = cache[entry.url];
   if (!res || res.error) { res = resolveUrl(entry.url, o); if (!res.error) cache[entry.url] = { final: res.final }; }
   if (res.error) return { plan, result: { status: 'feil', melding: res.error }, log: res };
-  const link = AG.parseMapsUrl(res.final);
-  if (!link || (!link.name && link.lat == null)) return { plan, result: { status: 'feil', melding: 'Fant verken navn eller koordinater i adressen Google ga tilbake.' }, log: res };
-  if (link.lat == null) return { plan, result: { status: 'feil', melding: `Fant navnet «${link.name}», men ikke koordinatene.` }, log: res };
-  if (!link.mexico) return { plan, result: { status: 'feil', melding: 'Stedet ligger utenfor Mexico.' }, log: res };
-  if (!link.name) return { plan, result: { status: 'feil', melding: 'Fant koordinatene, men ikke navnet på stedet.' }, log: res };
+  const pl = await placeFromUrl(res.final, entry, o);
+  const fail = (melding) => ({ plan, result: { status: 'feil', melding }, log: { ...res, place: pl } });
+  if (!pl.name && pl.lat == null) return fail('Fant verken navn eller koordinater i adressen Google ga tilbake.');
+  if (pl.lat == null) return fail(`Fant navnet «${pl.name}», men ikke hvor stedet ligger.`);
+  if (!C.inMexico(pl)) return fail('Stedet ligger utenfor Mexico.');
+  if (!pl.name) return fail('Fant hvor stedet ligger, men ikke navnet.');
+  const link = { name: pl.name, lat: pl.lat, lng: pl.lng };
   const dup = findDuplicate(plan, link.name, link);
-  if (dup) return { plan, result: { status: 'ferdig', ide: dup.id, navn: dup.title, type: dup.type, by: String(entry.by || ''), fantes: true }, log: res };
+  if (dup) return { plan, result: { status: 'ferdig', ide: dup.id, navn: dup.title, type: dup.type, by: String(entry.by || ''), fantes: true }, log: { ...res, place: pl } };
   const osm = await osmInfo(link, o);
-  const b = buildItem(plan, link, osm, entry);
-  if (b.error) return { plan, result: { status: 'feil', melding: b.error }, log: res };
+  const b = buildItem(plan, link, osm, entry, pl.address);
+  if (b.error) return fail(b.error);
   const next = C.applyOp(plan, { kind: 'upsert', item: b.item });
-  return { plan: next, item: b.item, result: { status: 'ferdig', ide: b.item.id, navn: b.item.title, type: b.item.type, by: b.city }, log: res };
+  return { plan: next, item: b.item, result: { status: 'ferdig', ide: b.item.id, navn: b.item.title, type: b.item.type, by: b.city }, log: { ...res, place: pl } };
 }
 
 // Alle nye oppføringer. Gir { plan, doc, done: [{ entry, result, item }] }.
@@ -217,15 +288,16 @@ async function main() {
     (res.hops || []).forEach((h, i) => console.log(`  ${i + 1}. ${h.status || '-'} ${h.url}${h.location ? `\n     -> ${h.location}` : ''}`));
     if (res.error) { console.log(`Resultat: feil – ${res.error}${res.detail ? ` (${res.detail})` : ''}`); return; }
     console.log(`Lang adresse: ${res.final}`);
-    const link = AG.parseMapsUrl(res.final);
-    console.log(`Navn: ${link.name || '(ingen)'}`);
-    console.log(`Koordinater: ${link.lat != null ? `${link.lat}, ${link.lng}${link.center ? ' (kartsenteret)' : ''}` : '(ingen)'}${link.lat != null ? (link.mexico ? ' – i Mexico' : ' – utenfor Mexico') : ''}`);
-    if (link.lat != null) {
-      const osm = await osmInfo(link, {});
+    const pl = await placeFromUrl(res.final, {}, {});
+    console.log(`Navn: ${pl.name || '(ingen)'}`);
+    console.log(`Adresse fra Google: ${pl.address || '(ingen)'}`);
+    console.log(`Koordinater: ${pl.lat != null ? `${pl.lat.toFixed(6)}, ${pl.lng.toFixed(6)} (${pl.how})${C.inMexico(pl) ? ' – i Mexico' : ' – utenfor Mexico'}` : '(fant ikke)'}`);
+    if (pl.lat != null && pl.name) {
+      const osm = await osmInfo({ name: pl.name, lat: pl.lat, lng: pl.lng }, {});
       const m = osm.match ? C.ideaFromOsm(osm.match) : null;
-      console.log(`OSM-treff: ${m ? `${m.title} (${m.type})` : '(ingen med samme navn)'}`);
-      console.log(`Adresse: ${(m && m.place) || (osm.addr ? C.osmPlace(osm.addr) : '(ingen)')}`);
-      console.log(`Kategori-forslag: ${(m && m.type !== 'annet' && m.type) || AG.guessType(link.name) || 'annet'}`);
+      console.log(`OSM-treff: ${m ? `${m.title} (${m.type})` : '(ingen med samme navn innen 150 m)'}`);
+      if (!pl.address) console.log(`Adresse fra OSM: ${(m && m.place) || (osm.addr ? C.osmPlace(osm.addr) : '(ingen)')}`);
+      console.log(`Kategori-forslag: ${(m && m.type !== 'annet' && m.type) || AG.guessType(pl.name) || 'annet'}`);
     }
     console.log('Tørrkjøring: ingenting er lagret eller committet.');
     return;
@@ -251,4 +323,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
 }
 
-module.exports = { curlHop, resolveUrl, osmInfo, sameName, findDuplicate, buildItem, processEntry, processAll, commitMessage };
+module.exports = { curlHop, resolveUrl, refPoint, placeFromUrl, tripCity, cityFromAddress, osmInfo, sameName, findDuplicate, buildItem, processEntry, processAll, commitMessage };

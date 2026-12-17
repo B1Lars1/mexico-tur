@@ -328,7 +328,8 @@ const tests = {
     assert.ok(ag.shortOnly(ag.mapsLinks('https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic')));
     assert.ok(!ag.shortOnly(ag.mapsLinks(`https://maps.app.goo.gl/x ${bello}`)));
     assert.ok(!ag.shortOnly([]));
-    assert.match(ag.SHORT_LINK_MSG, /kort Google Maps-lenke.*kunne ikke åpnes herfra/);
+    assert.match(ag.SHORT_LINK_MSG, /kort Google Maps-lenke.*kan ikke åpnes herfra uten GitHub-nøkkel/);
+    assert.match(ag.linkNote({ ...one('https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic'), inbox: true }, ''), /appen henter stedet selv/);
     assert.match(ag.SHORT_LINK_MSG, /google\.com\/maps\/place/);
     // Beskjeden til modellen
     l = ag.mapsLinks(bello)[0];
@@ -361,27 +362,8 @@ const tests = {
     assert.strictEqual(ag.guessType('Café Nin'), 'kafe');
     assert.strictEqual(ag.guessType('Mezcalería In Situ'), 'bar');
   },
-  'Spør: korte lenker via web_fetch (reservevalg) og stedssøk i riktig by': () => {
-    const fk = require(path.join(__dirname, 'fake-claude.js'));
-    const short = 'https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic';
-    const req = ag.buildResolveRequest(short);
-    assert.deepStrictEqual([req.model, req.tools.length, req.tools[0].type, req.tools[0].name], ['claude-haiku-5-5', 1, 'web_fetch_20250910', 'web_fetch']);
-    assert.deepStrictEqual(req.tools[0].allowed_domains, ['goo.gl', 'google.com', 'google.com.mx']);
-    assert.ok(!req.stream && req.max_tokens <= 400 && req.messages[0].content.includes(short));
-    let l = ag.resolvedFromFetch(fk.FETCH_OK, short);
-    assert.deepStrictEqual([l.name, l.lat, l.lng, l.mexico, l.short, l.url], ['Bello Puerto (Cocina De Mar)', 15.8622917, -97.0708218, true, false, short]);
-    l = ag.resolvedFromFetch(fk.FETCH_META, short);
-    assert.deepStrictEqual([l.name, l.lat, l.lng], ['Glou Glou', 15.8304659, -97.0419811]);
-    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_CONSENT, short), null);
-    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_ERROR, short), null);
-    assert.strictEqual(ag.resolvedFromFetch(fk.FETCH_INVENTED, short), null, 'modellens tekst brukes aldri');
-    assert.strictEqual(ag.resolvedFromFetch({ content: [] }, short), null);
-    assert.strictEqual(ag.resolvedFromFetch(null, short), null);
-    assert.strictEqual(ag.titleName('Google Maps'), '');
-    assert.strictEqual(ag.titleName('Café Nin - Google Maps'), 'Café Nin');
-    // Den løste lenken går videre som en vanlig lenke
-    const note = ag.linkNote(ag.resolvedFromFetch(fk.FETCH_OK, short), 'gm1', {});
-    assert.match(note, /sted_id gm1.*Bello Puerto/);
+  'Spør: stedssøk i riktig by': () => {
+    assert.ok(!('buildResolveRequest' in ag) && !('resolvedFromFetch' in ag), 'web_fetch-forsøket fra v39 er fjernet');
     // sok_sted: treff i planen, og «feil by» sies tydelig
     const pe = plan.items.find((it) => /Pepe/i.test(it.title));
     let r = ag.placeResults([], 1, { inPlan: pe ? [pe] : [], near: 'Puerto Escondido', far: [{ title: "Pepe's Tacos", place: 'Puerto Vallarta, Jalisco', km: 812.4 }] });
@@ -549,6 +531,167 @@ const tests = {
     assert.strictEqual(ag.getWeb(mem), true);
     ag.setWeb(false, mem); assert.strictEqual(ag.getWeb(mem), false);
     ag.setWeb(true, mem); assert.strictEqual(ag.getWeb(mem), true);
+  },
+  'Lenker: innboksen (ny, rydding, sjekk, hint og svartekst)': () => {
+    const L = require(path.join(__dirname, '..', 'js', 'lenker.js'));
+    assert.ok(L.allowed('https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8'));
+    assert.ok(L.allowed('https://goo.gl/maps/abc123') && L.allowed('https://www.google.com/maps/place/X') && L.allowed('https://maps.google.com/?q=x'));
+    for (const u of ['http://maps.app.goo.gl/x', 'https://evil.com/maps', 'https://goo.gl/abc', 'https://www.google.com/search?q=x', 'https://maps.app.goo.gl.evil.com/x', 'https://user@maps.app.goo.gl/x', 'https://maps.app.goo.gl:8443/x', 'file:///etc/passwd', 'https://169.254.169.254/']) assert.ok(!L.allowed(u), u);
+    assert.strictEqual(L.clean('https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8?g_st=ic'), 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8');
+    assert.strictEqual(L.clean('https://www.google.com/maps/place/X'), '');
+    const t0 = '2026-12-17T09:00:00Z';
+    let r = L.add(L.empty(), { url: 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8?g_st=ic', kategori: 'restaurant', by: 'Puerto Escondido' }, t0, 'ab12');
+    assert.deepStrictEqual(r.entry, { id: 'l-20261217090000-ab12', url: 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8', kategori: 'restaurant', by: 'Puerto Escondido', status: 'ny', opprettet: t0 });
+    // Samme lenke igjen mens den er ny: ingen ny oppføring
+    const again = L.add(r.doc, { url: 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8' }, t0, 'zz99');
+    assert.ok(again.existed && again.doc.lenker.length === 1);
+    assert.throws(() => L.add(r.doc, { url: 'https://example.com/x' }, t0), /kort Google Maps-lenke/);
+    assert.strictEqual(L.add(r.doc, { url: 'https://maps.app.goo.gl/abcd', kategori: 'hotell' }, t0).entry.kategori, '', 'bare kategorier appen kan lagre');
+    // Ferdig og gammel: ryddes bort. Ny: blir liggende.
+    let doc = L.finish(r.doc, r.entry.id, { status: 'ferdig', ide: 'ide-x', navn: 'X', type: 'bar', by: 'Oaxaca' }, t0);
+    assert.strictEqual(L.prune(doc, Date.parse('2026-12-20T00:00:00Z')).lenker.length, 1);
+    assert.strictEqual(L.prune(doc, Date.parse('2027-01-10T00:00:00Z')).lenker.length, 0);
+    assert.strictEqual(L.prune(r.doc, Date.parse('2027-05-10T00:00:00Z')).lenker.length, 1);
+    let big = L.empty();
+    for (let i = 0; i < 50; i++) big = L.finish(L.add(big, { url: `https://maps.app.goo.gl/kode${i}` }, t0, `k${String(i).padStart(3, '0')}`).doc, `l-20261217090000-k${String(i).padStart(3, '0')}`, { status: 'feil', melding: 'x' }, t0);
+    assert.ok(L.prune(big, Date.parse(t0)).lenker.length <= L.MAX);
+    // Sjekken (validate.js)
+    assert.deepStrictEqual(L.check(doc).errors, []);
+    assert.ok(L.check({ lenker: [{ id: 'x', url: 'https://evil.com', status: 'hei' }] }).errors.length >= 3);
+    assert.ok(L.check({}).errors.length === 1);
+    // Hint fra teksten rundt lenken
+    const cities = [{ name: 'Mexico by' }, { name: 'Oaxaca' }, { name: 'Puerto Escondido' }];
+    assert.deepStrictEqual(L.hints('Legg inn denne kaféen i Puerto Escondido https://maps.app.goo.gl/x', cities), { kategori: '', by: 'Puerto Escondido' });
+    assert.deepStrictEqual(L.hints('restaurant i oaxaca: https://maps.app.goo.gl/x', cities), { kategori: 'restaurant', by: 'Oaxaca' });
+    assert.deepStrictEqual(L.hints('https://maps.app.goo.gl/Oaxaca', cities), { kategori: '', by: '' }, 'teksten i lenken teller ikke');
+    // Svarteksten i Spør
+    assert.match(L.resultText(L.find(doc, r.entry.id)).text, /^Lagt inn: X \(Oaxaca, bar\)\. Se under Idéer\.$/);
+    const f = L.resultText({ status: 'feil', melding: 'Google ga ikke en lang adresse tilbake.' });
+    assert.ok(!f.ok && /Google ga ikke.*Skriv heller navnet.*lange lenken/s.test(f.text));
+    assert.match(L.resultText({ status: 'ferdig', navn: 'Y', type: 'kafe', fantes: true }).text, /Y \(kafé\) står allerede i planen/);
+    // Fila i repoet er gyldig
+    assert.deepStrictEqual(L.check(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'lenker.json'), 'utf8'))).errors, []);
+  },
+  'Lenker: maps.google.com/?q= med Plus Code': () => {
+    const L = require(path.join(__dirname, '..', 'js', 'lenker.js'));
+    // Slik Google svarte på Bens lenke (desember 2026): + er både mellomrom og en del av koden
+    const u = new URL("https://maps.google.com/?q=RXW3+6X7+Pepe's+Fish+Tacos,+Av.+Oaxaca,+Linda+Vista,+70934+Brisas+de+Zicatela,+Oax.,+Mexico&ftid=0x85b8f9ca297808f1:0xe43e1fbc665f2157&entry=gps");
+    assert.deepStrictEqual(L.parseQuery(u.searchParams.get('q')), { plus: 'RXW3+6X7', name: "Pepe's Fish Tacos", address: 'Av. Oaxaca, Linda Vista, 70934 Brisas de Zicatela, Oax.' });
+    assert.deepStrictEqual(L.parseQuery('Casa Oaxaca, Calle 5 de Mayo, Oaxaca'), { plus: '', name: 'Casa Oaxaca', address: 'Calle 5 de Mayo, Oaxaca' });
+    assert.strictEqual(L.parseQuery('CFGH tacos').plus, '', 'et ord uten tall er ikke en Plus Code');
+    // Hele koder og korte koder med et punkt i nærheten (Googles kontor: 849VCWC8+R9 = 37.4220, -122.0841)
+    const g = L.olcDecode('849VCWC8+R9');
+    assert.ok(Math.abs(g.lat - 37.42206) < 1e-4 && Math.abs(g.lng + 122.08406) < 1e-4);
+    assert.deepStrictEqual(L.olcRecover('CWC8+R9', { lat: 37.4, lng: -122.1 }), g);
+    const pepe = L.olcRecover('RXW3+6X7', { lat: 15.8367, lng: -97.0429 }); // Brisas de Zicatela i OSM
+    assert.ok(core.km(pepe, { lat: 15.84548, lng: -97.0451 }) < 0.02, JSON.stringify(pepe));
+    // Referansen kan ligge på andre siden av en rutegrense
+    assert.ok(core.km(L.olcRecover('RXW3+6X7', { lat: 16.2, lng: -96.6 }), pepe) < 0.001);
+    assert.strictEqual(L.olcDecode('XYZ'), null);
+  },
+  'Lenker: Action-skriptet mot falsk Google og falsk Nominatim': async () => {
+    const S = require(path.join(__dirname, 'lenker.js'));
+    const child = require('child_process').spawn(process.execPath, [path.join(__dirname, 'fake-google.js')]);
+    const port = await new Promise((ok, no) => { child.stdout.once('data', (d) => ok(String(d).trim())); child.once('error', no); });
+    try {
+      const rewrite = (u) => u.replace(/^https:\/\/maps\.app\.goo\.gl/, `http://127.0.0.1:${port}`);
+      const nomCalls = [];
+      const nom = async (url, init) => {
+        nomCalls.push({ url, ua: init.headers['User-Agent'] });
+        const q = new URL(url);
+        const body = (() => {
+          if (q.pathname === '/search' && /Bello/.test(q.searchParams.get('q'))) return [{ lat: '15.86231', lon: '-97.07080', category: 'amenity', type: 'restaurant', name: 'Bello Puerto', address: { road: 'Avenida Pérez Gasga', house_number: '12', suburb: 'Centro', city: 'Puerto Escondido', postcode: '71980' }, extratags: { website: 'http://bello.example/', phone: '+52 954 123 4567' } }];
+          if (q.pathname === '/search' && q.searchParams.get('q') === 'Brisas de Zicatela, Oaxaca') return [{ lat: '15.8367317', lon: '-97.0429370', category: 'place', type: 'town', name: 'Brisas de Zicatela' }];
+          if (q.pathname === '/search') return [];
+          if (q.pathname === '/reverse') return { lat: String(+q.searchParams.get('lat') + 0.0002), lon: q.searchParams.get('lon'), category: 'highway', type: 'residential', name: 'Calle las Palmas', address: { road: 'Calle las Palmas', suburb: 'Brisas de Zicatela', town: 'Santa María Colotepec', postcode: '71988' } };
+          return null;
+        })();
+        return { ok: true, status: 200, json: async () => body };
+      };
+      const opts = { rewrite, fetch: nom, noWait: true, base: 'https://nominatim.test' };
+      // Omdirigeringene
+      assert.ok(S.resolveUrl('https://maps.app.goo.gl/okA', opts).final.includes('/maps/place/Bello'));
+      assert.strictEqual(S.resolveUrl('https://maps.app.goo.gl/chainA', opts).hops.length, 2);
+      assert.match(S.resolveUrl('https://maps.app.goo.gl/consentA', opts).error, /samtykke- eller mellomside/);
+      assert.match(S.resolveUrl('https://maps.app.goo.gl/pageA', opts).error, /ikke en lang adresse.*mellomside/);
+      const evil = S.resolveUrl('https://maps.app.goo.gl/evilA', opts);
+      assert.ok(evil.error && evil.blocked === '169.254.169.254' && evil.hops.length === 1, 'følger aldri en omdirigering ut av Google Maps');
+      assert.match(S.resolveUrl('https://maps.app.goo.gl/goneA', opts).error, /finnes ikke/);
+      assert.match(S.resolveUrl('https://example.com/x', opts).error, /ikke en Google Maps-lenke/);
+      // Hele flyten: fire lenker, to blir idéer, én finnes fra før, én feiler
+      const t0 = '2026-12-17T09:00:00Z';
+      let doc = L_add(L_add(L_add(L_add({ lenker: [] }, 'https://maps.app.goo.gl/okA?g_st=ic', { kategori: '' }), 'https://maps.app.goo.gl/pepeA', { by: '' }), 'https://maps.app.goo.gl/consentA', {}), 'https://maps.app.goo.gl/outsideA', {});
+      function L_add(d, url, f) { return require(path.join(__dirname, '..', 'js', 'lenker.js')).add(d, { url, ...f }, t0, Math.random().toString(36).slice(2, 6)).doc; }
+      const cache = {};
+      const base = { ...plan, items: plan.items.filter((x) => !/Bello Puerto/.test(x.title)) }; // Bello ligger i planen fra før
+      const r = await S.processAll(base, doc, { ...opts, cache, now: t0 });
+      const by = (u) => r.done.find((d) => d.entry.url === u);
+      const bello = by('https://maps.app.goo.gl/okA');
+      assert.strictEqual(bello.result.status, 'ferdig', JSON.stringify(bello.result));
+      assert.deepStrictEqual([bello.item.title, bello.item.type, bello.item.status, bello.item.date, bello.item.lat, bello.item.lng], ['Bello Puerto (Cocina De Mar)', 'restaurant', 'ide', '', 15.86229, -97.07082]);
+      assert.strictEqual(bello.item.url, 'https://bello.example/');
+      assert.ok(!/954/.test(JSON.stringify(bello.item)), 'telefonnummeret fra OSM tas ikke med');
+      assert.strictEqual(bello.result.by, 'Puerto Escondido');
+      const pepe = by('https://maps.app.goo.gl/pepeA');
+      assert.strictEqual(pepe.result.status, 'ferdig', JSON.stringify(pepe.result));
+      assert.deepStrictEqual([pepe.item.title, pepe.item.type, pepe.item.place], ["Pepe's Fish Tacos", 'restaurant', 'Av. Oaxaca, Linda Vista, 70934 Brisas de Zicatela, Oax.']);
+      assert.ok(core.km(pepe.item, { lat: 15.84548, lng: -97.0451 }) < 0.02);
+      assert.match(by('https://maps.app.goo.gl/consentA').result.melding, /samtykke/);
+      assert.match(by('https://maps.app.goo.gl/outsideA').result.melding, /utenfor Mexico/);
+      for (const d of r.done.filter((x) => x.item)) assert.deepStrictEqual(core.checkAppItem(d.item, r.plan), []);
+      assert.strictEqual(r.plan.items.length, base.items.length + 2);
+      // Mot den ekte planen: Bello Puerto finnes fra før
+      const real = await S.processAll(plan, L_add({ lenker: [] }, 'https://maps.app.goo.gl/okC', {}), { ...opts, cache, now: t0 });
+      assert.deepStrictEqual([real.done[0].result.fantes, real.plan.items.length], [true, plan.items.length]);
+      assert.ok(nomCalls.every((c) => c.ua === 'mexico-tur-reiseplan' && c.url.startsWith('https://nominatim.test/')));
+      // Statusen i fila
+      const st = r.doc.lenker.map((e) => e.status).sort();
+      assert.deepStrictEqual(st, ['feil', 'feil', 'ferdig', 'ferdig']);
+      assert.ok(r.doc.lenker.every((e) => e.behandlet === t0));
+      assert.match(S.commitMessage(r.done), /^Idé fra lenke: legg til 2 steder$/);
+      // Gyldig plan etterpå (validate.js), og ny kjøring gir ikke duplikat
+      const pf = path.join(dir, 'plan-lenker.json');
+      fs.writeFileSync(pf, core.planText(r.plan));
+      const v = spawnSync(process.execPath, [path.join(__dirname, 'validate.js'), pf], { encoding: 'utf8' });
+      assert.strictEqual(v.status, 0, v.stdout + v.stderr);
+      doc = L_add(r.doc, 'https://maps.app.goo.gl/okB', {});
+      const r2 = await S.processAll(r.plan, doc, { ...opts, cache, now: t0 });
+      assert.deepStrictEqual([r2.done.length, r2.done[0].result.status, r2.done[0].result.fantes, r2.done[0].result.ide], [1, 'ferdig', true, bello.item.id]);
+      assert.strictEqual(r2.plan.items.length, r.plan.items.length);
+      assert.match(S.commitMessage(r2.done), /fantes fra før/);
+    } finally { child.kill(); }
+  },
+  'Lenker: appen lagrer i innboksen via GitHub (med 409), og workflowen er trygg': async () => {
+    const L = require(path.join(__dirname, '..', 'js', 'lenker.js'));
+    let remote = '{\n  "lenker": []\n}\n', sha = 'a1', conflict = true;
+    const urls = [];
+    const fakeFetch = async (url, init) => {
+      urls.push(url);
+      const json = (status, body) => ({ ok: status < 300, status, json: async () => body });
+      if (!init.method) return json(200, { sha, content: gh.b64encode(remote) });
+      const body = JSON.parse(init.body);
+      if (conflict) { conflict = false; sha = 'a2'; remote = core.planText(L.add(JSON.parse(remote), { url: 'https://maps.app.goo.gl/annen' }, '2026-12-17T08:59:00Z', 'mari').doc); return json(409, {}); }
+      remote = gh.b64decode(body.content); sha = 'a3';
+      return json(200, { content: { sha }, commit: { sha: 'c1' } });
+    };
+    let entry;
+    await gh.save('github_pat_test', (d) => { const x = L.add(d, { url: 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8?g_st=ic' }, '2026-12-17T09:00:00Z', 'ben1'); entry = x.entry; return x.doc; }, 'Lenke: hent sted', { fetch: fakeFetch, retryDelay: 0, path: L.PATH });
+    assert.ok(urls.every((u) => u.startsWith('https://api.github.com/repos/B1Lars1/mexico-tur/contents/data/lenker.json')));
+    const saved = JSON.parse(remote);
+    assert.deepStrictEqual(saved.lenker.map((e) => e.url), ['https://maps.app.goo.gl/annen', 'https://maps.app.goo.gl/hmbfJLCbv9TeDe2K8'], 'den andres lenke er beholdt');
+    assert.strictEqual(entry.status, 'ny');
+    assert.strictEqual(remote, JSON.stringify(saved, null, 2) + '\n');
+    // Workflowen: inndata via miljøvariabel (ikke rett inn i skallet), concurrency, ingen hemmeligheter
+    const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'lenker.yml'), 'utf8');
+    const runs = wf.split('\n').filter((l) => !/^\s*(LENKE|if):/.test(l)).join('\n');
+    assert.ok(!/\$\{\{\s*inputs\.url/.test(runs), 'inputs.url brukes bare i env');
+    assert.match(wf, /concurrency:\s*\n\s*group: lenker/);
+    assert.ok(!/secrets\./.test(wf));
+    assert.match(wf, /data\/lenker\.json/);
+    assert.match(wf, /node scripts\/oppdater\.js/);
+    // Skriptet: ingen falsk User-Agent eller nettleser-etterligning i curl
+    const src = fs.readFileSync(path.join(__dirname, 'lenker.js'), 'utf8');
+    assert.ok(!/Mozilla|--user-agent|'-A'|"-A"|-H', 'User-Agent/i.test(src));
   },
   'planen i repoet er gyldig': () => {
     const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js')], { encoding: 'utf8' });

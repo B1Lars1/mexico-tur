@@ -1,4 +1,5 @@
-/* Mexico-tur: lagrer endringer i data/plan.json på main via GitHub sitt REST API (contents-endepunktet).
+/* Mexico-tur: lagrer endringer i data/plan.json (og lenke-innboksen data/lenker.json) på main via GitHub sitt
+   REST API (contents-endepunktet). opts.path velger fila; standard er planen.
    Nøkkelen (fine-grained PAT med bare «Contents: Read and write» på repoet) ligger i localStorage på telefonen
    og sendes bare til api.github.com i Authorization-headeren. Den skal aldri i URL-er, logger eller feilmeldinger.
    Virker i nettleseren (window.TripGitHub) og i Node (require) for testene. */
@@ -66,7 +67,7 @@
       'X-GitHub-Api-Version': '2022-11-28',
     }, extra || {});
   }
-  const contentsUrl = () => `${API}/repos/${OWNER}/${REPO}/contents/${PATH}`;
+  const contentsUrl = (path) => `${API}/repos/${OWNER}/${REPO}/contents/${path || PATH}`;
 
   async function call(fetchFn, url, init, what) {
     let res;
@@ -82,12 +83,12 @@
   // Siste versjon av planen på main, med sha (trengs for å lagre uten å overskrive andres endringer)
   async function load(token, opts) {
     const o = opts || {};
-    const res = await call(o.fetch || fetch, `${contentsUrl()}?ref=${BRANCH}`, { headers: headers(token) }, 'lese planen');
+    const res = await call(o.fetch || fetch, `${contentsUrl(o.path)}?ref=${BRANCH}`, { headers: headers(token) }, 'lese planen');
     const j = await res.json();
     if (!j || typeof j.content !== 'string' || !j.sha) throw new SaveError('format', 'Uventet svar fra GitHub.');
     const text = b64decode(j.content);
     let plan;
-    try { plan = JSON.parse(text); } catch (e) { throw new SaveError('format', 'Planen på GitHub er ikke gyldig JSON. Be Claude rette den.'); }
+    try { plan = JSON.parse(text); } catch (e) { throw new SaveError('format', `${o.path && o.path !== PATH ? o.path : 'Planen'} på GitHub er ikke gyldig JSON. Be Claude rette den.`); }
     return { plan, sha: j.sha, text };
   }
 
@@ -99,13 +100,13 @@
     if (!token) throw new SaveError('auth', 'Ingen GitHub-nøkkel er lagt inn på denne telefonen.');
     let last;
     for (let i = 0; i < TRIES; i++) {
-      const cur = await load(token, { fetch: fetchFn });
+      const cur = await load(token, { fetch: fetchFn, path: o.path });
       const next = change(cur.plan); // kaster ved ugyldig endring
       const text = JSON.stringify(next, null, 2) + '\n';
       if (text === cur.text) return { plan: next, sha: cur.sha, unchanged: true };
       let res;
       try {
-        res = await fetchFn(contentsUrl(), {
+        res = await fetchFn(contentsUrl(o.path), {
           method: 'PUT', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
           headers: headers(token, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ message, content: b64encode(text), sha: cur.sha, branch: BRANCH }),

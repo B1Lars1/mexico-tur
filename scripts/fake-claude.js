@@ -111,19 +111,6 @@ const LINK_PROPOSE = (id) => tool('toolu_01Lenke', 'foresla_endring', { handling
 const LINK_DONE = said('Foreslått som idé, med plassering fra Google Maps-lenken. Trykk «Lagre».');
 const ASK_NAME = said('Lenken har bare plasseringen, ikke navnet. Hva heter stedet?');
 
-// Kort lenke: eget kall med web_fetch (ikke strømmet). Formen følger dokumentasjonen for web_fetch_20250910;
-// om Google faktisk gir denne siden til Anthropics henter, er ikke verifisert.
-const fetched = (url, title, data) => ({ type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_01Fetch', content: { type: 'web_fetch_result', url, retrieved_at: '2026-12-17T08:00:00Z', content: { type: 'document', source: { type: 'text', media_type: 'text/plain', data }, title } } });
-const fetchAnswer = (result, text) => ({ id: 'msg_fetch', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: { input_tokens: 3100, output_tokens: 12 }, content: [{ type: 'server_tool_use', id: 'srvtoolu_01Fetch', name: 'web_fetch', input: { url: 'https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic' } }, result, { type: 'text', text }] });
-const BELLO_LONG = 'https://www.google.com/maps/place/Bello+Puerto+(Cocina+De+Mar)/@15.8622153,-97.0724181,17z/data=!4m6!3m5!1s0x85b8f1:0x7a9c!8m2!3d15.8622917!4d-97.0708218!16s';
-const FETCH_OK = fetchAnswer(fetched(BELLO_LONG, 'Bello Puerto (Cocina De Mar) - Google Maps', 'Bello Puerto (Cocina De Mar)\nRestaurante de mariscos · Av. Pérez Gasga'), 'Bello Puerto (Cocina De Mar)');
-// Bare tittel og kartbilde med center= (ingen lang lenke i teksten)
-const FETCH_META = fetchAnswer(fetched('https://maps.app.goo.gl/Hj3ij3nfHSeUVBfe7?g_st=ic', 'Glou Glou · Google Maps', 'Glou Glou\nhttps://maps.google.com/maps/api/staticmap?center=15.8304659%2C-97.0419811&zoom=17'), 'Glou Glou');
-// Samtykkesiden fra Google (EU): ingenting å lese
-const FETCH_CONSENT = fetchAnswer(fetched('https://consent.google.com/m?continue=https://maps.app.goo.gl/x', 'Before you continue to Google', 'We use cookies and data to …'), 'ukjent');
-const FETCH_ERROR = fetchAnswer({ type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_01Fetch', content: { type: 'web_fetch_tool_error', error_code: 'url_not_accessible' } }, 'ukjent');
-// Modellen finner på noe i teksten, men det som ble hentet har ingenting: skal ikke brukes
-const FETCH_INVENTED = fetchAnswer({ type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_01Fetch', content: { type: 'web_fetch_tool_error', error_code: 'unavailable' } }, 'Pepe\'s Fish Tacos, https://www.google.com/maps/place/Pepe/@15.86,-97.07,17z/data=!3d15.86!4d-97.07');
 // Stedssøk uten treff i OSM: nettsøk med bydel og «address», så sok_sted med adressen
 const ADDR_SEARCH = tool('toolu_01Adr', 'sok_sted', { sporring: 'Avenida Oaxaca, Brisas de Zicatela, Puerto Escondido', naer: 'Puerto Escondido' });
 const WEB_FOUND = { stop_reason: 'tool_use', usage: { input_tokens: 5200, cache_read_input_tokens: 12000, output_tokens: 90, server_tool_use: { web_search_requests: 1 } }, content: [
@@ -134,4 +121,4 @@ const WEB_FOUND = { stop_reason: 'tool_use', usage: { input_tokens: 5200, cache_
 ] };
 const ADDR_PROPOSE = (stedId) => tool('toolu_01AdrNy', 'foresla_endring', { handling: 'legg_til', tittel: "Pepe's Fish Tacos", type: 'restaurant', status: 'ide', sted_id: stedId, notat: 'Fiske-tacos i Zicatela (kilde: puerto-escondido.mx).' });
 
-module.exports = { FETCH_OK, FETCH_META, FETCH_CONSENT, FETCH_ERROR, FETCH_INVENTED, BELLO_LONG, ADDR_SEARCH, WEB_FOUND, ADDR_PROPOSE, sseEvents, sseText, SEARCH_ANSWER, MAX_USES_ANSWER, PAUSE_ANSWER, AFTER_PAUSE, MIXED_ANSWER, WEB_DISABLED, CIT_EATER, RESULT, IDEA_SEARCH, IDEA_PROPOSE, IDEA_PROPOSE_QUOTES, IDEA_DONE, LINK_PROPOSE, LINK_DONE, ASK_NAME };
+module.exports = { ADDR_SEARCH, WEB_FOUND, ADDR_PROPOSE, sseEvents, sseText, SEARCH_ANSWER, MAX_USES_ANSWER, PAUSE_ANSWER, AFTER_PAUSE, MIXED_ANSWER, WEB_DISABLED, CIT_EATER, RESULT, IDEA_SEARCH, IDEA_PROPOSE, IDEA_PROPOSE_QUOTES, IDEA_DONE, LINK_PROPOSE, LINK_DONE, ASK_NAME };

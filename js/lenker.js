@@ -20,7 +20,8 @@
   // ---------- Lenkene ----------
   // Bare disse vertene godtas (vern mot at Action blir bedt om å åpne hva som helst)
   const isShortHost = (u) => /^maps\.app\.goo\.gl$/i.test(u.hostname) || (/^goo\.gl$/i.test(u.hostname) && /^\/maps(\/|$)/i.test(u.pathname));
-  const isLongHost = (u) => /^(www\.)?google\.com$/i.test(u.hostname) && /^\/maps(\/|$)/i.test(u.pathname);
+  // Lange lenker: www.google.com/maps/… og maps.google.com/?q=… (det siste er det maps.app.goo.gl gir fra iPhone-appen)
+  const isLongHost = (u) => (/^(www\.)?google\.com$/i.test(u.hostname) && /^\/maps(\/|$)/i.test(u.pathname)) || /^maps\.google\.com$/i.test(u.hostname);
   function parse(url) {
     let u;
     try { u = new URL(String(url || '').trim()); } catch (e) { return null; }
@@ -44,10 +45,70 @@
     if (!/^\/[A-Za-z0-9_\-/]{3,80}$/.test(p)) return '';
     return `https://${u.hostname.toLowerCase()}${p}`;
   }
-  // Steg i omdirigeringen som er lov å følge: korte lenker og google.com/maps (ikke andre Google-sider)
-  function hopAllowed(url) {
-    const u = parse(url);
-    return !!u && (isShortHost(u) || isLongHost(u));
+
+  // ---------- maps.google.com/?q=<Plus Code> <navn>, <adresse> ----------
+  // Delelenker fra Google Maps-appen ender som regel her: ingen koordinater, men en kort Plus Code
+  // (f.eks. «RXW3+6X7»), navnet og adressen. Plus Coden gir punktet når man vet omtrent hvor det er (byen).
+  const OLC = '23456789CFGHJMPQRVWX';
+  // I lenken står + både for mellomrom og i selve koden, så «RXW3+6X7» kan komme ut som «RXW3 6X7»
+  const PLUS_RE = /^((?:[23456789CFGHJMPQRVWX]{2}){2,4})[+ ]([23456789CFGHJMPQRVWX]{2,3})?(?=[\s,]|$)\s*/i;
+  // Gir { plus, name, address } (tomme der det mangler)
+  function parseQuery(q) {
+    let v = String(q || '').replace(/\s+/g, ' ').trim();
+    let plus = '';
+    const m = v.match(PLUS_RE);
+    if (m && /\d/.test(m[1])) { plus = `${m[1]}+${m[2] || ''}`.toUpperCase(); v = v.slice(m[0].length).replace(/^,\s*/, '').trim(); }
+    const parts = v.split(/\s*,\s*/).filter(Boolean);
+    if (!plus && parts.length < 2) return { plus, name: v.slice(0, 120), address: '' };
+    const name = (parts.shift() || '').slice(0, 120);
+    const address = parts.filter((x) => !/^(mexico|méxico|mx)$/i.test(x)).join(', ').slice(0, 200);
+    return { plus, name, address };
+  }
+  // Hele Plus Coden (8 tegn før +) til midtpunktet. Gir { lat, lng } eller null.
+  function olcDecode(code) {
+    const c = String(code || '').toUpperCase().replace('+', '');
+    if (c.length < 8 || /0/.test(c) || [...c].some((ch) => OLC.indexOf(ch) < 0)) return null;
+    let lat = -90, lng = -180, res = 20;
+    const pairs = Math.min(c.length, 10);
+    for (let i = 0; i < pairs; i += 2) {
+      lat += OLC.indexOf(c[i]) * res;
+      lng += OLC.indexOf(c[i + 1] || '2') * res;
+      if (i + 2 < pairs) res /= 20;
+    }
+    let latRes = res, lngRes = res;
+    for (let i = 10; i < c.length; i++) {
+      latRes /= 5; lngRes /= 4;
+      const d = OLC.indexOf(c[i]);
+      lat += Math.floor(d / 4) * latRes;
+      lng += (d % 4) * lngRes;
+    }
+    return { lat: lat + latRes / 2, lng: lng + lngRes / 2 };
+  }
+  // Kort Plus Code + et punkt i nærheten (innen ca. 50 km for koder med 4 tegn før +) → hele punktet
+  function olcRecover(short, ref) {
+    const code = String(short || '').toUpperCase();
+    const sep = code.indexOf('+');
+    if (sep < 0 || !ref) return null;
+    if (sep >= 8) return olcDecode(code);
+    const pad = 8 - sep;
+    if (pad % 2) return null;
+    const resolution = Math.pow(20, 2 - pad / 2);
+    // De første tegnene fra referansepunktet
+    let la = Math.min(Math.max(ref.lat, -90), 89.9999999) + 90, ln = ((ref.lng + 180) % 360 + 360) % 360;
+    let prefix = '', r = 20;
+    for (let i = 0; i < pad; i += 2) {
+      const a = Math.floor(la / r), b = Math.floor(ln / r);
+      prefix += OLC[a] + OLC[b];
+      la -= a * r; ln -= b * r; r /= 20;
+    }
+    const p = olcDecode(prefix + code);
+    if (!p) return null;
+    const half = resolution / 2;
+    if (ref.lat + half < p.lat && p.lat - resolution >= -90) p.lat -= resolution;
+    else if (ref.lat - half > p.lat && p.lat + resolution <= 90) p.lat += resolution;
+    if (ref.lng + half < p.lng) p.lng -= resolution;
+    else if (ref.lng - half > p.lng) p.lng += resolution;
+    return p;
   }
 
   // ---------- Kategori og by fra teksten rundt lenken ----------
@@ -147,5 +208,5 @@
     return { ok: false, text: '' };
   }
 
-  return { PATH, KEEP_DAYS, MAX, STATUSES, TYPES, allowed, isShort, clean, hopAllowed, hints, empty, list, prune, newId, add, finish, find, check, resultText };
+  return { PATH, KEEP_DAYS, MAX, STATUSES, TYPES, allowed, isShort, clean, parseQuery, olcDecode, olcRecover, hints, empty, list, prune, newId, add, finish, find, check, resultText };
 });
