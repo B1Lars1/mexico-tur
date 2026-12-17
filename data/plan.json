@@ -1498,6 +1498,23 @@
       "url": "",
       "cost": "",
       "note": "Gatekjøkken. Åpent: 11:00–23:30.\nEneste taqueria med Michelin-stjerne i verden"
+    },
+    {
+      "id": "ide-pepe-s-fish-tacos",
+      "type": "restaurant",
+      "status": "ide",
+      "title": "Pepe's Fish Tacos",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Av. Oaxaca, Linda Vista, 70934 Brisas de Zicatela, Oax.",
+      "lat": 15.84554,
+      "lng": -97.04508,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Lagt inn fra en Google Maps-lenke."
     }
   ]
 }
