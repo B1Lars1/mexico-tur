@@ -1498,23 +1498,6 @@
       "url": "",
       "cost": "",
       "note": "Gatekjøkken. Åpent: 11:00–23:30.\nEneste taqueria med Michelin-stjerne i verden"
-    },
-    {
-      "id": "ide-pepes-fish-tacos",
-      "type": "restaurant",
-      "status": "ide",
-      "title": "Pepe's Fish Tacos",
-      "date": "",
-      "time": "",
-      "end": "",
-      "endTime": "",
-      "place": "Av. Oaxaca, Linda Vista, Brisas de Zicatela, 70934 Puerto Escondido, Oaxaca",
-      "lat": 15.84548,
-      "lng": -97.0451,
-      "ref": "",
-      "url": "",
-      "cost": "",
-      "note": "Fisketacos (taco-sted).\nPunktet på kartet er fra Google Maps-lenken. Stedet har ifølge noen omtaler flyttet flere ganger, så sjekk adressen i Google Maps før dere drar."
     }
   ]
 }
