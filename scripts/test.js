@@ -623,7 +623,7 @@ const tests = {
       let doc = L_add(L_add(L_add(L_add({ lenker: [] }, 'https://maps.app.goo.gl/okA?g_st=ic', { kategori: '' }), 'https://maps.app.goo.gl/pepeA', { by: '' }), 'https://maps.app.goo.gl/consentA', {}), 'https://maps.app.goo.gl/outsideA', {});
       function L_add(d, url, f) { return require(path.join(__dirname, '..', 'js', 'lenker.js')).add(d, { url, ...f }, t0, Math.random().toString(36).slice(2, 6)).doc; }
       const cache = {};
-      const base = { ...plan, items: plan.items.filter((x) => !/Bello Puerto/.test(x.title)) }; // Bello ligger i planen fra før
+      const base = { ...plan, items: plan.items.filter((x) => !/Bello Puerto|Pepe's Fish/.test(x.title)) }; // Bello ligger i planen fra før
       const r = await S.processAll(base, doc, { ...opts, cache, now: t0 });
       const by = (u) => r.done.find((d) => d.entry.url === u);
       const bello = by('https://maps.app.goo.gl/okA');
