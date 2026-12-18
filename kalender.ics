@@ -333,12 +333,12 @@ BEGIN:VEVENT
 UID:pitstop-hotell-0301@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
-DTSTART;TZID=America/Mexico_City:20270301T123000
-DTEND;TZID=America/Mexico_City:20270301T143000
+DTSTART;TZID=America/Mexico_City:20270301T131500
+DTEND;TZID=America/Mexico_City:20270301T163000
 LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
 GEO:17.06771;-96.71592
-DESCRIPTION:Hvile og pakking. Flyet går kl. 07:00 tirsdag.\n\nhttps://b1la
- rs1.github.io/mexico-tur/#pitstop-hotell-0301
+DESCRIPTION:Hvile og pakking. Flyet går kl. 07:00 tirsdag. Ta taxi og cash
+ -avtalen nå.\n\nhttps://b1lars1.github.io/mexico-tur/#pitstop-hotell-0301
 URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0301
 END:VEVENT
 BEGIN:VEVENT
@@ -848,8 +848,8 @@ BEGIN:VEVENT
 UID:ide-kiyo-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Kiyo Café
-DTSTART;TZID=America/Mexico_City:20270301T150000
-DTEND;TZID=America/Mexico_City:20270301T155000
+DTSTART;TZID=America/Mexico_City:20270301T121500
+DTEND;TZID=America/Mexico_City:20270301T130000
 LOCATION:Calle Manuel Bravo 312\, Oaxaca
 GEO:17.06531;-96.72679
 DESCRIPTION:Tips fra Stine: Veldig trendy og kult – pistasjboller og -cro

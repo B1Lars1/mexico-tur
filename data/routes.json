@@ -273,29 +273,29 @@
       "s": 638,
       "geom": "kobgBrllmQh@Yp@y@fHgErAgWd@}DRB"
     },
-    "17.05468,-96.72807>17.06771,-96.71592": {
+    "17.05468,-96.72807>17.06531,-96.72679": {
       "from": "Tacos/Empanadas Del Carmen",
-      "to": "Pitstop på hotellet",
-      "mode": "car",
-      "m": 2584,
-      "s": 275,
-      "geom": "y~agBtekmQSCl@eEZ}DuV}C`DeWo}@iMRiDc@gCPiIaAE"
-    },
-    "17.06771,-96.71592>17.06531,-96.72679": {
-      "from": "Pitstop på hotellet",
       "to": "Kiyo Café",
+      "mode": "foot",
+      "m": 1264,
+      "s": 1035,
+      "geom": "y~agBtekmQoEs@qy@wJ]dD"
+    },
+    "17.06531,-96.72679>17.06771,-96.71592": {
+      "from": "Kiyo Café",
+      "to": "Pitstop på hotellet",
       "mode": "foot",
       "m": 1485,
       "s": 1194,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`FxC\\eBvP"
+      "geom": "y`dgBn}jmQdBwPyC]d@aFY}@JiB{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIaAE"
     },
-    "17.06531,-96.72679>17.06660,-96.72675": {
-      "from": "Kiyo Café",
+    "17.06771,-96.71592>17.06660,-96.72675": {
+      "from": "Pitstop på hotellet",
       "to": "Oaxaca Brewing Co",
       "mode": "foot",
-      "m": 159,
-      "s": 129,
-      "geom": "y`dgBn}jmQCTeGs@"
+      "m": 1340,
+      "s": 1076,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^o@nKCbEtAN"
     },
     "17.06660,-96.72675>17.06434,-96.73388": {
       "from": "Oaxaca Brewing Co",
