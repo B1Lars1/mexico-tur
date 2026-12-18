@@ -74,8 +74,9 @@ SUMMARY:Frist: Book bord på Hugo for torsdag 25. feb
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 TRANSP:TRANSPARENT
-DESCRIPTION:Stine: «book bord». Bordet er tenkt kl. 20:30. Sjekk når de 
- åpner bord\, og book så snart det går. Uten bord kan Lardo eller Campob
+DESCRIPTION:Bordene for 25. feb åpner på OpenTable 25. januar kl. 00:00 m
+ eksikansk tid (07:00 norsk tid)\, 31 dager i forveien. Bordet er tenkt kl.
+  19:00–20:30\; book så fort de åpner. Uten bord kan Lardo eller Campob
  aja brukes.\n\nhttps://b1lars1.github.io/mexico-tur/#book-hugo-0225
 URL:https://b1lars1.github.io/mexico-tur/#book-hugo-0225
 END:VEVENT
@@ -83,12 +84,14 @@ BEGIN:VEVENT
 UID:book-middag-0226@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Velg og book middag fredag 26. feb
-DTSTART;VALUE=DATE:20270125
-DTEND;VALUE=DATE:20270126
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
 TRANSP:TRANSPARENT
-DESCRIPTION:Mari velger. Er det Pujol eller Odette\, må det bookes tidlig.
-  Lardo og Campobaja er enklere. Siste kveld før flyet til Oaxaca 27. feb 
- kl. 13:00.\n\nhttps://b1lars1.github.io/mexico-tur/#book-middag-0226
+DESCRIPTION:Mari velger. Mange steder åpner bord ca. 30 dager i forveien (
+ Hugo: 31 dager på OpenTable)\, så for 26. feb betyr det omtrent 26. janu
+ ar. Pujol og Odette er populære og kan gå fort. Lardo og Campobaja er en
+ klere. Siste kveld før flyet til Oaxaca 27. feb kl. 13:00.\n\nhttps://b1l
+ ars1.github.io/mexico-tur/#book-middag-0226
 URL:https://b1lars1.github.io/mexico-tur/#book-middag-0226
 END:VEVENT
 BEGIN:VEVENT
