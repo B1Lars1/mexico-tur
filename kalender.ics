@@ -725,6 +725,18 @@ DESCRIPTION:Tips fra Stine: Prøvde å dra hit\, men de hadde stengt :( Så
 URL:https://b1lars1.github.io/mexico-tur/#ide-salon-palomilla
 END:VEVENT
 BEGIN:VEVENT
+UID:middag-0226@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Middag (sted ikke valgt)
+DTSTART;TZID=America/Mexico_City:20270226T203000
+DTEND;TZID=America/Mexico_City:20270226T223000
+DESCRIPTION:Tomt kort: velg og book sted (Mari velger). Se oppgaven på hus
+ kelista (frist 26. januar). Når stedet er valgt: skriv navn\, adresse og 
+ kart her\, og sett «Booket» med bestillingskode.\n\nhttps://b1lars1.gith
+ ub.io/mexico-tur/#middag-0226
+URL:https://b1lars1.github.io/mexico-tur/#middag-0226
+END:VEVENT
+BEGIN:VEVENT
 UID:ide-carinito-tacos@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Cariñito Tacos
