@@ -110,6 +110,31 @@ DESCRIPTION:Sjekket: slottet (tirs–søn 9–17)\, Salón Palomilla (fra 1
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 END:VEVENT
 BEGIN:VEVENT
+UID:sjekk-apningstider-oaxaca@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Sjekk åpningstider i Oaxaca
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+TRANSP:TRANSPARENT
+DESCRIPTION:Centro de Abasto og Memelas Doña Vale (mandag)\, Memelas San A
+ gustín (stengt søndag)\, Bodæga\, Kiyo Café\, Muss Café og Barra Popu
+ lar (adressen er ikke bekreftet).\n\nhttps://b1lars1.github.io/mexico-tur/
+ #sjekk-apningstider-oaxaca
+URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
+END:VEVENT
+BEGIN:VEVENT
+UID:alfonsina-transport-0228@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Avtal taxi til og fra Alfonsina 28. feb
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+TRANSP:TRANSPARENT
+DESCRIPTION:Alfonsina ligger ca. 10 km fra sentrum (San Juan Bautista la Ra
+ ya). Bordet er kl. 13:30. Avtal retur\, siden taxiselskapet tar bare cash.
+ \n\nhttps://b1lars1.github.io/mexico-tur/#alfonsina-transport-0228
+URL:https://b1lars1.github.io/mexico-tur/#alfonsina-transport-0228
+END:VEVENT
+BEGIN:VEVENT
 UID:frist-avbestilling-city-centro@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Siste dag for gratis avbestilling av City Centro Oaxaca
@@ -240,6 +265,18 @@ DESCRIPTION:Ref. 230922\n\nOpenTable\, bord for 2. Vi har bedt om bord på
 URL:https://b1lars1.github.io/mexico-tur/#middag-casa-oaxaca
 END:VEVENT
 BEGIN:VEVENT
+UID:pitstop-hotell-0227@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pitstop på hotellet
+DTSTART;TZID=America/Mexico_City:20270227T181500
+DTEND;TZID=America/Mexico_City:20270227T190000
+LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
+GEO:17.06771;-96.71592
+DESCRIPTION:Hvile og skifte før drink og middag på Casa Oaxaca kl. 20:15.
+ \n\nhttps://b1lars1.github.io/mexico-tur/#pitstop-hotell-0227
+URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0227
+END:VEVENT
+BEGIN:VEVENT
 UID:lunsj-alfonsina-0228@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Lunsj på Alfonsina
@@ -268,6 +305,18 @@ DESCRIPTION:Senere avbestilling\, eller å ikke møte opp\, koster 400 MXN
 URL:https://b1lars1.github.io/mexico-tur/#frist-alfonsina
 END:VEVENT
 BEGIN:VEVENT
+UID:pitstop-hotell-0228@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pitstop på hotellet
+DTSTART;TZID=America/Mexico_City:20270228T170000
+DTEND;TZID=America/Mexico_City:20270228T184500
+LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
+GEO:17.06771;-96.71592
+DESCRIPTION:Hvile etter den lange lunsjen.\n\nhttps://b1lars1.github.io/mex
+ ico-tur/#pitstop-hotell-0228
+URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0228
+END:VEVENT
+BEGIN:VEVENT
 UID:oppgave-bagasje-aerotucan@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Få svar fra Aerotucán om betaling for ekstra bagasje
@@ -277,6 +326,30 @@ TRANSP:TRANSPARENT
 DESCRIPTION:Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 M
  XN/kg.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
 URL:https://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-hotell-0301@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pitstop på hotellet
+DTSTART;TZID=America/Mexico_City:20270301T140000
+DTEND;TZID=America/Mexico_City:20270301T161500
+LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
+GEO:17.06771;-96.71592
+DESCRIPTION:Hvile og pakking. Flyet går kl. 07:00 tirsdag.\n\nhttps://b1la
+ rs1.github.io/mexico-tur/#pitstop-hotell-0301
+URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0301
+END:VEVENT
+BEGIN:VEVENT
+UID:taxi-flyplass-0302@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Bestill taxi til flyplassen 2. mars og ha cash
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+TRANSP:TRANSPARENT
+DESCRIPTION:Flyet går kl. 07:00. Ut av hotellet ca. 04:45–05:15. Det er 
+ bare ett taxiselskap i Oaxaca\, og de tar bare cash (MXN). Avtal kvelden f
+ ør.\n\nhttps://b1lars1.github.io/mexico-tur/#taxi-flyplass-0302
+URL:https://b1lars1.github.io/mexico-tur/#taxi-flyplass-0302
 END:VEVENT
 BEGIN:VEVENT
 UID:fly-aerotucan-oax-pxm@mexico-tur
@@ -623,6 +696,84 @@ DESCRIPTION:Tips fra Stine: Vi kalte den bare «kule baren» fordi det var
 URL:https://b1lars1.github.io/mexico-tur/#ide-bar-felix
 END:VEVENT
 BEGIN:VEVENT
+UID:ide-jalatlaco@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Barrio de Jalatlaco
+DTSTART;TZID=America/Mexico_City:20270227T155000
+DTEND;TZID=America/Mexico_City:20270227T163000
+LOCATION:Barrio de Jalatlaco\, Oaxaca
+GEO:17.06747;-96.71608
+DESCRIPTION:Tips fra Stine: Gå gjennom bydelen – verdens fineste farger 
+ og typisk Mexico-vibes!\n\nhttps://b1lars1.github.io/mexico-tur/#ide-jalat
+ laco
+URL:https://b1lars1.github.io/mexico-tur/#ide-jalatlaco
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-centro-de-abasto@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Centro de Abasto
+DTSTART;TZID=America/Mexico_City:20270301T103000
+DTEND;TZID=America/Mexico_City:20270301T111000
+LOCATION:Central de Abasto\, Oaxaca
+GEO:17.05758;-96.73395
+DESCRIPTION:Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle 
+ dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort mat
+ marked\, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som i
+ dé.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
+URL:https://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-pasillo-de-humo@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pasillo de Humo (Mercado 20 de Noviembre)
+DTSTART;TZID=America/Mexico_City:20270228T113000
+DTEND;TZID=America/Mexico_City:20270228T121500
+LOCATION:Mercado 20 de Noviembre\, Oaxaca
+GEO:17.05798;-96.72699
+DESCRIPTION:Tips fra Stine: Også kult – matmarked.\nSmak litt: lunsj er 
+ på Alfonsina kl. 13:30.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-pasi
+ llo-de-humo
+URL:https://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-mercado-de-la-merced@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Mercado de la Merced
+DTSTART;TZID=America/Mexico_City:20270228T093000
+DTEND;TZID=America/Mexico_City:20270228T102000
+LOCATION:Mercado de la Merced\, Oaxaca
+GEO:17.06176;-96.71608
+DESCRIPTION:Tips fra Stine: Matmarked i utkanten av sentrum.\n\nhttps://b1l
+ ars1.github.io/mexico-tur/#ide-mercado-de-la-merced
+URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-de-la-merced
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-memelas-dona-vale@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Memelas Doña Vale
+DTSTART;TZID=America/Mexico_City:20270301T093000
+DTEND;TZID=America/Mexico_City:20270301T103000
+LOCATION:Central de Abasto (Prolongación de Victoria)\, Oaxaca
+GEO:17.05693;-96.73283
+DESCRIPTION:Tips fra Stine: Det var dette vi skulle til Centro de Abasto fo
+ r å spise\, men det var stengt den dagen. Sjekk åpningstidene. Åpent ma
+ n–lør ca. 7–12\, stengt søndag.\n\nhttps://b1lars1.github.io/mexico-
+ tur/#ide-memelas-dona-vale
+URL:https://b1lars1.github.io/mexico-tur/#ide-memelas-dona-vale
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-hotel-los-amantes@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Hotel Los Amantes (takterrasse)
+DTSTART;TZID=America/Mexico_City:20270227T190000
+DTEND;TZID=America/Mexico_City:20270227T200000
+LOCATION:Calle Ignacio Allende 108\, Oaxaca
+GEO:17.06585;-96.72442
+DESCRIPTION:Tips fra Stine: Fin takterrasse!\n\nhttps://b1lars1.github.io/m
+ exico-tur/#ide-hotel-los-amantes
+URL:https://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
+END:VEVENT
+BEGIN:VEVENT
 UID:ide-criollo-oaxaca@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Middag på Criollo
@@ -636,5 +787,140 @@ DESCRIPTION:Ref. 104833\n\nOpenTable\, bord for 2 i baren (bar-plass)\, i M
  ligere. High end meksikansk. (MÅ kjøpe dette)\n\nhttps://b1lars1.github.
  io/mexico-tur/#ide-criollo-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#ide-criollo-oaxaca
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-chocolate-mayordomo@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Mayordomo – iced sjokomelk
+DTSTART;TZID=America/Mexico_City:20270228T122000
+DTEND;TZID=America/Mexico_City:20270228T124000
+LOCATION:Calle Francisco Javier Mina\, ved Mercado 20 de Noviembre\, Centro
+ \, Oaxaca
+GEO:17.05773;-96.72795
+DESCRIPTION:Tips fra Stine: Alle går rundt med «kaffekopper» i papp med 
+ sjokomelk i. Iced sjokomelk er sykt god!!! Stå i kø (går fort) og kjøp
+  den. De har dem overalt. Koordinaten er midt i Mina-gata\; kilder avviker
+  om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina derfra (ca. 1
+ 2:45).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-chocolate-mayordomo
+URL:https://b1lars1.github.io/mexico-tur/#ide-chocolate-mayordomo
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-tacos-empanadas-del-carmen@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Tacos/Empanadas Del Carmen
+DTSTART;TZID=America/Mexico_City:20270301T112000
+DTEND;TZID=America/Mexico_City:20270301T114500
+LOCATION:Hj. Nuño del Mercado / 20 de Noviembre\, Centro\, Oaxaca
+GEO:17.05468;-96.72807
+DESCRIPTION:Tips fra Stine: Ei dame med ei tralle på gata. Av og til empan
+ adas\, av og til tacos. Prøv den gule empanadaen! Helt nydelig!!! Mye kø
+  fordi hun var på Netflix-serien\, men verdt hypen. Går relativt fort. B
+ are cash. Kilder avviker: Jesús Carranza 102 oppgis også. Kveldsstand ca
+ . 20–24.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-tacos-empanadas-de
+ l-carmen
+URL:https://b1lars1.github.io/mexico-tur/#ide-tacos-empanadas-del-carmen
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-boulenc@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Boulenc
+DTSTART;TZID=America/Mexico_City:20270228T103000
+DTEND;TZID=America/Mexico_City:20270228T112500
+LOCATION:Calle General Porfirio Díaz 207\, Oaxaca
+GEO:17.06337;-96.72634
+DESCRIPTION:Tips fra Stine: Digg mat og spesiell frokost!\n\nhttps://b1lars
+ 1.github.io/mexico-tur/#ide-boulenc
+URL:https://b1lars1.github.io/mexico-tur/#ide-boulenc
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-kiyo-cafe@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Kiyo Café
+DTSTART;TZID=America/Mexico_City:20270301T163000
+DTEND;TZID=America/Mexico_City:20270301T172000
+LOCATION:Calle Manuel Bravo 312\, Oaxaca
+GEO:17.06531;-96.72679
+DESCRIPTION:Tips fra Stine: Veldig trendy og kult – pistasjboller og -cro
+ issant.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
+URL:https://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-muss-cafe@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Muss Café
+DTSTART;TZID=America/Mexico_City:20270301T121500
+DTEND;TZID=America/Mexico_City:20270301T134500
+LOCATION:Avenida Miguel Hidalgo\, Oaxaca
+GEO:17.0607;-96.72314
+DESCRIPTION:Tips fra Stine: Digg mat og kaffe\, brunch-aktig. Gå opp i 2. 
+ etasje!\nBrunch/lunsj. Gå opp i 2. etasje.\n\nhttps://b1lars1.github.io/m
+ exico-tur/#ide-muss-cafe
+URL:https://b1lars1.github.io/mexico-tur/#ide-muss-cafe
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-memelas-san-agustin@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Memelas San Agustín
+DTSTART;TZID=America/Mexico_City:20270227T163000
+DTEND;TZID=America/Mexico_City:20270227T172000
+LOCATION:Manuel Fernández Fiallo 309\, bak Templo de San Agustín\, Centro
+ \, Oaxaca
+GEO:17.05955;-96.72344
+DESCRIPTION:Tips fra Stine: Nydelig gatemat! Åpent man–lør ca. 8:30–1
+ 7\, stengt søndag.\nSen lunsj etter ankomst. Åpent man–lør til ca. 17
+ \, så gå dit først.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-memela
+ s-san-agustin
+URL:https://b1lars1.github.io/mexico-tur/#ide-memelas-san-agustin
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-bodaega@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Bodæga
+DTSTART;TZID=America/Mexico_City:20270227T173000
+DTEND;TZID=America/Mexico_City:20270227T180500
+LOCATION:Miguel Hidalgo 1203\, Centro\, Oaxaca
+GEO:17.06013;-96.72068
+DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\n\nhttps://b1lars1.github
+ .io/mexico-tur/#ide-bodaega
+URL:https://b1lars1.github.io/mexico-tur/#ide-bodaega
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-takterrassebaren-allende@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Takterrassebaren i Allende (uten navn)
+DTSTART;TZID=America/Mexico_City:20270228T190000
+DTEND;TZID=America/Mexico_City:20270228T201500
+LOCATION:Calle Ignacio Allende\, nær Sagrado Filemón Pan y Café\, Oaxaca
+GEO:17.06594;-96.72539
+DESCRIPTION:Tips fra Stine: Sykt kul bar med nydelig utsikt fra takterrasse
+ n. Dere må dra! Kul musikk\, trendy og good vibes. Ikke markert med navn 
+ på kartet – bare en pin.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-t
+ akterrassebaren-allende
+URL:https://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-allende
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-oaxaca-brewing-co@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Oaxaca Brewing Co
+DTSTART;TZID=America/Mexico_City:20270301T173000
+DTEND;TZID=America/Mexico_City:20270301T183000
+LOCATION:Calle Tinoco y Palacios 507a (Punta Cabras)\, Centro\, Oaxaca
+GEO:17.0666;-96.72675
+DESCRIPTION:Tips fra Stine: Mye digg øl. Kilder avviker\; Allende 207 B op
+ pgis også.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
+URL:https://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-barra-popular@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Barra Popular
+DTSTART;TZID=America/Mexico_City:20270301T184500
+DTEND;TZID=America/Mexico_City:20270301T192500
+LOCATION:Manuel Bravo 219C (hjørnet Porfirio Díaz)\, Centro\, Oaxaca
+GEO:17.064;-96.7245
+DESCRIPTION:Tips fra Stine: Veldig kul bar!!!\nAdresse ikke bekreftet (kun 
+ katalogoppføringer)\; punktet er omtrentlig.\n\nhttps://b1lars1.github.io
+ /mexico-tur/#ide-barra-popular
+URL:https://b1lars1.github.io/mexico-tur/#ide-barra-popular
 END:VEVENT
 END:VCALENDAR

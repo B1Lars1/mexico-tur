@@ -145,29 +145,181 @@
       "s": 771,
       "geom": "knwfBp}imQv@MfAm@\\s@LkASOoE_A_@i@TqGa@aGa@wQQ_Am@yAmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
     },
-    "17.06771,-96.71592>17.06530,-96.72238": {
+    "17.06771,-96.71592>17.06747,-96.71608": {
       "from": "City Centro by Marriott Oaxaca",
+      "to": "Barrio de Jalatlaco",
+      "mode": "foot",
+      "m": 28,
+      "s": 22,
+      "geom": "gpdgB|yhmQr@B"
+    },
+    "17.06747,-96.71608>17.05955,-96.72344": {
+      "from": "Barrio de Jalatlaco",
+      "to": "Memelas San Agustín",
+      "mode": "foot",
+      "m": 1534,
+      "s": 1241,
+      "geom": "sndgB`zhmQL@QhIb@fCW~DfAL]hDNb@_@xE`QjBt\\hEMdA"
+    },
+    "17.05955,-96.72344>17.06013,-96.72068": {
+      "from": "Memelas San Agustín",
+      "to": "Bodæga",
+      "mode": "foot",
+      "m": 359,
+      "s": 293,
+      "geom": "g~bgBfhjmQLeAyDi@pAgK"
+    },
+    "17.06013,-96.72068>17.06771,-96.71592": {
+      "from": "Bodæga",
+      "to": "Pitstop på hotellet",
+      "mode": "foot",
+      "m": 1227,
+      "s": 988,
+      "geom": "aacgBnximQyDk@h@kEag@aGc@gCPiIaAE"
+    },
+    "17.06771,-96.71592>17.06585,-96.72442": {
+      "from": "Pitstop på hotellet",
+      "to": "Hotel Los Amantes (takterrasse)",
+      "mode": "foot",
+      "m": 1176,
+      "s": 944,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
+    },
+    "17.06585,-96.72442>17.06530,-96.72238": {
+      "from": "Hotel Los Amantes (takterrasse)",
       "to": "Middag på Casa Oaxaca El Restaurante",
       "mode": "foot",
-      "m": 940,
-      "s": 755,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAEvB"
+      "m": 236,
+      "s": 189,
+      "geom": "addgBvnjmQVaCZBd@aFSo@"
     },
-    "17.06771,-96.71592>16.98042,-96.72672": {
+    "17.06771,-96.71592>17.06176,-96.71608": {
       "from": "City Centro by Marriott Oaxaca",
+      "to": "Mercado de la Merced",
+      "mode": "foot",
+      "m": 847,
+      "s": 679,
+      "geom": "gpdgB|yhmQdDHvE^Jy@bCd@jEjBZf@Nz@t@Pr@[f@k@hBeDfAJLwAzAV"
+    },
+    "17.06176,-96.71608>17.06337,-96.72634": {
+      "from": "Mercado de la Merced",
+      "to": "Boulenc",
+      "mode": "foot",
+      "m": 1280,
+      "s": 1030,
+      "geom": "sjcgBrxhmQ{AW_CnUqG`j@~C^"
+    },
+    "17.06337,-96.72634>17.05798,-96.72699": {
+      "from": "Boulenc",
+      "to": "Pasillo de Humo (Mercado 20 de Noviembre)",
+      "mode": "foot",
+      "m": 599,
+      "s": 491,
+      "geom": "aucgBlzjmQd`@xE"
+    },
+    "17.05798,-96.72699>17.05773,-96.72795": {
+      "from": "Pasillo de Humo (Mercado 20 de Noviembre)",
+      "to": "Mayordomo – iced sjokomelk",
+      "mode": "foot",
+      "m": 98,
+      "s": 80,
+      "geom": "{sbgBfakmQrANQ|A"
+    },
+    "17.05773,-96.72795>16.98042,-96.72672": {
+      "from": "Mayordomo – iced sjokomelk",
       "to": "Lunsj på Alfonsina",
       "mode": "car",
-      "m": 11466,
-      "s": 991,
-      "geom": "gpdgB|yhmQiHa@VeKzUbBjUs@dBSpNmElAOzJVRH`Kb@vAQzCC~D`@TExKr@nc@tD|AAjBm@hY{RpAi@fAA`BVrQxKlAb@|D|B^FvYaRdFqCrDaArDIbv@xKtZtD`Ob@`m@p@v@PvAf@l@`@l@v@h@zAPzB\\zTfj@nKp@^r@fApE`CbHhFdDNvbArO]`BL@Kn@_@~@aAO"
+      "m": 11270,
+      "s": 878,
+      "geom": "yqbgBtdkmQQhBvPnBU|EbGkArCw@pE]d@O\\Jn@G|BkBp@Ax@^`@h@~AxHLnA|A|@r@HbR}A~EqArL_EhDy@|XqCfDOrCFfUtApx@jFAWhDcBtM}E^_@~@oHWqCBgAlFgc@jCkFtCmO^_@TC|B\\\\c@\\iCRe@f@WpAIjAs@dAmBp@qHvEf@zDRfw@`A|A^~Az@`@d@z@fC\\lLJnJfj@nKp@^r@fApE`CbHhFdDNvbArO]`BL@Kn@_@~@aAO"
     },
-    "17.06771,-96.71592>17.06434,-96.73388": {
-      "from": "City Centro by Marriott Oaxaca",
-      "to": "Middag på Criollo",
+    "16.98042,-96.72672>17.06771,-96.71592": {
+      "from": "Lunsj på Alfonsina",
+      "to": "Pitstop på hotellet",
       "mode": "car",
-      "m": 3129,
-      "s": 381,
-      "geom": "gpdgB|yhmQWCa@xI`AKhC\\dAAj@QtBqA`@AhDf@tFo@qIn{@~UtCeG|g@uG`Ai@qBZU"
+      "m": 11574,
+      "s": 927,
+      "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
+    },
+    "17.06771,-96.71592>17.06594,-96.72539": {
+      "from": "Pitstop på hotellet",
+      "to": "Takterrassebaren i Allende (uten navn)",
+      "mode": "foot",
+      "m": 1258,
+      "s": 1011,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^[fEpEh@WtB"
+    },
+    "17.06771,-96.71592>17.05693,-96.73283": {
+      "from": "City Centro by Marriott Oaxaca",
+      "to": "Memelas Doña Vale",
+      "mode": "car",
+      "m": 3961,
+      "s": 349,
+      "geom": "gpdgB|yhmQWCa@xI`AKhC\\dAAj@QtBqA`@AhDf@tFo@aCxVlh@bHlVjCdMfAzBvPn@vBLbCc@lBsAbB_GtB_AdAaEhDaAdBg@rB[tCaNQ"
+    },
+    "17.05693,-96.73283>17.05758,-96.73395": {
+      "from": "Memelas Doña Vale",
+      "to": "Centro de Abasto",
+      "mode": "foot",
+      "m": 503,
+      "s": 403,
+      "geom": "slbgBp_lmQzHNOtBgHfEq@x@i@X"
+    },
+    "17.05758,-96.73395>17.05468,-96.72807": {
+      "from": "Centro de Abasto",
+      "to": "Tacos/Empanadas Del Carmen",
+      "mode": "foot",
+      "m": 795,
+      "s": 638,
+      "geom": "kobgBrllmQh@Yp@y@fHgErAgWd@}DRB"
+    },
+    "17.05468,-96.72807>17.06070,-96.72314": {
+      "from": "Tacos/Empanadas Del Carmen",
+      "to": "Muss Café",
+      "mode": "foot",
+      "m": 1137,
+      "s": 916,
+      "geom": "y~agBtekmQoEs@d@}Da\\aEdA}JyDe@XgC"
+    },
+    "17.06070,-96.72314>17.06771,-96.71592": {
+      "from": "Muss Café",
+      "to": "Pitstop på hotellet",
+      "mode": "foot",
+      "m": 1453,
+      "s": 1176,
+      "geom": "_dcgBtfjmQJ}@a]gE{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIaAE"
+    },
+    "17.06771,-96.71592>17.06531,-96.72679": {
+      "from": "Pitstop på hotellet",
+      "to": "Kiyo Café",
+      "mode": "foot",
+      "m": 1485,
+      "s": 1194,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`FxC\\eBvP"
+    },
+    "17.06531,-96.72679>17.06660,-96.72675": {
+      "from": "Kiyo Café",
+      "to": "Oaxaca Brewing Co",
+      "mode": "foot",
+      "m": 159,
+      "s": 129,
+      "geom": "y`dgBn}jmQCTeGs@"
+    },
+    "17.06660,-96.72675>17.06400,-96.72450": {
+      "from": "Oaxaca Brewing Co",
+      "to": "Barra Popular",
+      "mode": "foot",
+      "m": 533,
+      "s": 428,
+      "geom": "cidgBp|jmQjALfA_KtJjAZ_C"
+    },
+    "17.06400,-96.72450>17.06434,-96.73388": {
+      "from": "Barra Popular",
+      "to": "Middag på Criollo",
+      "mode": "foot",
+      "m": 1094,
+      "s": 879,
+      "geom": "}wcgBjojmQaEf\\TPbAxBh@zBMlC_@nEkCvBrCxDEF"
     },
     "17.06771,-96.71592>17.00082,-96.72190": {
       "from": "City Centro by Marriott Oaxaca",
