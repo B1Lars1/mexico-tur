@@ -466,14 +466,15 @@ DTSTAMP:20261215T000000Z
 SUMMARY:Fisketur med Captain Levi (SurfandFishing)
 DTSTART;TZID=America/Mexico_City:20270305T070000
 DTEND;TZID=America/Mexico_City:20270305T100000
-LOCATION:Puerto Escondido (hentested avtales med kapteinen)
-GEO:15.84307;-97.0498
+LOCATION:Puerto Fishing\, vestenden av Playa Principal\, Puerto Escondido
+GEO:15.8602;-97.0638
 DESCRIPTION:Forespørsel sendt til Captain Levi/Levy 18. des. Venter på sv
  ar og bekreftelse av dato.\nInkludert: kjøleboks\, is\, GoPro og Canon-ka
- meraer\, fiskeutstyr.\nTa med: solbriller\, caps\, solkrem og vann.\nHenti
- ng kl. 07:00 (kort tur 07:00–10:00). Hentested er ikke avtalt\; kartpunk
- tet er hotellet som plassholder.\n\nhttps://b1lars1.github.io/mexico-tur/#
- fisketur-levi-0305
+ meraer\, fiskeutstyr.\nTa med: solbriller\, caps\, solkrem og vann.\nOppm
+ øte/henting kl. 07:00 (kort tur 07:00–10:00). Ifølge Google Maps holde
+ r de til ved «Puerto Fishing» på Playa Principal\, ca. 3 km fra hotelle
+ t. Bekreft hentested med kapteinen\; kartpunktet er omtrentlig.\n\nhttps:/
+ /b1lars1.github.io/mexico-tur/#fisketur-levi-0305
 URL:https://b1lars1.github.io/mexico-tur/#fisketur-levi-0305
 END:VEVENT
 BEGIN:VEVENT
