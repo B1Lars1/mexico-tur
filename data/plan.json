@@ -33,10 +33,10 @@
       "about": "ide-hugo-vinbar"
     },
     {
-      "id": "book-azotea-0228",
+      "id": "book-danzantes-0228",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Book bord på La Azotea søndag 28. feb",
+      "title": "Book bord på Los Danzantes søndag 28. feb",
       "date": "2027-01-25",
       "time": "",
       "end": "",
@@ -47,8 +47,8 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Bord for 2 kl. 20:15, etter drinker på Hotel Los Amantes. Åpent til 22:30. Bestill på OpenTable. Oaxaca er full under festivalen 24.–28. feb. Reserve: Los Danzantes.",
-      "about": "middag-la-azotea-0228"
+      "note": "Bord for 2 kl. 20:15, etter drinker på Hotel Los Amantes. Bestill via restaurantens nettside og sjekk at det er åpent søndag. Oaxaca er full under festivalen 24.–28. feb. Reserve: Pitiona (Allende 114, to dører fra Los Amantes; sjekk åpningstid, kan stenge ca. 21:00).",
+      "about": "middag-danzantes-0228"
     },
     {
       "id": "book-middag-0226",
@@ -407,21 +407,21 @@
       "about": "fly-aerotucan-oax-pxm"
     },
     {
-      "id": "middag-la-azotea-0228",
+      "id": "middag-danzantes-0228",
       "type": "restaurant",
       "status": "planlagt",
-      "title": "Middag på La Azotea",
+      "title": "Middag på Los Danzantes Oaxaca",
       "date": "2027-02-28",
       "time": "20:15",
       "end": "2027-02-28",
       "endTime": "22:00",
-      "place": "Macedonio Alcalá 401 C, Centro, Oaxaca (ved Abasolo, ett kvartal fra Santo Domingo)",
-      "lat": 17.06498,
-      "lng": -96.72405,
+      "place": "Macedonio Alcalá 403, Centro, Oaxaca (ved Santo Domingo)",
+      "lat": 17.06501,
+      "lng": -96.72409,
       "ref": "",
-      "url": "",
+      "url": "https://guide.michelin.com/us/en/oaxaca/oaxaca-de-juarez_2056768/restaurant/los-danzantes-oaxaca",
       "cost": "",
-      "note": "Grillrestaurant med takterrasse og utsikt mot Santo Domingo. Åpent alle dager til kl. 22:30 (ifølge Ben; ikke funnet i søk). Ikke booket ennå, finnes på OpenTable. Kun 4 omtaler der (4,3), så sjekk omtaler før booking. Reserve: Los Danzantes. Koordinatene er gatenummeret i OSM."
+      "note": "Michelin-stjerne, hagegård og egen mezcal. Åpent søndag ca. 13:00–22:30 (kildene spriker; én guide sier tirs–søn, så sjekk). Bord for 2 kl. 20:15 via restaurantens nettside; ikke booket ennå. Kartpunktet er omtrentlig (samme kvartal som huset ved siden av, nr. 401)."
     },
     {
       "id": "pitstop-hotell-0301",
