@@ -173,7 +173,7 @@ Miljøet `mexico-tur` i Claude Code slipper gjennom `nominatim.openstreetmap.org
 python3 -m http.server 8000
 ```
 Rulling i appen: dokumentet ruller ikke, det er `<main>` som ruller (`html.rull-inne`, mot iOS sin uskarpe kant under statuslinja). Bruk `scrollY()`/`scrollToY()` i `js/app.js`, ikke `window.scrollY`/`window.scrollTo`.
-Dagvelgeren i Plan (stripa med dagene under kartet): trykk på en dag viser bare den dagen i tidslinjen (`state.day`/`setDay` i `js/app.js`), samme dag igjen eller «Hele turen» viser alt. Kartet viser da bare dagens punkter (`setFilter` i `map.js`/`map-lite.js`, `TripCore.dayMapKeys`), men bare i Plan. Valget lagres ikke.
+Dagvelgeren i Plan (stripa med dagene under kartet): trykk på en dag viser bare den dagen i tidslinjen (`state.day`/`setDay` i `js/app.js`), samme dag igjen eller «Hele turen» viser alt. Kartet viser da bare dagens punkter, uten fly og flybuer (`setFilter` i `map.js`/`map-lite.js`, `TripCore.dayMapKeys`), men bare i Plan. Valget lagres ikke.
 
 Åpne http://localhost:8000. Legg til `?nå=2027-02-27T19:30-06:00` for å se appen som om det var det tidspunktet («I dag», nedtelling, frister). Vil du teste med eksempeldata, kopier appen til en midlertidig mappe og legg eksempelfila der. **Commit aldri eksempeldata** til `data/plan.json`.
 

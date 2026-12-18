@@ -239,7 +239,7 @@
       if (!st.model) return;
       const f = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
       st.markers.forEach((m, key) => m.wrap.classList.toggle('is-off', !!f && !f.keys.has(key)));
-      if (st.ready && map.getLayer('arcs')) map.setFilter('arcs', f ? ['in', ['get', 'id'], ['literal', [...f.flights]]] : null);
+      if (st.ready && map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', f ? 'none' : 'visible');
       queueDeclutter();
     }
     function setFilter(day) {
@@ -355,6 +355,8 @@
     // ---------- Visninger ----------
     // view: { type: 'trip' | 'day' | 'flight' | 'arrival' | 'stop' | 'hotel' | 'checkout' | 'night' | 'point', id, day }
     function apply(view, instant) {
+      // Én dag valgt: ingen fly på kartet, så fly og landing vises som resten av dagen
+      if (st.filterDay && ['flight', 'arrival'].includes(view.type)) view = { type: 'day', day: st.filterDay };
       st.view = view;
       if (!st.ready || !st.model) return;
       const model = st.model;
@@ -362,12 +364,12 @@
       cancelAnimationFrame(st.anim);
       setDay(view.day || null);
       // Idélista handler om steder, ikke reisen: skjul flybuene der
-      if (map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', view.type === 'ideas' || view.type === 'point' ? 'none' : 'visible');
+      if (map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', st.filterDay || view.type === 'ideas' || view.type === 'point' ? 'none' : 'visible');
       const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
       const dayPts = (d) => {
         const pts = [];
         model.legs.filter((l) => l.day === d).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
-        model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave') pts.push(ll(e.it)); });
+        model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
         const n = model.night(d);
         if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
         return pts;
@@ -383,7 +385,7 @@
         }
         case 'day': {
           showLeg(null);
-          const fl = flightsOf(view.day);
+          const fl = st.filterDay ? [] : flightsOf(view.day);
           const pts = dayPts(view.day);
           fl.forEach((f) => { const a = st.arcs.get(f.id); if (a) pts.push(...a.coords); });
           drawArcs(fl);

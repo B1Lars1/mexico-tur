@@ -814,16 +814,14 @@
   }
 
   // Kort beskrivelse fra Wikipedia: første setning eller to, maks ca. 280 tegn, uten telefonnumre.
-  // Det kartet viser når én dag er valgt: avtalene den dagen (med utsjekk), hotellet natta,
-  // flyene som går eller lander den dagen og flyplassene deres. Nøklene er markør-id-ene i kartet.
+  // Det kartet viser når én dag er valgt: avtalene den dagen (med utsjekk) og hotellet natta.
+  // Ikke fly, flybuer eller flyplasser (Ben 18.12.). Nøklene er markør-id-ene i kartet.
   function dayMapKeys(model, day) {
     const keys = new Set();
-    model.entries(day).forEach((e) => { if (e.it.type !== 'oppgave') keys.add(e.it.id); });
+    model.entries(day).forEach((e) => { if (!['oppgave', 'fly'].includes(e.it.type)) keys.add(e.it.id); });
     const n = model.night(day);
-    if (n.hotel) keys.add(n.hotel.id);
-    const flights = model.flights.filter((f) => f.date === day || f.arrDate === day);
-    flights.forEach((f) => [f.flight && f.flight.from, f.flight && f.flight.to].forEach((c) => { if (c) keys.add(`flyplass-${c}`); }));
-    return { keys, flights: new Set(flights.map((f) => f.id)) };
+    if (n.hotel && !n.onPlane) keys.add(n.hotel.id);
+    return { keys };
   }
 
   function shortExtract(s) {

@@ -801,6 +801,13 @@ const tests = {
         const day = await shown();
         assert.ok(day.length > 0 && day.length < before.length, `${lite ? 'reservekartet' : 'MapLibre'}: bare dagens punkter`);
         assert.ok(!day.some((l) => /^Idé:/.test(l)), 'ingen idéer uten dato når en dag er valgt');
+        await pg.click('#day-nav [data-jump="2027-02-25"]'); // landingsdagen: hotellet, men ingen flyplass
+        const land = await shown();
+        assert.ok(land.some((l) => /^Hotell:/.test(l)) && !land.some((l) => /\([A-Z]{3}\)$/.test(l)), 'ingen fly eller flyplasser når en dag er valgt');
+        await pg.click('#day-nav [data-jump="2027-02-24"]'); // bare fly: tomt kart, ingen feil
+        await pg.waitForTimeout(300);
+        assert.deepStrictEqual(await shown(), []);
+        await pg.click('#day-nav [data-jump="2027-02-26"]');
         await pg.click('[data-tab="ideer"]'); // Idéer bruker samme kart: der vises alt
         assert.strictEqual((await shown()).length, before.length);
         await pg.click('[data-tab="plan"]');

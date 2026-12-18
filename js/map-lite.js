@@ -64,8 +64,8 @@
         if (on && !map.hasLayer(m)) m.addTo(map);
         if (!on && map.hasLayer(m)) map.removeLayer(m);
       });
-      st.arcLines.forEach((l, id) => {
-        const on = !f || f.flights.has(id);
+      st.arcLines.forEach((l) => {
+        const on = !f;
         if (on && !arcLayer.hasLayer(l)) l.addTo(arcLayer);
         if (!on && arcLayer.hasLayer(l)) arcLayer.removeLayer(l);
       });
@@ -139,6 +139,8 @@
     }
 
     function apply(view) {
+      // Én dag valgt: ingen fly på kartet, så fly og landing vises som resten av dagen
+      if (st.filterDay && ['flight', 'arrival'].includes(view.type)) view = { type: 'day', day: st.filterDay };
       st.view = view;
       if (!st.model) return;
       const model = st.model;
@@ -155,11 +157,11 @@
           break;
         }
         case 'day': {
-          const fl = model.flights.filter((f) => f.date === view.day || f.arrDate === view.day);
+          const fl = st.filterDay ? [] : model.flights.filter((f) => f.date === view.day || f.arrDate === view.day);
           drawArcs(fl);
           const pts = arcPts(fl);
           model.legs.filter((l) => l.day === view.day).forEach((l) => pts.push(...(l.coords || []).map(flip)));
-          model.entries(view.day).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave') pts.push(ll(e.it)); });
+          model.entries(view.day).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
           const n = model.night(view.day);
           if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
           setActive(model.entries(view.day).map((e) => e.it.id));

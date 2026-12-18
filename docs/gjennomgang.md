@@ -543,6 +543,12 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Testet:** `scripts/test.js` (Playwright, iPhone 13): begge kartene, 74 → 7 markører fredag 26. feb, ingen idéer, Idéer-fanen viser alt, samme dag igjen viser alt, ingen feil i konsollen.
 - **Ikke testet:** ekte iPhone.
 
+## 29. Ingen fly på kartet når en dag er valgt (18.12.2026, v44)
+
+- **Rettelse (Ben):** med en dag valgt skal kartet ikke vise fly: ingen flybuer, flyplasser eller flypunkter. Flyene vises bare når alt vises.
+- **Kartene:** `TripCore.dayMapKeys` gir nå bare avtalene (uten fly) og hotellet natta. MapLibre skjuler flybue-laget, reservekartet tar flybuene av kartet. Visningene «fly» og «landing» (når man ruller forbi et fly i tidslinjen) blir til dagsvisningen, og den zoomer til dagens øvrige punkter og ruter. En dag med bare fly (24. feb) gir Mexico-oversikten. Tidslinjen er som før: flyene den dagen står der.
+- **Testet:** `scripts/test.js`, begge kartene: 25. feb viser hotellet men ingen flyplass, 24. feb viser ingen markører, ingen feil. Skjermbilder.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)
