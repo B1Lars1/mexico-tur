@@ -561,6 +561,16 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Generelt, ingen faste id-er:** `TripCore.hotelAt(model, it, day)` gir hotellet når et stopp (ikke hotell, fly eller oppgave) ligger under 50 m fra et hotell man bor på den dagen. Et slikt stopp får ikke egen markør (MapLibre og reservekartet), teller ikke med i nummereringen (kartet og tidslinjen, så numrene er uten hull), og markerer H-markøren når kortet er i fokus. I tidslinjen står det som egen rad med H i stedet for nummer.
 - **Testet:** `scripts/test.js` (`hotelAt`; nettlesertesten: numrene 25. feb uten hull, ingen egen pitstop-markør, begge kartene). Playwright: 25. og 26. feb med dagfilter, begge kartene, kartet og tidslinjen har samme numre.
 
+## 32. Dagens by i dagfilteret (18.12.2026, v47)
+
+- **Ønsket (Ben):** på reisedager skal kartet vise stedet de er om kvelden/natta, ikke avreisestedet (27. feb Oaxaca, 2. mars Puerto Escondido, 9. mars Mexico by).
+- **Regel (generell, ingen datoer i koden):** dagens by = hotellet der man sover den natta (`TripCore.dayAnchor`). Natt på fly eller uten hotell: natta før (hjemreisedagen 10. mars → Círculo Mexicano), ellers natta etter (utreisedagen 24. feb → Casa Luciana). Kartet viser hotellet (H) og dagens punkter og etapper innen 40 km fra det (`dayMapKeys`), uten fly, flyplasser og flyplassruter. Ingen by (11. mars, hjemme): Mexico-oversikt uten punkter. Bare hotellet: zoom 13 rundt det (bydelen), ikke hele Mexico.
+- **Kantsakene:** 24. feb: Casa Luciana i Condesa (dit de skal, bare fly den dagen). 25.–26. feb: Condesa/Roma. 27. feb: Oaxaca (City Centro + Casa Oaxaca; utsjekken fra Casa Luciana står bare i tidslinjen). 28. feb–1. mars: Oaxaca. 2. mars: Puerto Escondido (Casa Joseph; utsjekk i Oaxaca bare i tidslinjen). 3.–8. mars: Puerto Escondido. 9. mars: Mexico by (Círculo, Pujol Taco Bar). 10. mars: Mexico by (Círculo). 11. mars: Mexico-oversikt, ingen feil.
+- **Tekst:** linja over tidslinjen nevner byen: «Viser lørdag 27. feb. · kartet viser Oaxaca.» når noe av dagen ligger i en annen by, ellers «Viser torsdag 25. feb. · Mexico by.». Tekstboksen på kartet viser samme by. Kort utenfor byen (utsjekk, fly, landing) gir dagsvisningen også i tekstboksen, og ruter som ikke vises, nevnes ikke der.
+- **Dagvelgeren:** ingen by-markering. Byen står allerede i linja over tidslinjen og på kartet; flere tegn i stripa ble rotete på 360 px.
+- **Ikke bygget (forslag):** en liten knapp på kartet i dagsvisning, «Vis idéer i Oaxaca», som viser de udaterte idéene i dagens by (hule punkter) til man trykker igjen eller bytter dag. Nyttig for planlegging av frie dager i Puerto Escondido. Venter på svar fra Ben.
+- **Testet:** `scripts/test.js`: by-regelen for alle dagene i planen (hotellet natta, alt innen 40 km, ingen flyplassruter, utenfor turen gir null) og nettlesertesten for begge kartene (24. og 27. feb, 2., 9. og 11. mars: bare riktig hotell, «kartet viser» på reisedager). Skjermbilder lyst (MapLibre) og mørkt (reservekartet), ingen feil i konsollen.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

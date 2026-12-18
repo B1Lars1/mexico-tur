@@ -240,7 +240,7 @@
     // Én dag valgt: skjul markører og flybuer som ikke hører til dagen (også idéer uten dato)
     function applyFilter() {
       if (!st.model) return;
-      const f = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
+      const f = st.fk = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
       st.markers.forEach((m, key) => m.wrap.classList.toggle('is-off', !!f && !f.keys.has(key)));
       if (st.ready && map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', f ? 'none' : 'visible');
       queueDeclutter();
@@ -282,7 +282,7 @@
         m.rank = ids.indexOf(key);
         m.el.classList.toggle('is-active', m.rank >= 0);
         m.wrap.style.zIndex = ids.includes(key) ? 20 : m.z;
-        m.el.classList.toggle('is-dim', !!day && !ids.includes(key) && !(m.days && m.days.has(day)));
+        m.el.classList.toggle('is-dim', !!day && !st.fk && !ids.includes(key) && !(m.days && m.days.has(day)));
       });
     }
 
@@ -350,7 +350,7 @@
 
     function setDay(day) {
       let f = day ? ['==', ['get', 'day'], day] : ['==', ['get', 'day'], ''];
-      if (st.filterDay) f = ['all', f, ['!=', ['get', 'ap'], true]]; // én dag valgt: ingen taxi til/fra flyplass
+      if (st.fk) f = ['all', f, ['in', ['get', 'id'], ['literal', [...st.fk.legs]]]]; // én dag valgt: bare etappene i dagens by
       ['legs-car', 'legs-foot'].forEach((id) => {
         if (!map.getLayer(id)) return;
         const mode = id === 'legs-car' ? 'car' : 'foot';
@@ -362,7 +362,8 @@
     // view: { type: 'trip' | 'day' | 'flight' | 'arrival' | 'stop' | 'hotel' | 'checkout' | 'night' | 'point', id, day }
     function apply(view, instant) {
       // Én dag valgt: ingen fly på kartet, så fly og landing vises som resten av dagen
-      if (st.filterDay && ['flight', 'arrival'].includes(view.type)) view = { type: 'day', day: st.filterDay };
+      // Én dag valgt: fly, landing og steder utenfor dagens by (f.eks. utsjekk der man reiser fra) vises som dagen
+      if (st.fk && view.type !== 'day' && (['flight', 'arrival'].includes(view.type) || (view.id && !st.fk.keys.has(view.id)))) view = { type: 'day', day: st.filterDay };
       st.view = view;
       if (!st.ready || !st.model) return;
       const model = st.model;
@@ -374,8 +375,13 @@
       const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
       const dayPts = (d) => {
         const pts = [];
-        model.legs.filter((l) => l.day === d && !(st.filterDay && C.isAirportLeg(l))).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
-        model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
+        if (st.fk) { // én dag valgt: dagens by
+          model.legs.filter((l) => l.day === d && st.fk.legs.has(l.target)).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
+          st.fk.keys.forEach((id) => { const it = model.byId.get(id); if (it && it.hasPos) pts.push(ll(it)); });
+          return pts;
+        }
+        model.legs.filter((l) => l.day === d).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
+        model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave') pts.push(ll(e.it)); });
         const n = model.night(d);
         if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
         return pts;
@@ -396,7 +402,7 @@
           fl.forEach((f) => { const a = st.arcs.get(f.id); if (a) pts.push(...a.coords); });
           drawArcs(fl);
           setActiveMarkers(model.entries(view.day).map((e) => e.it.id), view.day);
-          if (pts.length) camera(pts, { maxZoom: 14.5, ...inst });
+          if (pts.length) camera(pts, { maxZoom: 14.5, zoom: 13, ...inst }); // ett punkt (bare hotellet): bydelen rundt
           else camera(mexicoPts(), { maxZoom: 7, ...inst });
           break;
         }
@@ -434,7 +440,7 @@
           if (!it) break;
           drawArcs([]);
           let leg = view.leg ? model.legFor(view.leg) : null;
-          if (st.filterDay && C.isAirportLeg(leg)) leg = null;
+          if (st.fk && leg && !st.fk.legs.has(leg.target)) leg = null;
           showLeg(leg);
           setActiveMarkers([it.id], view.day);
           if (leg && leg.coords) {

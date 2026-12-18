@@ -814,14 +814,33 @@
   }
 
   // Kort beskrivelse fra Wikipedia: første setning eller to, maks ca. 280 tegn, uten telefonnumre.
-  // Det kartet viser når én dag er valgt: avtalene den dagen (med utsjekk) og hotellet natta.
-  // Ikke fly, flybuer eller flyplasser (Ben 18.12.). Nøklene er markør-id-ene i kartet.
+  // Dagens by på kartet (dagfilteret): hotellet der man sover den natta. Natt på flyet eller uten hotell:
+  // natta før (hjemreisedagen: der man våknet), ellers natta etter (utreisedagen: dit man skal). Kan være null.
+  const CITY_KM = 40;
+  function dayAnchor(model, day) {
+    for (const d of [day, addDays(day, -1), addDays(day, 1)]) {
+      const n = model.night(d);
+      if (n.hotel && !n.onPlane && n.hotel.hasPos) return n.hotel;
+    }
+    return null;
+  }
+  // Det kartet viser når én dag er valgt: dagens avtaler og etapper i dagens by (innen 40 km fra hotellet),
+  // og hotellet. Ikke fly, flyplasser, ruter til/fra flyplass (Ben 18.12.) eller punkter i byen man reiser fra
+  // (de står fortsatt i tidslinjen). keys = markør-id-ene, legs = etappene (target), away = punkter utenfor byen.
   function dayMapKeys(model, day) {
+    const anchor = dayAnchor(model, day);
+    const near = (p) => !anchor || (p && p.lat != null && km(anchor, p) <= CITY_KM);
     const keys = new Set();
-    model.entries(day).forEach((e) => { if (!['oppgave', 'fly'].includes(e.it.type)) keys.add(e.it.id); });
-    const n = model.night(day);
-    if (n.hotel && !n.onPlane) keys.add(n.hotel.id);
-    return { keys };
+    let away = 0;
+    model.entries(day).forEach((e) => {
+      const it = e.it;
+      if (['oppgave', 'fly'].includes(it.type)) return;
+      if (it.hasPos && !near(it)) { away++; return; }
+      keys.add(it.id);
+    });
+    if (anchor) keys.add(anchor.id);
+    const legs = new Set(model.legs.filter((l) => l.day === day && !isAirportLeg(l) && near(l.from) && near(l.to)).map((l) => l.target));
+    return { keys, legs, anchor, away };
   }
   // Et stopp som ligger på hotellet den dagen (f.eks. «Pitstop på hotellet»): regnes som hotellet på kartet
   // (H-markøren, ikke eget nummer) og teller ikke med i nummereringen av dagens stopp.
@@ -849,6 +868,6 @@
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,
     ITEM_FIELDS, APP_TYPES, APP_STATUSES, EMAIL_RE, PHONE_RE, isPlanned, isAppEditable, slug, newId, makeAppItem, checkAppItem,
     applyOp, planText, osmKind, typeFromOsm, osmRank, osmName, osmCity, osmPlace, openingHoursNo, httpsUrl, ideaFromOsm, shortExtract,
-    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys, isAirportLeg, hotelAt,
+    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys, dayAnchor, isAirportLeg, hotelAt,
   };
 });

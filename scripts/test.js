@@ -735,6 +735,26 @@ const tests = {
     const k = core.dayMapKeys(m, d.day).keys;
     assert.ok(![...k].some((x) => /^flyplass-/.test(x) || (m.byId.get(x) || {}).type === 'fly'));
   },
+  'dagfilter: dagens by er der man sover, kartet viser bare den byen': () => {
+    const m = core.build(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'airports.json'), 'utf8')));
+    m.days.forEach((d) => {
+      const n = m.night(d);
+      const f = core.dayMapKeys(m, d);
+      if (n.hotel && !n.onPlane && n.hotel.hasPos) assert.strictEqual(f.anchor, n.hotel, `${d}: hotellet natta`);
+      if (!f.anchor) return;
+      assert.ok(f.keys.has(f.anchor.id), `${d}: H for hotellet`);
+      f.keys.forEach((id) => { const it = m.byId.get(id); if (it && it.hasPos) assert.ok(core.km(it, f.anchor) <= 40, `${d}: ${id} ligger i dagens by`); });
+      m.legs.filter((l) => f.legs.has(l.target)).forEach((l) => assert.ok(!core.isAirportLeg(l) && l.day === d));
+    });
+    // Reisedag: første dag med en ny hotellnatt der noe av dagen ligger i forrige by
+    const travel = m.days.find((d) => core.dayMapKeys(m, d).away > 0);
+    if (travel) assert.strictEqual(core.dayMapKeys(m, travel).anchor, m.night(travel).hotel);
+    // Natt på flyet på utreisedagen: natta etter; utenfor turen: ingen by, ingen feil
+    const first = m.days[0];
+    if (m.night(first).onPlane) assert.strictEqual(core.dayAnchor(m, first), m.night(core.addDays(first, 1)).hotel || null);
+    assert.strictEqual(core.dayAnchor(m, '2030-01-01'), null);
+    assert.strictEqual(core.dayMapKeys(m, '2030-01-01').keys.size, 0);
+  },
   'stopp på hotellet (pitstop) regnes som hotellet': () => {
     const m = core.build(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'airports.json'), 'utf8')));
     const h = m.hotels.find((x) => x.hasPos && x.end);
@@ -774,7 +794,7 @@ const tests = {
       assert.strictEqual(await days(), 1);
       assert.strictEqual(await page.getAttribute('#timeline section.day', 'data-day'), '2027-02-25');
       assert.strictEqual(await page.getAttribute('#day-nav [data-jump="2027-02-25"]', 'aria-pressed'), 'true');
-      assert.match(await page.textContent('#timeline .day-filter'), /Viser torsdag 25\. feb\. Trykk på dagen igjen for å se alt\./);
+      assert.match(await page.textContent('#timeline .day-filter'), /Viser torsdag 25\. feb\. · Mexico by\. Trykk på dagen igjen for å se alt\./);
       assert.ok(await page.locator('#timeline .today-pill').count(), '«I dag» står fortsatt');
       assert.ok(await page.locator('#timeline .line.night').count(), '«Sover på» følger med');
       // Annen dag: bytter filter. En fri dag får tom-melding og «Sover på».
@@ -826,9 +846,18 @@ const tests = {
         assert.deepStrictEqual(nums, nums.map((_, i) => i + 1));
         assert.ok(!land.some((l) => /Pitstop/.test(l)));
         assert.ok(land.some((l) => /^Hotell:/.test(l)) && !land.some((l) => /\([A-Z]{3}\)$/.test(l)), 'ingen fly eller flyplasser når en dag er valgt');
-        await pg.click('#day-nav [data-jump="2027-02-24"]'); // bare fly: tomt kart, ingen feil
-        await pg.waitForTimeout(300);
-        assert.deepStrictEqual(await shown(), []);
+        // Dagens by (der man sover): bare det hotellet, og ingenting fra byen man reiser fra
+        const mdl = core.build(JSON.parse(fs.readFileSync(path.join(root, 'data', 'plan.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(root, 'data', 'airports.json'), 'utf8')));
+        for (const d of ['2027-02-24', '2027-02-27', '2027-03-02', '2027-03-09', '2027-03-11']) {
+          if (!mdl.days.includes(d)) continue;
+          await pg.click(`#day-nav [data-jump="${d}"]`);
+          await pg.waitForTimeout(200);
+          const f = core.dayMapKeys(mdl, d);
+          const hs = (await shown()).filter((l) => /^Hotell:/.test(l));
+          assert.deepStrictEqual(hs, f.anchor ? [`Hotell: ${f.anchor.title}`] : [], `${lite ? 'reservekartet' : 'MapLibre'} ${d}`);
+          const txt = await pg.textContent('#timeline .day-filter');
+          if (f.away) assert.match(txt, /kartet viser /, d);
+        }
         await pg.click('#day-nav [data-jump="2027-02-26"]');
         await pg.click('[data-tab="ideer"]'); // Idéer bruker samme kart: der vises alt
         assert.strictEqual((await shown()).length, before.length);

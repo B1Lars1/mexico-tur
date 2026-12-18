@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 46; // samme som ?v= i index.html
+  const ASSET_V = 47; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -539,7 +539,11 @@
       const p = parts(state.day);
       const day = renderDay(state.day);
       const label = `${WD_LONG[p.wd]} ${p.d}. ${MON_SHORT[p.m]}`;
-      tl.innerHTML = `<div class="day-filter" role="status"><p>Viser <strong>${esc(label)}</strong>${label.endsWith('.') ? '' : '.'} Trykk på dagen igjen for å se alt.</p><button type="button" class="day-filter-all" data-jump="${state.day}">Vis alt</button></div>`
+      // Byen kartet viser (der man sover). Ligger noe av dagen i en annen by (reisedag), står det at kartet viser denne.
+      const fk = C.dayMapKeys(m, state.day);
+      const city = fk.anchor ? cityOf(fk.anchor) : '';
+      const where = city ? ` · ${fk.away ? 'kartet viser ' : ''}${esc(city)}.` : (label.endsWith('.') ? '' : '.');
+      tl.innerHTML = `<div class="day-filter" role="status"><p>Viser <strong>${esc(label)}</strong>${where} Trykk på dagen igjen for å se alt.</p><button type="button" class="day-filter-all" data-jump="${state.day}">Vis alt</button></div>`
         + (day || `<p class="day-empty">Ingen treff denne dagen.</p>`);
       observeFocus();
       return;
@@ -758,6 +762,11 @@
     if (el.id === 'hero') view = state.day ? { type: 'day', day: state.day } : { type: 'trip' };
     else if (el.id === 'ideas') view = { type: 'ideas', ids: shownIdeas().filter((x) => x.hasPos).map((x) => x.id) };
     else { el.classList.add('is-focus'); view = JSON.parse(el.dataset.view); }
+    // Dagfilteret: fly, landing og steder utenfor dagens by vises på kartet som dagen (samme regel som i kartene)
+    if (state.day && state.tab === 'plan' && view && view.type !== 'day' && view.type !== 'trip') {
+      const fk = C.dayMapKeys(state.model, state.day);
+      if (['flight', 'arrival'].includes(view.type) || (view.id && !fk.keys.has(view.id))) view = { type: 'day', day: state.day };
+    }
     const sec = el.closest && el.closest('.day');
     const d = sec ? sec.dataset.day : state.day;
     if (d !== state.focusDay) {
@@ -781,12 +790,14 @@
     }
     const it = view.id ? state.model.byId.get(view.id) : null;
     if (view.type === 'day') {
-      cap2.innerHTML = `<strong>${esc(cap(fmtLong(view.day)))}</strong><span>${esc(cityOf(dayPlace(view.day) || { place: '' }) || 'Reisedag')}</span>`;
+      const anchor = state.day === view.day && state.tab === 'plan' ? C.dayAnchor(state.model, view.day) : null; // dagfilteret: byen kartet viser
+      cap2.innerHTML = `<strong>${esc(cap(fmtLong(view.day)))}</strong><span>${esc(cityOf(anchor || dayPlace(view.day) || { place: '' }) || 'Reisedag')}</span>`;
     } else if (view.type === 'flight' && it) {
       const f = it.flight || {};
       cap2.innerHTML = `<strong>${esc(f.no || 'Fly')} · ${esc(f.from || '')} → ${esc(f.to || '')}</strong><span>${!isNaN(it.endAt) ? esc(fmtDur((it.endAt - it.startAt) / 60000)) + ' · ' : ''}${f.fromAp && f.toAp ? esc(fmtKm(C.km(f.fromAp, f.toAp))) : ''}</span>`;
     } else if (it) {
-      const L = view.leg ? legInfo(view.leg) : null;
+      let L = view.leg ? legInfo(view.leg) : null;
+      if (L && state.day && state.tab === 'plan' && !C.dayMapKeys(state.model, state.day).legs.has(L.leg.target)) L = null; // ruten vises ikke på kartet
       const nh = view.type === 'point' && it.hasPos ? nearestHotel(it) : null;
       const sub = L ? `${travelText(L.t, L.min)} · ${fmtKm(L.t.km)}` : view.type === 'night' ? 'Sover her' : view.type === 'checkout' ? 'Utsjekk' : view.type === 'arrival' ? 'Ankomst' : nh ? `${fmtKm(nh.km)} fra ${nh.hotel.title}` : '';
       cap2.innerHTML = `<strong>${esc(it.title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}`;

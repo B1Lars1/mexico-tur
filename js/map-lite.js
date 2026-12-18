@@ -58,7 +58,7 @@
     // Én dag valgt: bare den dagens markører og flybuer (ingen idéer uten dato)
     function applyFilter() {
       if (!st.model) return;
-      const f = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
+      const f = st.fk = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
       st.markers.forEach((m, key) => {
         const on = !f || f.keys.has(key);
         if (on && !map.hasLayer(m)) m.addTo(map);
@@ -145,7 +145,8 @@
 
     function apply(view) {
       // Én dag valgt: ingen fly på kartet, så fly og landing vises som resten av dagen
-      if (st.filterDay && ['flight', 'arrival'].includes(view.type)) view = { type: 'day', day: st.filterDay };
+      // Én dag valgt: fly, landing og steder utenfor dagens by (f.eks. utsjekk der man reiser fra) vises som dagen
+      if (st.fk && view.type !== 'day' && (['flight', 'arrival'].includes(view.type) || (view.id && !st.fk.keys.has(view.id)))) view = { type: 'day', day: st.filterDay };
       st.view = view;
       if (!st.model) return;
       const model = st.model;
@@ -165,12 +166,17 @@
           const fl = st.filterDay ? [] : model.flights.filter((f) => f.date === view.day || f.arrDate === view.day);
           drawArcs(fl);
           const pts = arcPts(fl);
-          model.legs.filter((l) => l.day === view.day && !(st.filterDay && C.isAirportLeg(l))).forEach((l) => pts.push(...(l.coords || []).map(flip)));
-          model.entries(view.day).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
-          const n = model.night(view.day);
-          if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
+          if (st.fk) { // én dag valgt: dagens by
+            model.legs.filter((l) => l.day === view.day && st.fk.legs.has(l.target)).forEach((l) => pts.push(...(l.coords || []).map(flip)));
+            st.fk.keys.forEach((id) => { const x = model.byId.get(id); if (x && x.hasPos) pts.push(ll(x)); });
+          } else {
+            model.legs.filter((l) => l.day === view.day).forEach((l) => pts.push(...(l.coords || []).map(flip)));
+            model.entries(view.day).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave') pts.push(ll(e.it)); });
+            const n = model.night(view.day);
+            if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
+          }
           setActive(model.entries(view.day).map((e) => e.it.id));
-          fit(pts.length ? pts : model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll), pts.length ? 14.5 : 7);
+          fit(pts.length ? pts : model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll), pts.length ? (pts.length === 1 ? 13 : 14.5) : 7);
           break;
         }
         case 'flight': {
@@ -199,7 +205,7 @@
         case 'stop': case 'hotel': case 'point': {
           if (!it) break;
           let leg = view.leg ? model.legFor(view.leg) : null;
-          if (st.filterDay && C.isAirportLeg(leg)) leg = null;
+          if (st.fk && leg && !st.fk.legs.has(leg.target)) leg = null;
           drawLeg(leg);
           setActive([it.id]);
           if (leg && leg.coords) fit(leg.coords.map(flip), 16);
