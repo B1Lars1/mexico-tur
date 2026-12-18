@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 51; // samme som ?v= i index.html
+  const ASSET_V = 52; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -680,6 +680,7 @@
   // Trykk på en dag: tidslinjen viser bare den dagen. Samme dag igjen (eller «Hele turen»): alt.
   function jumpTo(d) {
     if (d === 'top') {
+      state.leftTop = false; state.toTop = true; // oversikten igjen når den jevne rullingen er oppe
       if (state.day) setDay(null);
       scrollToY(0, true);
       return;
@@ -693,6 +694,7 @@
   function setDay(d) {
     const prev = state.day;
     state.day = d;
+    state.leftTop = false;
     syncMapDay();
     state.focusEl = null; state.focusDay = undefined;
     renderDayNav();
@@ -727,18 +729,27 @@
     const tabs = $('tabbar').getBoundingClientRect().height || 0;
     return Math.round(bottom + (window.innerHeight - tabs - bottom) * 0.28);
   }
-  // v51: de siste kortene når aldri fokuslinja, fordi lista ikke kan rulles lenger. Den siste strekningen av rullingen
-  // flytter derfor linja jevnt ned mot bunnen av det synlige feltet (over fanelinja), så hvert kort får sin tur og
-  // siste kort har fokus når lista er rullet helt ned.
+  // v51/v52: fokuslinja står fast midt i feltet, men lista kan ikke rulles forbi endene. Uten justering fikk de første og
+  // de siste kortene aldri fokus. Nær toppen flyttes linja derfor jevnt opp til toppen av første kort (helt øverst har
+  // første kort fokus), og nær bunnen jevnt ned mot bunnen av det synlige feltet (helt nederst har siste kort fokus).
+  // Linja beveger seg 1 px per rullet px, så alle kort får sin tur. Toppen bare i Plan (Idéer har sin oversikt øverst).
   function focusEnd(y) {
-    const m = $('main');
+    const m = $('main'), s = m.scrollTop;
+    let top = null;
+    if (state.tab === 'plan') {
+      const first = [...document.querySelectorAll(listSel())].find((c) => c.dataset.view !== 'null');
+      if (first) {
+        const d = first.getBoundingClientRect().top + s - y; // første korts topp ved scrollTop 0, målt fra linja
+        if (s < Math.abs(d)) top = y + Math.sign(d) * (Math.abs(d) - s);
+      }
+    }
     const bottom = isWide() ? window.innerHeight : window.innerHeight - ($('tabbar').getBoundingClientRect().height || 0);
-    const target = bottom - 40;
-    const span = target - y;
-    if (span <= 0) return y;
-    const left = m.scrollHeight - m.clientHeight - m.scrollTop;
-    if (left >= span) return y;
-    return Math.round(y + span - Math.max(0, left));
+    const span = bottom - 40 - y;
+    const left = m.scrollHeight - m.clientHeight - s;
+    const low = span > 0 && left < span ? y + span - Math.max(0, left) : null;
+    // Kort liste der begge gjelder: den enden man er nærmest
+    if (top != null && (low == null || s <= left)) return Math.round(top);
+    return Math.round(low != null ? low : y);
   }
   let io = null, focusTimer = 0;
   function observeFocus() {
@@ -772,7 +783,11 @@
     const hero = $('hero').getBoundingClientRect();
     let el = null;
     // Mobil: toppen ligger over kartet og når aldri fokuslinja, så helt øverst gjelder også som «hele turen»
-    if (state.tab === 'plan' && (hero.bottom > y || scrollY() < 8)) el = $('hero');
+    // v52: bare til man har rullet bort fra toppen (etter oppstart, «Hele turen» eller valg av dag). Ruller man opp igjen,
+    // har første kort fokus.
+    if (state.toTop && scrollY() < 8) state.toTop = false;
+    if (state.tab === 'plan' && scrollY() >= 8 && !state.toTop) state.leftTop = true;
+    if (state.tab === 'plan' && !state.leftTop && (hero.bottom > y || scrollY() < 8)) el = $('hero');
     else {
       const cands = document.querySelectorAll(listSel());
       for (const c of cands) {
