@@ -75,9 +75,10 @@ DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 TRANSP:TRANSPARENT
 DESCRIPTION:Bordene for 25. feb åpner på OpenTable 25. januar kl. 00:00 m
- eksikansk tid (07:00 norsk tid)\, 31 dager i forveien. Bordet er tenkt kl.
-  19:00–20:30\; book så fort de åpner. Uten bord kan Lardo eller Campob
- aja brukes.\n\nhttps://b1lars1.github.io/mexico-tur/#book-hugo-0225
+ eksikansk tid (07:00 norsk tid)\, 31 dager i forveien. Online ser det ut t
+ il at bare tidene 18:30–19:30 kan bookes\, så planen bruker kl. 19:00. 
+ Book så fort de åpner. Uten bord kan Lardo eller Campobaja brukes.\n\nht
+ tps://b1lars1.github.io/mexico-tur/#book-hugo-0225
 URL:https://b1lars1.github.io/mexico-tur/#book-hugo-0225
 END:VEVENT
 BEGIN:VEVENT
@@ -453,8 +454,8 @@ BEGIN:VEVENT
 UID:ide-hugo-vinbar@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Hugo (vinbar)
-DTSTART;TZID=America/Mexico_City:20270225T203000
-DTEND;TZID=America/Mexico_City:20270225T220000
+DTSTART;TZID=America/Mexico_City:20270225T190000
+DTEND;TZID=America/Mexico_City:20270225T203000
 LOCATION:Calle Veracruz 38\, Roma Norte\, Mexico by
 GEO:19.41865;-99.17517
 DESCRIPTION:Tips fra Stine: Dødskul vinbar med nydelig mat!!! Anbefalt av 
@@ -516,8 +517,8 @@ BEGIN:VEVENT
 UID:ide-colima-gata@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Calle Colima (Roma Norte)
-DTSTART;TZID=America/Mexico_City:20270225T173000
-DTEND;TZID=America/Mexico_City:20270225T184000
+DTSTART;TZID=America/Mexico_City:20270225T163000
+DTEND;TZID=America/Mexico_City:20270225T174000
 LOCATION:Calle Colima\, Roma Norte\, Mexico by
 GEO:19.41953;-99.16162
 DESCRIPTION:Tips fra Stine: Favorittgate som vi elsket – bare gå opp og 
@@ -555,8 +556,8 @@ BEGIN:VEVENT
 UID:ide-bar-mauro@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Bar Mauro
-DTSTART;TZID=America/Mexico_City:20270225T190000
-DTEND;TZID=America/Mexico_City:20270225T201000
+DTSTART;TZID=America/Mexico_City:20270225T174500
+DTEND;TZID=America/Mexico_City:20270225T184000
 LOCATION:Calle Tabasco 149\, Roma Norte\, Mexico by
 GEO:19.41936;-99.15932
 DESCRIPTION:Tips fra Stine: Innom for en rask drink før middag. Lite\, kul
@@ -581,8 +582,8 @@ BEGIN:VEVENT
 UID:ide-bar-felix@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Bar Felix
-DTSTART;TZID=America/Mexico_City:20270225T223000
-DTEND;TZID=America/Mexico_City:20270225T233000
+DTSTART;TZID=America/Mexico_City:20270225T213000
+DTEND;TZID=America/Mexico_City:20270225T223000
 LOCATION:Avenida Álvaro Obregón\, Roma Norte\, Mexico by
 GEO:19.41849;-99.15763
 DESCRIPTION:Tips fra Stine: Vi kalte den bare «kule baren» fordi det var 
