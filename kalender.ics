@@ -116,11 +116,12 @@ SUMMARY:Frist: Sjekk åpningstider og adresser som ikke er bekreftet
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Mangler: Borel\, Kiyo Café\, Bodæga\, Centro de Abasto og Mem
- elas Doña Vale (Oaxaca)\, Hotel Los Amantes (terrassen: er den åpen for 
- alle?)\,. Memelas San Agustín stenger ca. kl. 17 og er satt til lørdag k
- l. 15:50. Barra Popular er tatt ut av planen (ikke funnet på nettet).\n\n
- https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
+DESCRIPTION:Mangler: Borel (Mexico by) og Hotel Los Amantes (er terrassen 
+ åpen for alle?). Sjekket: Bodæga (08–15)\, Kiyo (08:30–16:30)\, Cent
+ ro de Abasto (07–20)\, Memelas Doña Vale (07–12\, ikke søndag). Meme
+ las San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Barr
+ a Popular er tatt ut (ikke funnet på nettet).\n\nhttps://b1lars1.github.i
+ o/mexico-tur/#sjekk-apningstider-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
 END:VEVENT
 BEGIN:VEVENT
@@ -332,8 +333,8 @@ BEGIN:VEVENT
 UID:pitstop-hotell-0301@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
-DTSTART;TZID=America/Mexico_City:20270301T140000
-DTEND;TZID=America/Mexico_City:20270301T161500
+DTSTART;TZID=America/Mexico_City:20270301T123000
+DTEND;TZID=America/Mexico_City:20270301T143000
 LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
 GEO:17.06771;-96.71592
 DESCRIPTION:Hvile og pakking. Flyet går kl. 07:00 tirsdag.\n\nhttps://b1la
@@ -723,15 +724,15 @@ BEGIN:VEVENT
 UID:ide-centro-de-abasto@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Centro de Abasto
-DTSTART;TZID=America/Mexico_City:20270301T103000
-DTEND;TZID=America/Mexico_City:20270301T111000
+DTSTART;TZID=America/Mexico_City:20270301T105000
+DTEND;TZID=America/Mexico_City:20270301T113000
 LOCATION:Central de Abasto\, Oaxaca
 GEO:17.05758;-96.73395
 DESCRIPTION:Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle 
  dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort mat
  marked\, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som i
- dé.\nIngen åpningstider funnet for Oaxaca. Lørdag er travlest. Sjekk i 
- god tid.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
+ dé.\nÅpent hver dag kl. 07–20 (Google). Gå tidlig.\n\nhttps://b1lars1
+ .github.io/mexico-tur/#ide-centro-de-abasto
 URL:https://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
 END:VEVENT
 BEGIN:VEVENT
@@ -764,14 +765,15 @@ BEGIN:VEVENT
 UID:ide-memelas-dona-vale@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Memelas Doña Vale
-DTSTART;TZID=America/Mexico_City:20270301T093000
-DTEND;TZID=America/Mexico_City:20270301T103000
+DTSTART;TZID=America/Mexico_City:20270301T100000
+DTEND;TZID=America/Mexico_City:20270301T105000
 LOCATION:Central de Abasto (Prolongación de Victoria)\, Oaxaca
 GEO:17.05693;-96.73283
 DESCRIPTION:Tips fra Stine: Det var dette vi skulle til Centro de Abasto fo
  r å spise\, men det var stengt den dagen. Sjekk åpningstidene. Åpent ma
- n–lør ca. 7–12\, stengt søndag.\n\nhttps://b1lars1.github.io/mexico-
- tur/#ide-memelas-dona-vale
+ n–lør ca. 7–12\, stengt søndag.\nÅpent mandag–lørdag kl. 07–12
+ \, stengt søndag (Google). Gå før kl. 12.\n\nhttps://b1lars1.github.io/
+ mexico-tur/#ide-memelas-dona-vale
 URL:https://b1lars1.github.io/mexico-tur/#ide-memelas-dona-vale
 END:VEVENT
 BEGIN:VEVENT
@@ -827,8 +829,8 @@ BEGIN:VEVENT
 UID:ide-tacos-empanadas-del-carmen@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Tacos/Empanadas Del Carmen
-DTSTART;TZID=America/Mexico_City:20270301T112000
-DTEND;TZID=America/Mexico_City:20270301T114500
+DTSTART;TZID=America/Mexico_City:20270301T113500
+DTEND;TZID=America/Mexico_City:20270301T120000
 LOCATION:Hj. Nuño del Mercado / 20 de Noviembre\, Centro\, Oaxaca
 GEO:17.05468;-96.72807
 DESCRIPTION:Tips fra Stine: Ei dame med ei tralle på gata. Av og til empan
@@ -857,27 +859,28 @@ BEGIN:VEVENT
 UID:ide-kiyo-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Kiyo Café
-DTSTART;TZID=America/Mexico_City:20270301T163000
-DTEND;TZID=America/Mexico_City:20270301T172000
+DTSTART;TZID=America/Mexico_City:20270301T150000
+DTEND;TZID=America/Mexico_City:20270301T155000
 LOCATION:Calle Manuel Bravo 312\, Oaxaca
 GEO:17.06531;-96.72679
 DESCRIPTION:Tips fra Stine: Veldig trendy og kult – pistasjboller og -cro
- issant.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram (@kiyo
- .cafe).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
+ issant.\nÅpent hver dag kl. 08:30–16:30.\n\nhttps://b1lars1.github.io/m
+ exico-tur/#ide-kiyo-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-muss-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Muss Café
-DTSTART;TZID=America/Mexico_City:20270301T121500
-DTEND;TZID=America/Mexico_City:20270301T134500
+DTSTART;TZID=America/Mexico_City:20270227T164500
+DTEND;TZID=America/Mexico_City:20270227T172000
 LOCATION:Avenida Miguel Hidalgo\, Oaxaca
 GEO:17.0607;-96.72314
 DESCRIPTION:Tips fra Stine: Digg mat og kaffe\, brunch-aktig. Gå opp i 2. 
  etasje!\nBrunch/lunsj. Gå opp i 2. etasje.\nÅpent mandag–lørdag kl. 0
  7:30–21:30\, søndag 08–15 (TableJourney). Adressen er Miguel Hidalgo 
- 911.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-muss-cafe
+ 911.\nSatt til lørdag\, siden Bodæga stenger kl. 15.\n\nhttps://b1lars1.
+ github.io/mexico-tur/#ide-muss-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-muss-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -899,13 +902,14 @@ BEGIN:VEVENT
 UID:ide-bodaega@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Bodæga
-DTSTART;TZID=America/Mexico_City:20270227T164500
-DTEND;TZID=America/Mexico_City:20270227T172000
+DTSTART;TZID=America/Mexico_City:20270301T083000
+DTEND;TZID=America/Mexico_City:20270301T093000
 LOCATION:Miguel Hidalgo 1203\, Centro\, Oaxaca
 GEO:17.06013;-96.72068
-DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\nÅpningstid ikke funnet.
-  Det er ofte kø. Bakerier kan være utsolgt på ettermiddagen\, så sjekk
-  før dere går.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-bodaega
+DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\nÅpent hver dag kl. 08
+ –15. De bakser bare én gang om dagen\, så gå tidlig. Fellesbord\, ing
+ en reservasjon. Stengt 1.–2. januar (ikke relevant for turen).\n\nhttps:
+ //b1lars1.github.io/mexico-tur/#ide-bodaega
 URL:https://b1lars1.github.io/mexico-tur/#ide-bodaega
 END:VEVENT
 BEGIN:VEVENT

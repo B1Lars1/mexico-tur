@@ -153,21 +153,21 @@
       "s": 1263,
       "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xE`QjBt\\hEMdA"
     },
-    "17.05955,-96.72344>17.06013,-96.72068": {
+    "17.05955,-96.72344>17.06070,-96.72314": {
       "from": "Memelas San Agustín",
-      "to": "Bodæga",
+      "to": "Muss Café",
       "mode": "foot",
-      "m": 359,
-      "s": 293,
-      "geom": "g~bgBfhjmQLeAyDi@pAgK"
+      "m": 177,
+      "s": 144,
+      "geom": "g~bgBfhjmQLeAyDi@K|@"
     },
-    "17.06013,-96.72068>17.06747,-96.71608": {
-      "from": "Bodæga",
+    "17.06070,-96.72314>17.06747,-96.71608": {
+      "from": "Muss Café",
       "to": "Barrio de Jalatlaco",
       "mode": "foot",
-      "m": 1199,
-      "s": 965,
-      "geom": "aacgBnximQyDk@h@kEag@aGc@gCPiIMA"
+      "m": 1425,
+      "s": 1154,
+      "geom": "_dcgBtfjmQJ}@a]gE{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIMA"
     },
     "17.06747,-96.71608>17.06771,-96.71592": {
       "from": "Barrio de Jalatlaco",
@@ -249,13 +249,21 @@
       "s": 944,
       "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
     },
-    "17.06771,-96.71592>17.05693,-96.73283": {
+    "17.06771,-96.71592>17.06013,-96.72068": {
       "from": "City Centro by Marriott Oaxaca",
+      "to": "Bodæga",
+      "mode": "foot",
+      "m": 1227,
+      "s": 988,
+      "geom": "gpdgB|yhmQ`ADQhIb@fC`g@`Gi@jExDj@"
+    },
+    "17.06013,-96.72068>17.05693,-96.73283": {
+      "from": "Bodæga",
       "to": "Memelas Doña Vale",
-      "mode": "car",
-      "m": 3961,
-      "s": 349,
-      "geom": "gpdgB|yhmQWCa@xI`AKhC\\dAAj@QtBqA`@AhDf@tFo@aCxVlh@bHlVjCdMfAzBvPn@vBLbCc@lBsAbB_GtB_AdAaEhDaAdBg@rB[tCaNQ"
+      "mode": "foot",
+      "m": 1914,
+      "s": 1543,
+      "geom": "aacgBnximQqAfKxDh@mAvJDHc@|D~UvC{C|Ye@`AmFdD`JP"
     },
     "17.05693,-96.73283>17.05758,-96.73395": {
       "from": "Memelas Doña Vale",
@@ -273,21 +281,13 @@
       "s": 638,
       "geom": "kobgBrllmQh@Yp@y@fHgErAgWd@}DRB"
     },
-    "17.05468,-96.72807>17.06070,-96.72314": {
+    "17.05468,-96.72807>17.06771,-96.71592": {
       "from": "Tacos/Empanadas Del Carmen",
-      "to": "Muss Café",
-      "mode": "foot",
-      "m": 1137,
-      "s": 916,
-      "geom": "y~agBtekmQoEs@d@}Da\\aEdA}JyDe@XgC"
-    },
-    "17.06070,-96.72314>17.06771,-96.71592": {
-      "from": "Muss Café",
       "to": "Pitstop på hotellet",
-      "mode": "foot",
-      "m": 1453,
-      "s": 1176,
-      "geom": "_dcgBtfjmQJ}@a]gE{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIaAE"
+      "mode": "car",
+      "m": 2584,
+      "s": 275,
+      "geom": "y~agBtekmQSCl@eEZ}DuV}C`DeWo}@iMRiDc@gCPiIaAE"
     },
     "17.06771,-96.71592>17.06531,-96.72679": {
       "from": "Pitstop på hotellet",
