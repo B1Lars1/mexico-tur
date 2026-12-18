@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 48; // samme som ?v= i index.html
+  const ASSET_V = 49; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -740,6 +740,9 @@
     if (state.tab !== 'plan' && state.tab !== 'ideer') return;
     // Rett etter at kartet har byttet størrelse: behold det man så på
     if (state.focusEl && performance.now() < (state.holdFocus || 0)) return;
+    // v49: kortet man trykket på, styrer kartet så lenge det er synlig. Uten dette tok kortet ved fokuslinja over
+    // igjen ved minste rulling (eller når kortet vokste), og kartet pendlet fram og tilbake.
+    if (pinned()) return;
     const y = focusLine();
     // Øverst på siden: hele turen (idélista: alle idéene)
     const hero = $('hero').getBoundingClientRect();
@@ -757,6 +760,22 @@
     }
     if (!el || el === state.focusEl) return;
     setFocus(el);
+  }
+  // Kortet man sist trykket på (state.pin). Slippes når det er rullet ut av lista som vises, eller lista tegnes på nytt.
+  function pinned() {
+    const el = state.pin;
+    if (!el) return false;
+    if (el !== state.focusEl || !el.isConnected || !el.closest(state.tab === 'ideer' ? '#ideas' : '#timeline')) { state.pin = null; return false; }
+    const r = el.getBoundingClientRect();
+    const top = isWide() ? 0 : $('map-pane').getBoundingClientRect().top + paneH();
+    const bottom = isWide() ? window.innerHeight : window.innerHeight - ($('tabbar').getBoundingClientRect().height || 0);
+    if (Math.min(r.bottom, bottom) - Math.max(r.top, top) >= 24) return true;
+    state.pin = null;
+    return false;
+  }
+  function pinFocus(el) {
+    setFocus(el);
+    state.pin = el;
   }
   function setFocus(el) {
     if (state.focusEl) state.focusEl.classList.remove('is-focus');
@@ -2749,7 +2768,7 @@
       }
       if (card2 && !t.closest('a, button:not(.line):not(.more-btn)')) {
         if (card2.dataset.view !== 'null') {
-          setFocus(card2);
+          pinFocus(card2);
           if (!isWide()) {
             const mp = $('map-pane').getBoundingClientRect();
             if (mp.bottom < 40) $('map-pane').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
@@ -2776,7 +2795,7 @@
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.card[data-view]')) {
         e.preventDefault();
         toggleCard(e.target);
-        if (e.target.closest('#timeline') && e.target.dataset.view !== 'null') setFocus(e.target);
+        if (e.target.closest('#timeline') && e.target.dataset.view !== 'null') pinFocus(e.target);
       }
       // Piltaster i fanelinja
       if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest && e.target.closest('[role="tablist"]')) {

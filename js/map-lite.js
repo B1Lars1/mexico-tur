@@ -124,8 +124,21 @@
       const p = window.TripMap && TripMap.framePad ? TripMap.framePad(el) : { top: 44, bottom: 44, left: 44, right: 44 };
       return { paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom] };
     }
+    // Alle punktene ligger innenfor kantavstanden, og kartet er ikke mer enn 1,5 zoomnivå lenger ute enn målet
+    function inView(latlngs, maxZoom) {
+      const sz = map.getSize();
+      if (!sz.x || !sz.y) return false;
+      const p = window.TripMap && TripMap.framePad ? TripMap.framePad(el) : { top: 44, bottom: 44, left: 44, right: 44 };
+      const target = latlngs.length === 1 ? (maxZoom || 14) : Math.min(maxZoom || 16, map.getBoundsZoom(L.latLngBounds(latlngs), false, L.point(p.left + p.right, p.top + p.bottom)));
+      if (target - map.getZoom() > 1.5) return false;
+      return latlngs.every((ll0) => {
+        const q = map.latLngToContainerPoint(ll0);
+        return q.x >= p.left && q.x <= sz.x - p.right && q.y >= p.top && q.y <= sz.y - p.bottom;
+      });
+    }
     function fit(latlngs, maxZoom) {
       if (!latlngs.length) return;
+      if (inView(latlngs, maxZoom)) return; // v49: alt synlig allerede, kartet står stille (som hovedkartet)
       if (latlngs.length === 1) { map.setView(latlngs[0], maxZoom || 14, { animate: false }); return; }
       map.fitBounds(L.latLngBounds(latlngs), { ...pad(), maxZoom: maxZoom || 16, animate: false });
     }

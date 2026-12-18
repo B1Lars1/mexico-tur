@@ -304,12 +304,31 @@
       target.pitch = p.pitch || 0;
       target.bearing = p.bearing || 0;
       if (p.pitch) target.zoom -= 0.25;
+      // v49: står alt allerede godt synlig i kartet (og det er ikke altfor langt ute), flytter ikke kartet seg.
+      // Da bytter bare markøren og ruta, så kartet ikke hopper fram og tilbake mellom kort i samme bydel.
+      if (!p.force && inView(coords, padding, target.zoom)) return;
       map.stop();
-      if (reduced() || p.instant) map.jumpTo(target);
+      if (reduced() || p.instant) { map.jumpTo(target); return; }
+      // Kort flytt (samme by): rolig glid uten «fly»-buen som zoomer ut og inn igjen. Langt: flyTo som før.
+      const c = map.project(target.center), cv = map.getCanvas();
+      const w = cv.clientWidth || 300, h = cv.clientHeight || 200;
+      const near = Math.abs(map.getZoom() - target.zoom) <= 4 && c.x > -w && c.x < 2 * w && c.y > -h && c.y < 2 * h;
+      if (near) map.easeTo({ ...target, duration: 650, essential: false });
       else {
         const far = Math.abs(map.getZoom() - target.zoom) > 4;
         map.flyTo({ ...target, duration: far ? 2200 : 1300, curve: 1.35, essential: false });
       }
+    }
+    // Alle punktene ligger innenfor kantavstanden, og kartet er ikke mer enn 1,5 zoomnivå lenger ute enn målet
+    function inView(coords, padding, zoom) {
+      if (!st.ready || map.isMoving()) return false;
+      if (zoom - map.getZoom() > 1.5) return false;
+      const cv = map.getCanvas(), w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return false;
+      return coords.every((ll0) => {
+        const q = map.project(ll0);
+        return q.x >= padding.left && q.x <= w - padding.right && q.y >= padding.top && q.y <= h - padding.bottom;
+      });
     }
 
     function drawArcs(flights) {
