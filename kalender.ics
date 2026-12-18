@@ -172,6 +172,32 @@ DESCRIPTION:Innsjekk 2027-02-24 kl. 15:00. Utsjekk 2027-02-27 kl. 12:00.\n\
 URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-luciana
 END:VEVENT
 BEGIN:VEVENT
+UID:pitstop-hotell-0225@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pitstop på hotellet
+DTSTART;TZID=America/Mexico_City:20270225T173000
+DTEND;TZID=America/Mexico_City:20270225T190000
+LOCATION:Campeche 416\, Hipódromo Condesa\, Cuauhtémoc\, 06170 Ciudad de 
+ México
+GEO:19.41058;-99.17666
+DESCRIPTION:Hvile og skifte før middag på Hugo kl. 19:30.\n\nhttps://b1la
+ rs1.github.io/mexico-tur/#pitstop-hotell-0225
+URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0225
+END:VEVENT
+BEGIN:VEVENT
+UID:pitstop-hotell-0226@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Pitstop på hotellet
+DTSTART;TZID=America/Mexico_City:20270226T164500
+DTEND;TZID=America/Mexico_City:20270226T180000
+LOCATION:Campeche 416\, Hipódromo Condesa\, Cuauhtémoc\, 06170 Ciudad de 
+ México
+GEO:19.41058;-99.17666
+DESCRIPTION:Hvile og skifte før Salón Palomilla kl. 18:30.\n\nhttps://b1l
+ ars1.github.io/mexico-tur/#pitstop-hotell-0226
+URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0226
+END:VEVENT
+BEGIN:VEVENT
 UID:fly-am1048@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:AM 1048 Mexico by – Oaxaca
@@ -451,6 +477,22 @@ DESCRIPTION:Tips fra Stine: Var ikke her selv\, men ser veldig kult ut. Spa
  rte det til Oaxaca.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-mercado-m
  edellin
 URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-perla-valtierra@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Perla Valtierra
+DTSTART;TZID=America/Mexico_City:20270226T154500
+DTEND;TZID=America/Mexico_City:20270226T163000
+LOCATION:Av. Parque España 17\, Roma Norte (grensen mot Condesa)\, Mexico 
+ by
+GEO:19.41639;-99.17101
+DESCRIPTION:Tips fra Stine: Veldig kul interiørbutikk (keramikk). Condesa 
+ er favorittbydelen min. Nytt showroom åpnet juni 2026 (Quién)\; det før
+ ste lå i Juárez (Berlín 37).\nSjekk åpningstidene før dere går dit. 
+ Parque España ligger rett ved.\n\nhttps://b1lars1.github.io/mexico-tur/#i
+ de-perla-valtierra
+URL:https://b1lars1.github.io/mexico-tur/#ide-perla-valtierra
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-hugo-vinbar@mexico-tur

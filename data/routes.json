@@ -57,13 +57,21 @@
       "s": 1162,
       "geom": "a{ouBbof|QxBtOhHtAD^jIhBHBGJbAVGVbAbFjBYjAHrMtClEnAk@xC"
     },
-    "19.41113,-99.16867>19.41865,-99.17517": {
+    "19.41113,-99.16867>19.41058,-99.17666": {
       "from": "Churrería El Moro (Condesa)",
+      "to": "Pitstop på hotellet",
+      "mode": "foot",
+      "m": 961,
+      "s": 769,
+      "geom": "{enuBl{g|QMn@vA|Af@lB@nAHDMTIzAh@~IkF`NDnCtD~AYt@"
+    },
+    "19.41058,-99.17666>19.41865,-99.17517": {
+      "from": "Pitstop på hotellet",
       "to": "Hugo (vinbar)",
       "mode": "foot",
-      "m": 1269,
-      "s": 1015,
-      "geom": "{enuBl{g|QMn@KGu@vDmBj@}@K[T_@MoBjHMCKb@i@FGWuB|@qAHgAAqCw@uBjDYMoIpMqB|A"
+      "m": 1114,
+      "s": 891,
+      "geom": "ucnuBxli|QkBnESK{ArDqe@qTITi@c@kAz@"
     },
     "19.41865,-99.17517>19.41849,-99.15763": {
       "from": "Hugo (vinbar)",
@@ -97,13 +105,29 @@
       "s": 1259,
       "geom": "g`nuB`yf|Q|AtNgOdC}A]Rr@c@Kk@nCeFiAkAIoAJm@Tq@j@_AnBcDq@?LeAGiF|@BNaANMMoEr@Gc@"
     },
-    "19.41952,-99.16794>19.41419,-99.16263": {
+    "19.41952,-99.16794>19.41639,-99.17101": {
       "from": "Casa 1900 Pan & Café",
+      "to": "Perla Valtierra",
+      "mode": "foot",
+      "m": 716,
+      "s": 573,
+      "geom": "e{ouBtvg|QFb@QBxBlPjMoBb@Ba@XLRSNDLPKJ~@"
+    },
+    "19.41639,-99.17101>19.41058,-99.17666": {
+      "from": "Perla Valtierra",
+      "to": "Pitstop på hotellet",
+      "mode": "foot",
+      "m": 1197,
+      "s": 960,
+      "geom": "ihouB~ih|QK_AQJEMz@o@HJJGBX`@U?j@l@rBd@x@NNlBj@C\\VDwAxDpW|LBzBtD~AYt@"
+    },
+    "19.41058,-99.17666>19.41419,-99.16263": {
+      "from": "Pitstop på hotellet",
       "to": "Salón Palomilla",
       "mode": "foot",
-      "m": 1004,
-      "s": 806,
-      "geom": "e{ouBtvg|QOcAOBa@sCn@Ud@aAbMqBLWZN~Es@Bg@\\HVg@TDnFkKUyB"
+      "m": 1771,
+      "s": 1421,
+      "geom": "ucnuBxli|QXu@uD_BMqKAcTMCz@oEoAaCsAg@x@kEsEcAb@qC_@IEo@eDw@_CeS"
     },
     "19.41058,-99.17666>19.42265,-99.07778": {
       "from": "Casa Luciana Condesa",
