@@ -1515,6 +1515,23 @@
       "url": "",
       "cost": "",
       "note": "Lagt inn fra en Google Maps-lenke."
+    },
+    {
+      "id": "ide-mercado-de-coyoacan",
+      "type": "marked",
+      "status": "ide",
+      "title": "Mercado de Coyoacán",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "Calle Ignacio Allende, Colonia Del Carmen, 04100 Ciudad de México",
+      "lat": 19.35279,
+      "lng": -99.1615,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Lokalt marked med mat og gatekjøkken, rett ved Frida Kahlo-museet. Passer som lunsj før eller etter museet. Sjekk åpningstidene."
     }
   ]
 }
