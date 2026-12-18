@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 49; // samme som ?v= i index.html
+  const ASSET_V = 50; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -717,6 +717,9 @@
 
   // ---------- Kart som følger rullingen ----------
   const isWide = () => window.matchMedia('(min-width: 960px)').matches;
+  // v50: PC (bred layout) med valgt dag i Plan: kartet følger ikke rullingen, bare trykk på kort (og punkter på kartet).
+  // Trykk på dagens overskrift (eller velg dagen på nytt) viser hele dagen igjen. Mobil er uendret.
+  const dayLocked = () => isWide() && state.tab === 'plan' && !!state.day;
   function focusLine() {
     // Linjen i vinduet som avgjør hvilket kort som er «i fokus»
     if (isWide()) return Math.round(window.innerHeight * 0.32);
@@ -743,6 +746,14 @@
     // v49: kortet man trykket på, styrer kartet så lenge det er synlig. Uten dette tok kortet ved fokuslinja over
     // igjen ved minste rulling (eller når kortet vokste), og kartet pendlet fram og tilbake.
     if (pinned()) return;
+    if (dayLocked()) {
+      // Bare når kartet ikke viser noe fra lista (f.eks. etter at den er tegnet på nytt): dagens oversikt
+      if (!state.focusEl || !state.focusEl.isConnected) {
+        const h = document.querySelector(`#dag-${state.day} .day-head`);
+        if (h) setFocus(h);
+      }
+      return;
+    }
     const y = focusLine();
     // Øverst på siden: hele turen (idélista: alle idéene)
     const hero = $('hero').getBoundingClientRect();
@@ -2660,6 +2671,7 @@
     if (el.classList.contains('card') && !el.classList.contains('is-open')) toggleCard(el);
     requestAnimationFrame(() => {
       scrollToEl(el, !instant);
+      if (dayLocked() && el.dataset.view && el.dataset.view !== 'null') pinFocus(el);
       el.classList.add('flash');
       setTimeout(() => el.classList.remove('flash'), 1600);
     });
