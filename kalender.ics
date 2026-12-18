@@ -83,17 +83,19 @@ DESCRIPTION:Bordene for 25. feb åpner på OpenTable 25. januar kl. 00:00 m
 URL:https://b1lars1.github.io/mexico-tur/#book-hugo-0225
 END:VEVENT
 BEGIN:VEVENT
-UID:book-origen-0228@mexico-tur
+UID:book-middag-0228@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Sjekk og book Origen søndag 28. feb
+SUMMARY:Frist: Velg og book middag søndag 28. feb
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 TRANSP:TRANSPARENT
-DESCRIPTION:Er Origen åpent søndag? Hva er adressen (Hidalgo 820 eller Be
- nito Juárez 308)? Bestill på OpenTable\, bord for 2 kl. 20:15. Oaxaca er
-  full under festivalen 24.–28. feb. Reserve: Los Danzantes.\n\nhttps://b
- 1lars1.github.io/mexico-tur/#book-origen-0228
-URL:https://b1lars1.github.io/mexico-tur/#book-origen-0228
+DESCRIPTION:Origen er stengt søndager (åpent mandag–lørdag kl. 14–22
+ :30\, Av. Benito Juárez 308)\, så den passer ikke. Forslag: Los Danzante
+ s (ett kvartal fra Santo Domingo) eller Casa Crespo (Allende 107). Bord fo
+ r 2 kl. 20:15 etter drinker på takterrassen. Oaxaca er full under festiva
+ len 24.–28. feb.\n\nhttps://b1lars1.github.io/mexico-tur/#book-middag-02
+ 28
+URL:https://b1lars1.github.io/mexico-tur/#book-middag-0228
 END:VEVENT
 BEGIN:VEVENT
 UID:book-middag-0226@mexico-tur
@@ -341,21 +343,6 @@ TRANSP:TRANSPARENT
 DESCRIPTION:Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 M
  XN/kg.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
 URL:https://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
-END:VEVENT
-BEGIN:VEVENT
-UID:middag-origen-0228@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Middag på Origen
-DTSTART;TZID=America/Mexico_City:20270228T201500
-DTEND;TZID=America/Mexico_City:20270228T221500
-LOCATION:Hidalgo 820\, Centro\, Oaxaca (adressen er usikker: andre kilder s
- ier Av. Benito Juárez 308)
-DESCRIPTION:Valgt etter drinker på takterrassen. Ikke booket ennå. Kilder
-  avviker om søndag: noen sier åpent (13:30–22:30)\, andre stengt. Mixe
- d omtaler (3\,9–4\,3 på OpenTable). Må reserveres. Sjekk adresse og å
- pningstid før booking. Reserve: Los Danzantes.\n\nhttps://b1lars1.github.
- io/mexico-tur/#middag-origen-0228
-URL:https://b1lars1.github.io/mexico-tur/#middag-origen-0228
 END:VEVENT
 BEGIN:VEVENT
 UID:pitstop-hotell-0301@mexico-tur

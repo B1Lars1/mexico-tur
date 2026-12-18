@@ -33,10 +33,10 @@
       "about": "ide-hugo-vinbar"
     },
     {
-      "id": "book-origen-0228",
+      "id": "book-middag-0228",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Sjekk og book Origen søndag 28. feb",
+      "title": "Velg og book middag søndag 28. feb",
       "date": "2027-01-25",
       "time": "",
       "end": "",
@@ -47,8 +47,8 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Er Origen åpent søndag? Hva er adressen (Hidalgo 820 eller Benito Juárez 308)? Bestill på OpenTable, bord for 2 kl. 20:15. Oaxaca er full under festivalen 24.–28. feb. Reserve: Los Danzantes.",
-      "about": "middag-origen-0228"
+      "note": "Origen er stengt søndager (åpent mandag–lørdag kl. 14–22:30, Av. Benito Juárez 308), så den passer ikke. Forslag: Los Danzantes (ett kvartal fra Santo Domingo) eller Casa Crespo (Allende 107). Bord for 2 kl. 20:15 etter drinker på takterrassen. Oaxaca er full under festivalen 24.–28. feb.",
+      "about": ""
     },
     {
       "id": "book-middag-0226",
@@ -405,23 +405,6 @@
       "cost": "",
       "note": "Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 MXN/kg.",
       "about": "fly-aerotucan-oax-pxm"
-    },
-    {
-      "id": "middag-origen-0228",
-      "type": "restaurant",
-      "status": "planlagt",
-      "title": "Middag på Origen",
-      "date": "2027-02-28",
-      "time": "20:15",
-      "end": "2027-02-28",
-      "endTime": "22:15",
-      "place": "Hidalgo 820, Centro, Oaxaca (adressen er usikker: andre kilder sier Av. Benito Juárez 308)",
-      "lat": null,
-      "lng": null,
-      "ref": "",
-      "url": "https://origenoaxaca.com",
-      "cost": "",
-      "note": "Valgt etter drinker på takterrassen. Ikke booket ennå. Kilder avviker om søndag: noen sier åpent (13:30–22:30), andre stengt. Mixed omtaler (3,9–4,3 på OpenTable). Må reserveres. Sjekk adresse og åpningstid før booking. Reserve: Los Danzantes."
     },
     {
       "id": "pitstop-hotell-0301",
