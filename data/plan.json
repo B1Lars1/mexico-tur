@@ -854,23 +854,6 @@
       "note": "Tips fra Stine: Veldig fullt, så vi dro ikke dit, men den er veldig hyped."
     },
     {
-      "id": "ide-taqueria-orinoco-hipodromo",
-      "type": "restaurant",
-      "status": "planlagt",
-      "title": "Taquería Orinoco (Hipódromo)",
-      "date": "2027-02-25",
-      "time": "14:00",
-      "end": "",
-      "endTime": "",
-      "place": "Avenida Yucatán 3, Hipódromo, Mexico by",
-      "lat": 19.41636,
-      "lng": -99.16727,
-      "ref": "",
-      "url": "https://www.timeoutmexico.mx/ciudad-de-mexico/restaurantes/tacos-orinoco",
-      "cost": "",
-      "note": "Lunsj. Ikke booket (ingen reservasjon, lang kø). Adressen for Hipódromo-filialen er bare bekreftet i én kilde, sjekk at den ligger der. Hovedfilialen er Insurgentes Sur 253, Roma Norte."
-    },
-    {
       "id": "ide-colima-gata",
       "type": "aktivitet",
       "status": "ide",
