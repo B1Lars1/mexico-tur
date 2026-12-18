@@ -782,6 +782,34 @@ const tests = {
       await page.waitForSelector('#day-nav [data-jump="2027-02-26"]');
       assert.strictEqual(await days(), all);
       assert.deepStrictEqual(errs, []);
+      await ctx.close();
+      // Kartet følger dagen: MapLibre og reservekartet (uten WebGL)
+      for (const lite of [false, true]) {
+        const c2 = await browser.newContext({ ...pw.devices['iPhone 13'], serviceWorkers: 'block' });
+        await c2.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+        if (lite) await c2.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+        const pg = await c2.newPage();
+        const e2 = [];
+        pg.on('pageerror', (e) => e2.push(e.message));
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/?n%C3%A5=2027-02-25T12:00-06:00`);
+        const sel = lite ? '#map.map-lite .leaflet-marker-icon .mk' : '#map .mk-wrap:not(.is-off) .mk';
+        await pg.waitForSelector(sel, { state: 'attached', timeout: 15000 });
+        const shown = () => pg.locator(sel).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+        const before = await shown();
+        assert.ok(before.some((l) => /^Idé:/.test(l)), 'idéer på kartet før filteret');
+        await pg.click('#day-nav [data-jump="2027-02-26"]');
+        const day = await shown();
+        assert.ok(day.length > 0 && day.length < before.length, `${lite ? 'reservekartet' : 'MapLibre'}: bare dagens punkter`);
+        assert.ok(!day.some((l) => /^Idé:/.test(l)), 'ingen idéer uten dato når en dag er valgt');
+        await pg.click('[data-tab="ideer"]'); // Idéer bruker samme kart: der vises alt
+        assert.strictEqual((await shown()).length, before.length);
+        await pg.click('[data-tab="plan"]');
+        assert.strictEqual((await shown()).length, day.length);
+        await pg.click('#day-nav [data-jump="2027-02-26"]');
+        assert.strictEqual((await shown()).length, before.length);
+        assert.deepStrictEqual(e2, []);
+        await c2.close();
+      }
     } finally {
       await browser.close();
       srv.close();

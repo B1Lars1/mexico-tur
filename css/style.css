@@ -300,6 +300,7 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .map-lite .leaflet-tile-pane { filter: saturate(.45) sepia(.12) brightness(1.02); } /* rolig, i paletten */
 .map-lite-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.4) sepia(.15) brightness(.82) contrast(.9); }
 .mk-wrap.is-hidden { visibility: hidden; }
+.mk-wrap.is-off { display: none; } /* ikke den valgte dagen */
 .mk {
   --c: var(--t-annet); --ci: #fff;
   display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%;

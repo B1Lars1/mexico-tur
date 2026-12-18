@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 42; // samme som ?v= i index.html
+  const ASSET_V = 43; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -532,7 +532,7 @@
       if (k && last && last.key === k && C.addDays(last.days[last.days.length - 1], 1) === d) last.days.push(d);
       else parts2.push({ key: k, days: [d] });
     });
-    if (state.day && !m.days.includes(state.day)) state.day = null;
+    if (state.day && !m.days.includes(state.day)) { state.day = null; syncMapDay(); }
     if (state.day) {
       // Én dag valgt i dagvelgeren: bare den dagen, med en tydelig linje om at filteret er på
       const p = parts(state.day);
@@ -678,9 +678,14 @@
     }
     setDay(state.day === d ? null : d);
   }
+  // Kartet viser bare den valgte dagen, men bare i Plan (Idéer bruker samme kart)
+  function syncMapDay() {
+    if (state.map && state.map.setFilter) state.map.setFilter(state.tab === 'plan' ? state.day : null);
+  }
   function setDay(d) {
     const prev = state.day;
     state.day = d;
+    syncMapDay();
     state.focusEl = null; state.focusDay = undefined;
     renderDayNav();
     renderTimeline();
@@ -837,7 +842,8 @@
       }
       if (!state.map) state.map = await liteMap(el, mapOpts);
       state.map.setData(state.model, state.routes);
-      const v = state.focusEl ? (state.focusEl.id === 'hero' ? { type: 'trip' } : JSON.parse(state.focusEl.dataset.view)) : { type: 'trip' };
+      syncMapDay();
+      const v = state.focusEl ? (state.focusEl.id === 'hero' ? (state.day ? { type: 'day', day: state.day } : { type: 'trip' }) : JSON.parse(state.focusEl.dataset.view)) : { type: 'trip' };
       state.map.show(v);
     } catch (e) {
       el.innerHTML = '<p class="map-error">Kartet kunne ikke vises. Sjekk nettforbindelsen og last siden på nytt.</p>';
@@ -2575,6 +2581,7 @@
     const changed = prev !== tab;
     if (changed) scrollPos[prev] = scrollY();
     state.tab = tab;
+    syncMapDay();
     const mapTab = tab === 'plan' || tab === 'ideer';
     TABS.forEach((t) => {
       const v = $(`view-${t}`);
@@ -2613,7 +2620,7 @@
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
     const find = () => document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`) || document.querySelector(`#timeline [data-id="${CSS.escape(id)}"]`);
     let el = find();
-    if (!el && state.day) { state.day = null; renderDayNav(); renderTimeline(); el = find(); } // ligger på en annen dag: vis alt
+    if (!el && state.day) { state.day = null; syncMapDay(); renderDayNav(); renderTimeline(); el = find(); } // ligger på en annen dag: vis alt
     if (!el) return;
     // Fra budsjettet eller huskelista: vis detaljene med en gang
     if (el.classList.contains('card') && !el.classList.contains('is-open')) toggleCard(el);

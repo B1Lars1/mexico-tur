@@ -11,7 +11,7 @@
 
   function create(el, opts) {
     const o = opts || {};
-    const st = { model: null, routes: {}, arcs: new Map(), journeys: [], markers: new Map(), view: null, lastKey: '', active: null, label: null };
+    const st = { model: null, routes: {}, arcs: new Map(), arcLines: new Map(), journeys: [], markers: new Map(), view: null, lastKey: '', active: null, label: null, filterDay: null };
     el.classList.add('map-lite');
     const map = L.map(el, { zoomControl: true, attributionControl: true, worldCopyJump: false, minZoom: 2 }).setView([19.4, -99.1], 3);
     map.zoomControl.setPosition('topright');
@@ -29,13 +29,14 @@
       st.model = model;
       st.routes = routes || {};
       st.arcs.clear();
+      st.arcLines.clear();
       arcLayer.clearLayers();
       model.flights.forEach((f) => {
         const a = f.flight && f.flight.fromAp, b = f.flight && f.flight.toAp;
         if (!a || !b) return;
         const coords = C.greatCircle(a, b).map(flip);
         st.arcs.set(f.id, coords);
-        L.polyline(coords, { color: COL.arc, weight: 2.5, opacity: 0.7, dashArray: '6 6', interactive: false }).addTo(arcLayer);
+        st.arcLines.set(f.id, L.polyline(coords, { color: COL.arc, weight: 2.5, opacity: 0.7, dashArray: '6 6', interactive: false }).addTo(arcLayer));
       });
       st.journeys = [];
       let cur = null;
@@ -50,7 +51,29 @@
         leg.coords = t.geom ? C.decodePolyline(t.geom) : [[leg.from.lng, leg.from.lat], [leg.to.lng, leg.to.lat]];
       });
       buildMarkers();
+      applyFilter();
       if (st.view) apply(st.view);
+    }
+
+    // Én dag valgt: bare den dagens markører og flybuer (ingen idéer uten dato)
+    function applyFilter() {
+      if (!st.model) return;
+      const f = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
+      st.markers.forEach((m, key) => {
+        const on = !f || f.keys.has(key);
+        if (on && !map.hasLayer(m)) m.addTo(map);
+        if (!on && map.hasLayer(m)) map.removeLayer(m);
+      });
+      st.arcLines.forEach((l, id) => {
+        const on = !f || f.flights.has(id);
+        if (on && !arcLayer.hasLayer(l)) l.addTo(arcLayer);
+        if (!on && arcLayer.hasLayer(l)) arcLayer.removeLayer(l);
+      });
+    }
+    function setFilter(day) {
+      if ((day || null) === st.filterDay) return;
+      st.filterDay = day || null;
+      applyFilter();
     }
 
     function buildMarkers() {
@@ -140,7 +163,7 @@
           const n = model.night(view.day);
           if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
           setActive(model.entries(view.day).map((e) => e.it.id));
-          fit(pts, 14.5);
+          fit(pts.length ? pts : model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll), pts.length ? 14.5 : 7);
           break;
         }
         case 'flight': {
@@ -192,7 +215,7 @@
       apply(view);
     }
 
-    return { map, setData, show, setTheme: dark, resize: () => map.invalidateSize(), get view() { return st.view; }, lite: true };
+    return { map, setData, show, setFilter, setTheme: dark, resize: () => map.invalidateSize(), get view() { return st.view; }, lite: true };
   }
 
   window.TripMapLite = { create };

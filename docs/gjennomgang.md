@@ -536,6 +536,13 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Testet:** ny test i `scripts/test.js` (Playwright, iPhone 13, hoppes over uten Playwright): filter, bytte dag, fri dag, samme dag igjen, «Vis alt», «Hele turen», omlasting. Skjermbilder lyst og mørkt, 360 og 390 px.
 - **Ikke testet:** ekte iPhone.
 
+## 28. Dagfilteret gjelder også kartet (18.12.2026, v43)
+
+- **Ønsket (Ben):** når en dag er valgt, skal kartet bare vise den dagens punkter og ruter og zoome til dem. Samme dag igjen = alt som før.
+- **Kartene:** `setFilter(day)` i `js/map.js` (MapLibre: markørene får `is-off`, flybuene filtreres) og `js/map-lite.js` (markører og flybuer tas av kartet). Hva som hører til dagen, står i `TripCore.dayMapKeys`: avtalene den dagen (med utsjekk), hotellet natta, flyene som går eller lander den dagen og flyplassene deres. Idéer uten dato vises ikke. Rutene mellom stoppene den dagen vises som før. Dag uten punkter: kartet viser Mexico (ingen feil). Filteret gjelder bare Plan; Idéer bruker samme kart og viser alt. `syncMapDay` i `js/app.js` setter filteret ved dagvalg, fanebytte og når kartet lastes.
+- **Testet:** `scripts/test.js` (Playwright, iPhone 13): begge kartene, 74 → 7 markører fredag 26. feb, ingen idéer, Idéer-fanen viser alt, samme dag igjen viser alt, ingen feil i konsollen.
+- **Ikke testet:** ekte iPhone.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

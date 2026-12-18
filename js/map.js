@@ -97,6 +97,7 @@
       map: null, ready: false, dark: !!o.dark, model: null, routes: {},
       markers: new Map(), legFeatures: [], arcs: new Map(), journeys: [],
       view: null, anim: 0, label: null, pending: null,
+      filterDay: null, // valgt dag i dagvelgeren: bare den dagens punkter og flybuer
     };
 
     const map = new maplibregl.Map({
@@ -135,6 +136,7 @@
       map.getSource('arcs').setData(fc([...st.arcs.values()].map((a) => line(a.coords, { id: a.id }))));
       map.getSource('legs').setData(fc(st.legFeatures));
       st.ready = true;
+      applyFilter();
       if (st.view) apply(st.view, true);
     }
     map.on('load', addOverlay);
@@ -228,7 +230,22 @@
       });
       // Idéer uten dato
       model.items.forEach((it) => { if (!it.date && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
+      applyFilter();
       if (st.ready) queueDeclutter();
+    }
+
+    // Én dag valgt: skjul markører og flybuer som ikke hører til dagen (også idéer uten dato)
+    function applyFilter() {
+      if (!st.model) return;
+      const f = st.filterDay ? C.dayMapKeys(st.model, st.filterDay) : null;
+      st.markers.forEach((m, key) => m.wrap.classList.toggle('is-off', !!f && !f.keys.has(key)));
+      if (st.ready && map.getLayer('arcs')) map.setFilter('arcs', f ? ['in', ['get', 'id'], ['literal', [...f.flights]]] : null);
+      queueDeclutter();
+    }
+    function setFilter(day) {
+      if ((day || null) === st.filterDay) return;
+      st.filterDay = day || null;
+      applyFilter();
     }
 
     // Skjul markører som ville ligget oppå en viktigere markør (f.eks. KRS/AMS/LHR sett fra langt unna).
@@ -239,6 +256,7 @@
       const rank = (m) => (m.rank >= 0 ? m.rank : 1e3) + (m.el.classList.contains('is-dim') ? 1e4 : 0) - m.z;
       const list = [...st.markers.values()].sort((a, b) => rank(a) - rank(b));
       list.forEach((m) => {
+        if (m.wrap.classList.contains('is-off')) return;
         const pt = map.project(m.marker.getLngLat());
         const w = (m.el.offsetWidth || 28) / 2 + 2, h = (m.el.offsetHeight || 28) / 2 + 2;
         const box = { x0: pt.x - w, x1: pt.x + w, y0: pt.y - h, y1: pt.y + h };
@@ -371,6 +389,7 @@
           drawArcs(fl);
           setActiveMarkers(model.entries(view.day).map((e) => e.it.id), view.day);
           if (pts.length) camera(pts, { maxZoom: 14.5, ...inst });
+          else camera(mexicoPts(), { maxZoom: 7, ...inst });
           break;
         }
         case 'flight': {
@@ -441,7 +460,7 @@
       map.once('style.load', () => { addOverlay(); });
     }
 
-    return { map, setData, show, setTheme, resize: () => map.resize(), get view() { return st.view; } };
+    return { map, setData, show, setFilter, setTheme, resize: () => map.resize(), get view() { return st.view; } };
   }
 
   // Kantavstand for utsnittet. Tar hensyn til tekstboksen (øverst på mobil, nederst på PC),
