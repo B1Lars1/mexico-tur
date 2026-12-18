@@ -27,7 +27,7 @@ Er du orkestratoren (sesjonen som styrer arbeidet og setter i gang andre sesjone
 | `scripts/kurser.js` | Henter nye valutakurser fra Norges Bank til `rates` i planen. Kjøres bare når noen ber om det. |
 | `scripts/test.js` | Tester for valideringen, prislogikken, idéene fra appen (inkludert lagring mot en falsk GitHub), «Spør» (mot falske svar fra `scripts/fake-claude.js`) og lenke-innboksen (mot en lokal falsk Google, `scripts/fake-google.js`). Kjør etter endringer i `validate.js`, `core.js`, `github.js`, `agent.js`, `lenker.js` eller `scripts/lenker.js`. |
 | `scripts/format.js` | Skriver `plan.json` på nytt med standard formatering. |
-| `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene. |
+| `.github/workflows/validate.yml` | Ved push og PR: validerer. På `main` kjører den også `oppdater.js` og committer de genererte filene med `scripts/push-generert.sh`: avvises pushen (appen eller en annen kjøring pushet samtidig), hentes siste `main`, filene lages på nytt fra siste plan og pushes igjen (maks 5 forsøk). Genererte filer flettes aldri. `concurrency` kjører én om gangen uten å avbryte. `lenker.yml` har samme mønster. |
 
 Ingen database og ingen innlogging. Repoet er offentlig, og brukeren har sagt at ingenting i planen er hemmelig.
 
