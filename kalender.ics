@@ -99,13 +99,13 @@ END:VEVENT
 BEGIN:VEVENT
 UID:sjekk-apningstider-cdmx@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Sjekk åpningstider: Chapultepec-slottet og Salón Palomilla
+SUMMARY:Frist: Sjekk åpningstider: Mercado Medellín og Perla Valtierra
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Slottet 26. feb og Salón Palomilla 26. feb. Stine fant Palomil
- la stengt. Sjekk også om slottet har billetter på nett.\n\nhttps://b1lar
- s1.github.io/mexico-tur/#sjekk-apningstider-cdmx
+DESCRIPTION:Slottet (tirs–søn 9–17) og Salón Palomilla (fra 18:00) er
+  sjekket. Sjekk Mercado Medellín og Perla Valtierra 26. feb.\n\nhttps://b
+ 1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 END:VEVENT
 BEGIN:VEVENT
@@ -458,11 +458,10 @@ DTSTART;TZID=America/Mexico_City:20270226T100000
 DTEND;TZID=America/Mexico_City:20270226T120000
 LOCATION:Castillo de Chapultepec\, Bosque de Chapultepec\, Mexico by
 GEO:19.42046;-99.18208
-DESCRIPTION:Tips fra Stine: Kult sted – dra hit! Stengt på søndager (my
- e er stengt søndager).\nGå tidlig på fredag\, før det blir fullt. Sjek
- k åpningstidene før dere drar (Stine skriver stengt på søndager\; mang
- e museer er stengt på mandager).\n\nhttps://b1lars1.github.io/mexico-tur/
- #ide-chapultepec
+DESCRIPTION:Tips fra Stine: Kult sted – dra hit!\nÅpent tirs–søn 9–
+ 17\, siste inngang 16:30\, stengt hver mandag (også helligdager). Gå tid
+ lig på fredag\, før det blir fullt.\n\nhttps://b1lars1.github.io/mexico-
+ tur/#ide-chapultepec
 URL:https://b1lars1.github.io/mexico-tur/#ide-chapultepec
 END:VEVENT
 BEGIN:VEVENT
@@ -592,8 +591,8 @@ LOCATION:Avenida Yucatán 84c (takterrasse over Páramo)\, Roma Norte\, Mex
  ico by
 GEO:19.41419;-99.16263
 DESCRIPTION:Tips fra Stine: Prøvde å dra hit\, men de hadde stengt :( Så
-  kult ut!! Sjekk åpningstidene.\n\nhttps://b1lars1.github.io/mexico-tur/#
- ide-salon-palomilla
+  kult ut!!\nÅpent hver dag fra kl. 18:00 (fredag til 02:00).\n\nhttps://b
+ 1lars1.github.io/mexico-tur/#ide-salon-palomilla
 URL:https://b1lars1.github.io/mexico-tur/#ide-salon-palomilla
 END:VEVENT
 BEGIN:VEVENT
