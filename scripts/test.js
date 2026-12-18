@@ -726,6 +726,15 @@ const tests = {
     const src = fs.readFileSync(path.join(__dirname, 'lenker.js'), 'utf8');
     assert.ok(!/Mozilla|--user-agent|'-A'|"-A"|-H', 'User-Agent/i.test(src));
   },
+  'dagfilter på kartet: ingen fly, flyplasser eller taxi til/fra flyplass': () => {
+    const m = core.build(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'airports.json'), 'utf8')));
+    const d = m.legs.find(core.isAirportLeg);
+    if (!d) return; // ingen slik etappe i planen nå
+    assert.ok(core.isAirportLeg({ from: { airport: 'MEX' }, to: { title: 'x' } }) && core.isAirportLeg({ from: { title: 'x' }, to: { airport: 'MEX' } }));
+    assert.ok(!core.isAirportLeg({ from: { title: 'a' }, to: { title: 'b' } }) && !core.isAirportLeg(null));
+    const k = core.dayMapKeys(m, d.day).keys;
+    assert.ok(![...k].some((x) => /^flyplass-/.test(x) || (m.byId.get(x) || {}).type === 'fly'));
+  },
   'dagvelgeren filtrerer tidslinjen (nettleser, hoppes over uten Playwright)': async () => {
     let pw;
     try { pw = require('playwright'); } catch (e) { console.log('     (hoppet over: Playwright mangler)'); return; }

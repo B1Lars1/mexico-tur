@@ -549,6 +549,12 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Kartene:** `TripCore.dayMapKeys` gir nå bare avtalene (uten fly) og hotellet natta. MapLibre skjuler flybue-laget, reservekartet tar flybuene av kartet. Visningene «fly» og «landing» (når man ruller forbi et fly i tidslinjen) blir til dagsvisningen, og den zoomer til dagens øvrige punkter og ruter. En dag med bare fly (24. feb) gir Mexico-oversikten. Tidslinjen er som før: flyene den dagen står der.
 - **Testet:** `scripts/test.js`, begge kartene: 25. feb viser hotellet men ingen flyplass, 24. feb viser ingen markører, ingen feil. Skjermbilder.
 
+## 30. Ingen taxi til/fra flyplass når en dag er valgt (18.12.2026, v45)
+
+- **Rettelse (Ben):** med en dag valgt skal heller ikke rutene som starter eller slutter ved en flyplass vises (f.eks. taxi MEX → Casa Luciana 25. feb).
+- **Kartene:** `TripCore.isAirportLeg`. MapLibre: etappene har `ap` i dataene, og rute-lagene filtrerer dem bort når en dag er valgt; de tas også ut av utsnittet. Kort med en slik rute (f.eks. hotellet ved ankomst) viser bare punktet. Reservekartet: det samme. Uten valgt dag er alt som før.
+- **Testet:** `scripts/test.js` (`isAirportLeg`, `dayMapKeys`) og den forrige nettlesertesten for begge kartene. Skjermbilde 25. feb: hotellet og stoppene med gangrutene, uten taxiruten.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

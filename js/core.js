@@ -823,6 +823,8 @@
     if (n.hotel && !n.onPlane) keys.add(n.hotel.id);
     return { keys };
   }
+  // Etappe som starter eller slutter ved en flyplass (taxi/transfer): vises ikke når én dag er valgt
+  const isAirportLeg = (leg) => !!(leg && ((leg.from && leg.from.airport) || (leg.to && leg.to.airport)));
 
   function shortExtract(s) {
     const t = str(s).replace(/\s+/g, ' ');
@@ -841,6 +843,6 @@
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,
     ITEM_FIELDS, APP_TYPES, APP_STATUSES, EMAIL_RE, PHONE_RE, isPlanned, isAppEditable, slug, newId, makeAppItem, checkAppItem,
     applyOp, planText, osmKind, typeFromOsm, osmRank, osmName, osmCity, osmPlace, openingHoursNo, httpsUrl, ideaFromOsm, shortExtract,
-    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys,
+    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys, isAirportLeg,
   };
 });

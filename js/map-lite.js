@@ -73,6 +73,7 @@
     function setFilter(day) {
       if ((day || null) === st.filterDay) return;
       st.filterDay = day || null;
+      st.lastKey = ''; // samme visning skal tegnes på nytt (rutene avhenger av filteret)
       applyFilter();
     }
 
@@ -160,7 +161,7 @@
           const fl = st.filterDay ? [] : model.flights.filter((f) => f.date === view.day || f.arrDate === view.day);
           drawArcs(fl);
           const pts = arcPts(fl);
-          model.legs.filter((l) => l.day === view.day).forEach((l) => pts.push(...(l.coords || []).map(flip)));
+          model.legs.filter((l) => l.day === view.day && !(st.filterDay && C.isAirportLeg(l))).forEach((l) => pts.push(...(l.coords || []).map(flip)));
           model.entries(view.day).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
           const n = model.night(view.day);
           if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
@@ -193,7 +194,8 @@
         }
         case 'stop': case 'hotel': case 'point': {
           if (!it) break;
-          const leg = view.leg ? model.legFor(view.leg) : null;
+          let leg = view.leg ? model.legFor(view.leg) : null;
+          if (st.filterDay && C.isAirportLeg(leg)) leg = null;
           drawLeg(leg);
           setActive([it.id]);
           if (leg && leg.coords) fit(leg.coords.map(flip), 16);

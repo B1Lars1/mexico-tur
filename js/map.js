@@ -175,7 +175,7 @@
         const coords = t.geom ? C.decodePolyline(t.geom) : [ll(leg.from), ll(leg.to)];
         leg.travel = t;
         leg.coords = coords;
-        return line(coords, { id: leg.target, day: leg.day, mode: t.mode });
+        return line(coords, { id: leg.target, day: leg.day, mode: t.mode, ap: C.isAirportLeg(leg) });
       });
       if (st.ready) {
         map.getSource('arcs').setData(fc([...st.arcs.values()].map((a) => line(a.coords, { id: a.id }))));
@@ -245,6 +245,7 @@
     function setFilter(day) {
       if ((day || null) === st.filterDay) return;
       st.filterDay = day || null;
+      st.lastKey = ''; // samme visning skal tegnes på nytt (rutene avhenger av filteret)
       applyFilter();
     }
 
@@ -344,7 +345,8 @@
     }
 
     function setDay(day) {
-      const f = day ? ['==', ['get', 'day'], day] : ['==', ['get', 'day'], ''];
+      let f = day ? ['==', ['get', 'day'], day] : ['==', ['get', 'day'], ''];
+      if (st.filterDay) f = ['all', f, ['!=', ['get', 'ap'], true]]; // én dag valgt: ingen taxi til/fra flyplass
       ['legs-car', 'legs-foot'].forEach((id) => {
         if (!map.getLayer(id)) return;
         const mode = id === 'legs-car' ? 'car' : 'foot';
@@ -368,7 +370,7 @@
       const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
       const dayPts = (d) => {
         const pts = [];
-        model.legs.filter((l) => l.day === d).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
+        model.legs.filter((l) => l.day === d && !(st.filterDay && C.isAirportLeg(l))).forEach((l) => pts.push(...(l.coords || [ll(l.from), ll(l.to)])));
         model.entries(d).forEach((e) => { if (e.it.hasPos && e.it.type !== 'oppgave' && !(st.filterDay && e.it.type === 'fly')) pts.push(ll(e.it)); });
         const n = model.night(d);
         if (n.hotel && n.hotel.hasPos && !n.onPlane) pts.push(ll(n.hotel));
@@ -427,7 +429,8 @@
         case 'stop': case 'hotel': case 'point': {
           if (!it) break;
           drawArcs([]);
-          const leg = view.leg ? model.legFor(view.leg) : null;
+          let leg = view.leg ? model.legFor(view.leg) : null;
+          if (st.filterDay && C.isAirportLeg(leg)) leg = null;
           showLeg(leg);
           setActiveMarkers([it.id], view.day);
           if (leg && leg.coords) {
