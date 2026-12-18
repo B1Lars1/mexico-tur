@@ -35,8 +35,8 @@
     {
       "id": "book-danzantes-0228",
       "type": "oppgave",
-      "status": "aktiv",
-      "title": "Book bord på Los Danzantes søndag 28. feb",
+      "status": "gjort",
+      "title": "Bord på Los Danzantes søndag 28. feb kl. 19:30 (booket)",
       "date": "2027-01-25",
       "time": "",
       "end": "",
@@ -47,7 +47,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Bord for 2 kl. 20:15, etter drinker på Hotel Los Amantes. Bestill via restaurantens nettside og sjekk at det er åpent søndag. Oaxaca er full under festivalen 24.–28. feb. Reserve: Pitiona (Allende 114, to dører fra Los Amantes; sjekk åpningstid, kan stenge ca. 21:00).",
+      "note": "Booket 18. des. Se Los Danzantes i planen.",
       "about": "middag-danzantes-0228"
     },
     {
@@ -379,7 +379,7 @@
       "date": "2027-02-28",
       "time": "17:00",
       "end": "2027-02-28",
-      "endTime": "18:30",
+      "endTime": "19:00",
       "place": "Calle Aldama 410, Barrio de Jalatlaco, 68080 Oaxaca",
       "lat": 17.06771,
       "lng": -96.71592,
@@ -409,19 +409,19 @@
     {
       "id": "middag-danzantes-0228",
       "type": "restaurant",
-      "status": "planlagt",
+      "status": "booket",
       "title": "Middag på Los Danzantes Oaxaca",
       "date": "2027-02-28",
-      "time": "20:15",
+      "time": "19:30",
       "end": "2027-02-28",
-      "endTime": "22:00",
+      "endTime": "21:30",
       "place": "Macedonio Alcalá 403, Centro, Oaxaca (ved Santo Domingo)",
       "lat": 17.06501,
       "lng": -96.72409,
       "ref": "",
       "url": "https://guide.michelin.com/us/en/oaxaca/oaxaca-de-juarez_2056768/restaurant/los-danzantes-oaxaca",
       "cost": "",
-      "note": "Michelin-stjerne, hagegård og egen mezcal. Åpent søndag ca. 13:00–22:30 (kildene spriker; én guide sier tirs–søn, så sjekk). Bord for 2 kl. 20:15 via restaurantens nettside; ikke booket ennå. Kartpunktet er omtrentlig (samme kvartal som huset ved siden av, nr. 401)."
+      "note": "Bord for 2 kl. 19:30 booket via restaurantens nettside (bekreftet 18. des). De holder bordet i 15 minutter. Avbestill minst 3 timer før hvis planene endres. Beregnet varighet ca. 2 timer.\nMichelin-stjerne, hagegård og egen mezcal. Kartpunktet er omtrentlig (samme kvartal som nr. 401)."
     },
     {
       "id": "pitstop-hotell-0301",
@@ -1432,16 +1432,16 @@
       "status": "planlagt",
       "title": "Hotel Los Amantes (takterrasse)",
       "date": "2027-02-28",
-      "time": "18:45",
+      "time": "21:45",
       "end": "2027-02-28",
-      "endTime": "20:00",
+      "endTime": "23:15",
       "place": "Calle Ignacio Allende 108, Oaxaca",
       "lat": 17.06585,
       "lng": -96.72442,
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets gjester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk først om terrassen er åpen for alle. Ellers: Casa Crespo (Allende 107, rett overfor) har også takterrasse."
+      "note": "Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets gjester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nEtter middagen på Los Danzantes. Sjekk først om terrassen er åpen for alle, og at den er åpen etter kl. 22. Ellers: Casa Crespo (Allende 107, rett overfor) har også takterrasse."
     },
     {
       "id": "ide-criollo-oaxaca",

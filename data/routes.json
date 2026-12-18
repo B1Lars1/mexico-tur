@@ -233,21 +233,21 @@
       "s": 927,
       "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
     },
-    "17.06771,-96.71592>17.06585,-96.72442": {
+    "17.06771,-96.71592>17.06501,-96.72409": {
       "from": "Pitstop på hotellet",
-      "to": "Hotel Los Amantes (takterrasse)",
-      "mode": "foot",
-      "m": 1176,
-      "s": 944,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
-    },
-    "17.06585,-96.72442>17.06501,-96.72409": {
-      "from": "Hotel Los Amantes (takterrasse)",
       "to": "Middag på Los Danzantes Oaxaca",
+      "mode": "foot",
+      "m": 1150,
+      "s": 924,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`FhBR"
+    },
+    "17.06501,-96.72409>17.06585,-96.72442": {
+      "from": "Middag på Los Danzantes Oaxaca",
+      "to": "Hotel Los Amantes (takterrasse)",
       "mode": "foot",
       "m": 146,
       "s": 117,
-      "geom": "addgBvnjmQVaCdCV"
+      "geom": "c_dgBlkjmQeCWW`C"
     },
     "17.06771,-96.71592>17.06013,-96.72068": {
       "from": "City Centro by Marriott Oaxaca",

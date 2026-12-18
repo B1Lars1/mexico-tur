@@ -85,15 +85,13 @@ END:VEVENT
 BEGIN:VEVENT
 UID:book-danzantes-0228@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Book bord på Los Danzantes søndag 28. feb
+SUMMARY:Frist: Bord på Los Danzantes søndag 28. feb kl. 19:30 (booket) (g
+ jort)
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 TRANSP:TRANSPARENT
-DESCRIPTION:Bord for 2 kl. 20:15\, etter drinker på Hotel Los Amantes. Bes
- till via restaurantens nettside og sjekk at det er åpent søndag. Oaxaca 
- er full under festivalen 24.–28. feb. Reserve: Pitiona (Allende 114\, to
-  dører fra Los Amantes\; sjekk åpningstid\, kan stenge ca. 21:00).\n\nht
- tps://b1lars1.github.io/mexico-tur/#book-danzantes-0228
+DESCRIPTION:Booket 18. des. Se Los Danzantes i planen.\n\nhttps://b1lars1.g
+ ithub.io/mexico-tur/#book-danzantes-0228
 URL:https://b1lars1.github.io/mexico-tur/#book-danzantes-0228
 END:VEVENT
 BEGIN:VEVENT
@@ -322,7 +320,7 @@ UID:pitstop-hotell-0228@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270228T170000
-DTEND;TZID=America/Mexico_City:20270228T183000
+DTEND;TZID=America/Mexico_City:20270228T190000
 LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
 GEO:17.06771;-96.71592
 DESCRIPTION:Hvile etter den lange lunsjen.\n\nhttps://b1lars1.github.io/mex
@@ -344,15 +342,15 @@ BEGIN:VEVENT
 UID:middag-danzantes-0228@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Middag på Los Danzantes Oaxaca
-DTSTART;TZID=America/Mexico_City:20270228T201500
-DTEND;TZID=America/Mexico_City:20270228T220000
+DTSTART;TZID=America/Mexico_City:20270228T193000
+DTEND;TZID=America/Mexico_City:20270228T213000
 LOCATION:Macedonio Alcalá 403\, Centro\, Oaxaca (ved Santo Domingo)
 GEO:17.06501;-96.72409
-DESCRIPTION:Michelin-stjerne\, hagegård og egen mezcal. Åpent søndag ca.
-  13:00–22:30 (kildene spriker\; én guide sier tirs–søn\, så sjekk).
-  Bord for 2 kl. 20:15 via restaurantens nettside\; ikke booket ennå. Kart
- punktet er omtrentlig (samme kvartal som huset ved siden av\, nr. 401).\n\
- nhttps://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
+DESCRIPTION:Bord for 2 kl. 19:30 booket via restaurantens nettside (bekreft
+ et 18. des). De holder bordet i 15 minutter. Avbestill minst 3 timer før 
+ hvis planene endres. Beregnet varighet ca. 2 timer.\nMichelin-stjerne\, ha
+ gegård og egen mezcal. Kartpunktet er omtrentlig (samme kvartal som nr. 4
+ 01).\n\nhttps://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
 URL:https://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
 END:VEVENT
 BEGIN:VEVENT
@@ -819,16 +817,17 @@ BEGIN:VEVENT
 UID:ide-hotel-los-amantes@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Hotel Los Amantes (takterrasse)
-DTSTART;TZID=America/Mexico_City:20270228T184500
-DTEND;TZID=America/Mexico_City:20270228T200000
+DTSTART;TZID=America/Mexico_City:20270228T214500
+DTEND;TZID=America/Mexico_City:20270228T231500
 LOCATION:Calle Ignacio Allende 108\, Oaxaca
 GEO:17.06585;-96.72442
 DESCRIPTION:Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los 
  Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets g
- jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk
-  først om terrassen er åpen for alle. Ellers: Casa Crespo (Allende 107\,
-  rett overfor) har også takterrasse.\n\nhttps://b1lars1.github.io/mexico-
- tur/#ide-hotel-los-amantes
+ jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nEtter
+  middagen på Los Danzantes. Sjekk først om terrassen er åpen for alle\,
+  og at den er åpen etter kl. 22. Ellers: Casa Crespo (Allende 107\, rett 
+ overfor) har også takterrasse.\n\nhttps://b1lars1.github.io/mexico-tur/#i
+ de-hotel-los-amantes
 URL:https://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
 END:VEVENT
 BEGIN:VEVENT
