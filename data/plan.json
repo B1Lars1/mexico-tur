@@ -53,8 +53,8 @@
     {
       "id": "book-middag-0226",
       "type": "oppgave",
-      "status": "aktiv",
-      "title": "Book bord på Campobaja fredag 26. feb kl. 20:30",
+      "status": "gjort",
+      "title": "Bord på Campobaja fredag 26. feb kl. 20:30 (booket)",
       "date": "2027-01-26",
       "time": "",
       "end": "",
@@ -65,7 +65,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Reserver på OpenTable (campobaja.com.mx). Bord for 2 kl. 20:30. Mange steder åpner bord ca. 30 dager i forveien, så prøv rundt 26. januar. Faller Campobaja bort: Lardo (Condesa) eller Odette.",
+      "note": "Booket 18. des. Se Campobaja i planen.",
       "about": "ide-campobaja"
     },
     {
@@ -249,14 +249,14 @@
       "date": "2027-02-26",
       "time": "16:45",
       "end": "2027-02-26",
-      "endTime": "18:00",
+      "endTime": "17:30",
       "place": "Campeche 416, Hipódromo Condesa, Cuauhtémoc, 06170 Ciudad de México",
       "lat": 19.41058,
       "lng": -99.17666,
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Hvile og skifte før Salón Palomilla kl. 18:30."
+      "note": "Hvile og skifte før Salón Palomilla kl. 18:00."
     },
     {
       "id": "fly-am1048",
@@ -1174,19 +1174,19 @@
     {
       "id": "ide-salon-palomilla",
       "type": "bar",
-      "status": "planlagt",
+      "status": "booket",
       "title": "Salón Palomilla",
       "date": "2027-02-26",
-      "time": "18:30",
+      "time": "18:00",
       "end": "2027-02-26",
-      "endTime": "20:00",
+      "endTime": "19:45",
       "place": "Avenida Yucatán 84c (takterrasse over Páramo), Roma Norte, Mexico by",
       "lat": 19.41419,
       "lng": -99.16263,
-      "ref": "",
+      "ref": "5538",
       "url": "https://www.instagram.com/salon_palomilla",
       "cost": "",
-      "note": "Tips fra Stine: Prøvde å dra hit, men de hadde stengt :( Så kult ut!!\nÅpent hver dag fra kl. 18:00 (fredag til 02:00)."
+      "note": "Bord for 2 booket på OpenTable (bekreftet 18. des). 15 minutters hold på bordet er vanlig; si fra hvis dere blir sent.\nTips fra Stine: Prøvde å dra hit, men de hadde stengt :( Så kult ut!!\nÅpent hver dag fra kl. 18:00 (fredag til 02:00)."
     },
     {
       "id": "ide-bar-mauro",
@@ -1208,7 +1208,7 @@
     {
       "id": "ide-campobaja",
       "type": "restaurant",
-      "status": "planlagt",
+      "status": "booket",
       "title": "Campobaja",
       "date": "2027-02-26",
       "time": "20:30",
@@ -1217,10 +1217,10 @@
       "place": "Calle Colima 124, Roma Norte, Mexico by",
       "lat": 19.41998,
       "lng": -99.15823,
-      "ref": "",
+      "ref": "130879",
       "url": "https://campobaja.com.mx/",
       "cost": "",
-      "note": "Tips fra Stine: Sjømat. Dro ikke selv, men har hørt mye bra!\nÅpent tirs–lør ca. 13:00–23:30 (fredag OK). Reserver på OpenTable via nettsiden deres; sjekk at tidene stemmer (kildene er uenige om pausen mellom lunsj og middag, middag fra ca. 18:00)."
+      "note": "Bord for 2 booket på OpenTable (bekreftet 18. des). De holder bordet i 15 minutter; ring hvis dere blir mer enn 15 minutter forsinket.\nTips fra Stine: Sjømat. Dro ikke selv, men har hørt mye bra!\nÅpent tirs–lør ca. 13:00–23:30."
     },
     {
       "id": "ide-carinito-tacos",
