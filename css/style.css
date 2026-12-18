@@ -913,6 +913,11 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 .t-ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: color-mix(in srgb, var(--c) 85%, var(--text)); }
 .t-ico .ico { width: 18px; height: 18px; }
 .place .st { color: var(--muted); font-style: italic; }
+/* Booket / Planlagt (v48): booket er fylt med hake, planlagt er stiplet omriss */
+.st-chip { display: inline-flex; align-items: center; gap: 3px; vertical-align: 1px; padding: 1px 8px 1px 7px; border-radius: 999px; font-size: .84rem; font-weight: 700; line-height: 1.35; white-space: nowrap; font-style: normal; }
+.st-chip .ico { width: 14px; height: 14px; margin-left: -2px; }
+.st-chip.is-booked { background: var(--ok-bg); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.st-chip.is-planned { color: var(--muted); border: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent); background: transparent; }
 .card-body { box-shadow: none; border-color: var(--border); padding: 11px 13px; }
 .card:hover .card-body { box-shadow: none; }
 .card.is-focus .card-body { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 55%, transparent); border-color: transparent; }

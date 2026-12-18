@@ -571,6 +571,12 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Ikke bygget (forslag):** en liten knapp på kartet i dagsvisning, «Vis idéer i Oaxaca», som viser de udaterte idéene i dagens by (hule punkter) til man trykker igjen eller bytter dag. Nyttig for planlegging av frie dager i Puerto Escondido. Venter på svar fra Ben.
 - **Testet:** `scripts/test.js`: by-regelen for alle dagene i planen (hotellet natta, alt innen 40 km, ingen flyplassruter, utenfor turen gir null) og nettlesertesten for begge kartene (24. og 27. feb, 2., 9. og 11. mars: bare riktig hotell, «kartet viser» på reisedager). Skjermbilder lyst (MapLibre) og mørkt (reservekartet), ingen feil i konsollen.
 
+## 33. «Booket»-merke i tidslinjen (18.12.2026, v48)
+
+- **Ønsket (Ben):** se med en gang hva som er booket og hva som bare er planlagt.
+- **Appen:** kortene i Plan (også med dagfilter) får et lite merke på stedslinja: «✓ Booket» fylt i grønt (`--ok`/`--ok-bg`, hake og tekst) og «Planlagt» med stiplet omriss i dempet farge (før: grå kursiv tekst). Merket står på hovedkortet for fly og hotell; linjene for landing, utsjekk og «Sover på» får ikke merke. Ikke på idéer eller oppgaver. Kartet er uendret. Teksten er .84rem fet (ca. 13,5 px), som resten av stedslinja (.92rem); 16 px ble for dominerende ved siden av tittelen.
+- **Testet:** `scripts/test.js` (hvert kort 25. feb har riktig merke etter status, ingen merker på linjene). Playwright 360/390/430 px, lyst og mørkt, ingen vannrett rulling, ingen feil.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

@@ -112,6 +112,7 @@ Gammel fritekst i `cost` (`"US$ 425,50, betalt"`) godtas: valideringen advarer, 
 - **Restaurant / kafé / bar / marked / aktivitet:** `date`, `time`, gjerne `endTime` hvis kjent. Velg kategorien etter hva stedet er (et bord på en mezcaleria er `bar`, en kaffe på et bakeri er `kafe`). Hver kategori har egen farge og eget ikon i appen og egen fane i idélista.
 - **Transport:** leiebil, buss, transfer. Bruk `end`/`endTime` for retur hvis det går over flere dager.
 - **Idéer uten dato:** `status: "ide"`, tom `date`. Vises i fanen «Idéer» med én fane per kategori (gruppert etter by før turen; under turen nærmest hotellet eller der man står først) og som hule punkter på kartet. Id som `ide-hierve-el-agua`.
+- **Booket / planlagt i tidslinjen (v48):** kortene i Plan har et lite merke etter status: «✓ Booket» (fylt, grønn `--ok`) for `booket`, «Planlagt» (stiplet omriss) for `planlagt` (`.st-chip` i `card()` i `js/app.js`). Ikke på idéer, oppgaver eller linjene for landing, utsjekk og «Sover på». Kartet er uendret.
 - **Planlagt:** `status: "planlagt"`, med `date` (og gjerne `time`/`endTime`). Vises i tidslinjen med merket «Planlagt» og regnes med i etapper, «Dra senest», konfliktsjekk og kalenderen, akkurat som en booking. Blir det booket senere (bekreftelse på e-post), sett `status: "booket"` på samme element og fyll inn `ref`, `cost` osv. Behold id-en.
 
 ### Idéer fra appen

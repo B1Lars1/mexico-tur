@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 47; // samme som ?v= i index.html
+  const ASSET_V = 48; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -282,7 +282,10 @@
     }
     if (it.type === 'fly' && f && f.from) short.push(esc(`${f.from} → ${f.to}${it.endTime ? ` · lander ${it.endTime}${it.arrDate !== it.date ? ' (+1)' : ''}` : ''}`));
     if (it.status === 'ide' && !opt.idea) short.push('<span class="st">Idé</span>');
-    if (it.status === 'planlagt') short.push('<span class="st">Planlagt</span>');
+    // Booket eller bare planlagt: lite merke på kortet (ikke på idéer, oppgaver eller avledede linjer som «Sover på»)
+    const chip = opt.idea || it.type === 'oppgave' ? ''
+      : it.status === 'booket' ? `<span class="st-chip is-booked">${ico('check')}Booket</span>`
+      : it.status === 'planlagt' ? '<span class="st-chip is-planned">Planlagt</span>' : '';
     if (opt.dist) short.push(esc(opt.dist));
     const edit = editActions(it, opt);
     const detail = [
@@ -308,7 +311,7 @@
           <h3>${esc(it.title)}</h3>
           ${openable ? `<button type="button" class="more-btn" aria-expanded="${open}" aria-controls="${esc(did)}"><span class="sr">${open ? 'Skjul detaljer' : 'Vis detaljer'}</span>${ico('chevron')}</button>` : ''}
         </div>
-        ${short.length ? `<p class="place">${short.join('<span class="sep"> · </span>')}</p>` : ''}
+        ${short.length || chip ? `<p class="place">${short.join('<span class="sep"> · </span>')}${short.length && chip ? ' ' : ''}${chip}</p>` : ''}
         ${openable ? `<div class="more" id="${esc(did)}"${open ? '' : ' hidden'}>${detail}</div>` : ''}
       </div>
     </article>`;

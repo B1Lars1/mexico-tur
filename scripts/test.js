@@ -797,6 +797,16 @@ const tests = {
       assert.match(await page.textContent('#timeline .day-filter'), /Viser torsdag 25\. feb\. · Mexico by\. Trykk på dagen igjen for å se alt\./);
       assert.ok(await page.locator('#timeline .today-pill').count(), '«I dag» står fortsatt');
       assert.ok(await page.locator('#timeline .line.night').count(), '«Sover på» følger med');
+      // Booket / Planlagt: merke på hvert kort etter status, aldri på linjene (landing, utsjekk, «Sover på»)
+      const chips = await page.locator('#timeline .card').evaluateAll((els) => els.map((e) => [e.dataset.id, e.querySelector('.st-chip') ? e.querySelector('.st-chip').className : '']));
+      const plan = JSON.parse(fs.readFileSync(path.join(root, 'data', 'plan.json'), 'utf8'));
+      chips.forEach(([id, c]) => {
+        const it = plan.items.find((x) => x.id === id);
+        const want = it.status === 'booket' ? 'is-booked' : it.status === 'planlagt' ? 'is-planned' : '';
+        assert.strictEqual(c.replace('st-chip', '').trim(), want, id);
+      });
+      assert.strictEqual(await page.locator('#timeline .line .st-chip').count(), 0);
+      assert.match(await page.locator('#timeline .st-chip.is-booked').first().textContent(), /Booket/);
       // Annen dag: bytter filter. En fri dag får tom-melding og «Sover på».
       await page.click('#day-nav [data-jump="2027-03-05"]');
       assert.strictEqual(await page.getAttribute('#timeline section.day', 'data-day'), '2027-03-05');
