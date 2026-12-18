@@ -187,6 +187,7 @@
     function buildMarkers() {
       st.markers.forEach((m) => m.marker.remove());
       st.markers.clear();
+      st.alias = new Map();
       const model = st.model;
       const add = (key, p, cls, html, label, z, days) => {
         if (st.markers.has(key) || p.lat == null) return;
@@ -225,6 +226,8 @@
         model.entries(d).forEach((e) => {
           const it = e.it;
           if (e.kind !== 'item' || !it.hasPos || ['hotell', 'fly', 'oppgave'].includes(it.type)) return;
+          const h = C.hotelAt(model, it, d);
+          if (h) { st.alias.set(it.id, h.id); return; } // på hotellet: H-markøren, ikke eget nummer
           add(it.id, it, `mk-stop t-${it.type}${it.status === 'ide' ? ' mk-idea' : ''}`, String(++n), `${n}. ${it.title}`, 2, [d]);
         });
       });
@@ -273,7 +276,8 @@
     }
     map.on('move', queueDeclutter);
 
-    function setActiveMarkers(ids, day) {
+    function setActiveMarkers(ids0, day) {
+      const ids = ids0.map((i) => (st.alias && st.alias.get(i)) || i);
       st.markers.forEach((m, key) => {
         m.rank = ids.indexOf(key);
         m.el.classList.toggle('is-active', m.rank >= 0);

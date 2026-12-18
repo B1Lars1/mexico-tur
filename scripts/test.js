@@ -735,6 +735,15 @@ const tests = {
     const k = core.dayMapKeys(m, d.day).keys;
     assert.ok(![...k].some((x) => /^flyplass-/.test(x) || (m.byId.get(x) || {}).type === 'fly'));
   },
+  'stopp på hotellet (pitstop) regnes som hotellet': () => {
+    const m = core.build(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'plan.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'airports.json'), 'utf8')));
+    const h = m.hotels.find((x) => x.hasPos && x.end);
+    const it = { type: 'annet', hasPos: true, lat: h.lat + 0.0001, lng: h.lng };
+    assert.strictEqual(core.hotelAt(m, it, h.date), h);
+    assert.strictEqual(core.hotelAt(m, { ...it, lat: h.lat + 0.01 }, h.date), null, 'over 1 km unna');
+    assert.strictEqual(core.hotelAt(m, it, core.addDays(h.end, 1)), null, 'ikke etter utsjekk');
+    assert.strictEqual(core.hotelAt(m, { ...h }, h.date), null, 'hotellet selv');
+  },
   'dagvelgeren filtrerer tidslinjen (nettleser, hoppes over uten Playwright)': async () => {
     let pw;
     try { pw = require('playwright'); } catch (e) { console.log('     (hoppet over: Playwright mangler)'); return; }
@@ -812,6 +821,10 @@ const tests = {
         assert.ok(!day.some((l) => /^Idé:/.test(l)), 'ingen idéer uten dato når en dag er valgt');
         await pg.click('#day-nav [data-jump="2027-02-25"]'); // landingsdagen: hotellet, men ingen flyplass
         const land = await shown();
+        // Nummereringen uten hull, og ingen egne punkter for stopp på hotellet
+        const nums = land.map((l) => /^(\d+)\./.exec(l)).filter(Boolean).map((x) => +x[1]);
+        assert.deepStrictEqual(nums, nums.map((_, i) => i + 1));
+        assert.ok(!land.some((l) => /Pitstop/.test(l)));
         assert.ok(land.some((l) => /^Hotell:/.test(l)) && !land.some((l) => /\([A-Z]{3}\)$/.test(l)), 'ingen fly eller flyplasser når en dag er valgt');
         await pg.click('#day-nav [data-jump="2027-02-24"]'); // bare fly: tomt kart, ingen feil
         await pg.waitForTimeout(300);

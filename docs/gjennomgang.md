@@ -555,6 +555,12 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Kartene:** `TripCore.isAirportLeg`. MapLibre: etappene har `ap` i dataene, og rute-lagene filtrerer dem bort når en dag er valgt; de tas også ut av utsnittet. Kort med en slik rute (f.eks. hotellet ved ankomst) viser bare punktet. Reservekartet: det samme. Uten valgt dag er alt som før.
 - **Testet:** `scripts/test.js` (`isAirportLeg`, `dayMapKeys`) og den forrige nettlesertesten for begge kartene. Skjermbilde 25. feb: hotellet og stoppene med gangrutene, uten taxiruten.
 
+## 31. Stopp på hotellet viser H (18.12.2026, v46)
+
+- **Rettelse (Ben):** «Pitstop på hotellet» fikk eget nummer på kartet, oppå hotellet. Hotellet skal alltid vise H.
+- **Generelt, ingen faste id-er:** `TripCore.hotelAt(model, it, day)` gir hotellet når et stopp (ikke hotell, fly eller oppgave) ligger under 50 m fra et hotell man bor på den dagen. Et slikt stopp får ikke egen markør (MapLibre og reservekartet), teller ikke med i nummereringen (kartet og tidslinjen, så numrene er uten hull), og markerer H-markøren når kortet er i fokus. I tidslinjen står det som egen rad med H i stedet for nummer.
+- **Testet:** `scripts/test.js` (`hotelAt`; nettlesertesten: numrene 25. feb uten hull, ingen egen pitstop-markør, begge kartene). Playwright: 25. og 26. feb med dagfilter, begge kartene, kartet og tidslinjen har samme numre.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

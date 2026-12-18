@@ -823,6 +823,12 @@
     if (n.hotel && !n.onPlane) keys.add(n.hotel.id);
     return { keys };
   }
+  // Et stopp som ligger på hotellet den dagen (f.eks. «Pitstop på hotellet»): regnes som hotellet på kartet
+  // (H-markøren, ikke eget nummer) og teller ikke med i nummereringen av dagens stopp.
+  function hotelAt(model, it, day) {
+    if (!it || !it.hasPos || ['hotell', 'fly', 'oppgave'].includes(it.type)) return null;
+    return model.hotels.find((h) => h.hasPos && h.date <= day && day <= (h.end || h.date) && km(h, it) < 0.05) || null;
+  }
   // Etappe som starter eller slutter ved en flyplass (taxi/transfer): vises ikke når én dag er valgt
   const isAirportLeg = (leg) => !!(leg && ((leg.from && leg.from.airport) || (leg.to && leg.to.airport)));
 
@@ -843,6 +849,6 @@
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,
     ITEM_FIELDS, APP_TYPES, APP_STATUSES, EMAIL_RE, PHONE_RE, isPlanned, isAppEditable, slug, newId, makeAppItem, checkAppItem,
     applyOp, planText, osmKind, typeFromOsm, osmRank, osmName, osmCity, osmPlace, openingHoursNo, httpsUrl, ideaFromOsm, shortExtract,
-    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys, isAirportLeg,
+    MX_BBOX, photonUrl, photonToOsm, photonResults, osmLookupId, planMatches, dayMapKeys, isAirportLeg, hotelAt,
   };
 });

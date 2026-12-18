@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 45; // samme som ?v= i index.html
+  const ASSET_V = 46; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -234,7 +234,7 @@
     const tz = it.tz;
     const time = opt.time != null ? opt.time : it.time;
     const home = homeTime(opt.date || it.date, time, tz);
-    const marker = opt.num ? `<span class="node num t-${it.type}">${opt.num}</span>` : `<span class="node t-${it.type}">${it.type === 'hotell' ? 'H' : ico(it.type)}</span>`;
+    const marker = opt.num ? `<span class="node num t-${it.type}">${opt.num}</span>` : opt.atHotel ? '<span class="node t-hotell">H</span>' : `<span class="node t-${it.type}">${it.type === 'hotell' ? 'H' : ico(it.type)}</span>`;
     let meta = '';
     if (it.type === 'fly' && f) {
       const dur = !isNaN(it.endAt) ? fmtDur((it.endAt - it.startAt) / 60000) : '';
@@ -451,8 +451,9 @@
         out.push(line('end-other', it, d, { html: `Slutt · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'day', day: d }));
         return;
       }
-      const isStop = it.hasPos && !['hotell', 'fly'].includes(it.type);
-      out.push(card(it, { num: isStop ? ++num : null, date: d, time: e.time, late: e.late ? { endTime: e.time, flight: e.late.flight || {}, title: e.late.title } : null }));
+      const atHotel = C.hotelAt(m, it, d);
+      const isStop = it.hasPos && !['hotell', 'fly'].includes(it.type) && !atHotel;
+      out.push(card(it, { num: isStop ? ++num : null, atHotel: !!atHotel, date: d, time: e.time, late: e.late ? { endTime: e.time, flight: e.late.flight || {}, title: e.late.title } : null }));
     });
     const hasContent = out.length > 0;
     if (!hasContent && filtering()) return '';

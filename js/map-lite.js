@@ -80,6 +80,7 @@
     function buildMarkers() {
       st.markers.forEach((m) => m.remove());
       st.markers.clear();
+      st.alias = new Map();
       const model = st.model;
       const add = (key, p, cls, html, label, z) => {
         if (st.markers.has(key) || p.lat == null) return;
@@ -101,13 +102,16 @@
         model.entries(d).forEach((e) => {
           const it = e.it;
           if (e.kind !== 'item' || !it.hasPos || ['hotell', 'fly', 'oppgave'].includes(it.type)) return;
+          const h = C.hotelAt(model, it, d);
+          if (h) { st.alias.set(it.id, h.id); return; } // på hotellet: H-markøren, ikke eget nummer
           add(it.id, it, `mk-stop t-${it.type}`, String(++n), `${n}. ${it.title}`, 2);
         });
       });
-      model.items.forEach((it) => { if (it.status === 'ide' && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
+      model.items.forEach((it) => { if (it.status === 'ide' && !st.alias.has(it.id) && it.hasPos && it.type !== 'oppgave') add(it.id, it, `mk-idea t-${it.type}`, '', `Idé: ${it.title}`, 0); });
     }
 
-    function setActive(ids) {
+    function setActive(ids0) {
+      const ids = ids0.map((i) => (st.alias && st.alias.get(i)) || i);
       st.markers.forEach((m, key) => {
         const b = m.getElement() && m.getElement().querySelector('.mk');
         if (b) b.classList.toggle('is-active', ids.includes(key));
