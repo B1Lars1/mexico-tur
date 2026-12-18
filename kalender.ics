@@ -271,7 +271,7 @@ UID:pitstop-hotell-0227@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270227T181500
-DTEND;TZID=America/Mexico_City:20270227T190000
+DTEND;TZID=America/Mexico_City:20270227T194500
 LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
 GEO:17.06771;-96.71592
 DESCRIPTION:Hvile og skifte før drink og middag på Casa Oaxaca kl. 20:15.
@@ -905,15 +905,14 @@ BEGIN:VEVENT
 UID:ide-takterrassebaren-allende@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Takterrassebaren i Allende (uten navn)
-DTSTART;TZID=America/Mexico_City:20270227T190000
-DTEND;TZID=America/Mexico_City:20270227T200000
+DTSTART;TZID=America/Mexico_City:20270227T223000
+DTEND;TZID=America/Mexico_City:20270227T234500
 LOCATION:Calle Ignacio Allende\, nær Sagrado Filemón Pan y Café\, Oaxaca
 GEO:17.06594;-96.72539
 DESCRIPTION:Tips fra Stine: Sykt kul bar med nydelig utsikt fra takterrasse
  n. Dere må dra! Kul musikk\, trendy og good vibes. Ikke markert med navn 
- på kartet – bare en pin.\nSatt til lørdag\, siden Hotel Los Amantes er
-  usikker.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-al
- lende
+ på kartet – bare en pin.\nEtter middagen på Casa Oaxaca (ca. 300 m unn
+ a).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-allende
 URL:https://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-allende
 END:VEVENT
 BEGIN:VEVENT

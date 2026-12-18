@@ -177,21 +177,21 @@
       "s": 22,
       "geom": "sndgB`zhmQs@C"
     },
-    "17.06771,-96.71592>17.06594,-96.72539": {
+    "17.06771,-96.71592>17.06530,-96.72238": {
       "from": "Pitstop på hotellet",
-      "to": "Takterrassebaren i Allende (uten navn)",
-      "mode": "foot",
-      "m": 1258,
-      "s": 1011,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^[fEpEh@WtB"
-    },
-    "17.06594,-96.72539>17.06530,-96.72238": {
-      "from": "Takterrassebaren i Allende (uten navn)",
       "to": "Middag på Casa Oaxaca El Restaurante",
+      "mode": "foot",
+      "m": 940,
+      "s": 755,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAEvB"
+    },
+    "17.06530,-96.72238>17.06594,-96.72539": {
+      "from": "Middag på Casa Oaxaca El Restaurante",
+      "to": "Takterrassebaren i Allende (uten navn)",
       "mode": "foot",
       "m": 339,
       "s": 272,
-      "geom": "gedgBttjmQ|@_IZBd@aFSo@"
+      "geom": "{adgBfbjmQRn@e@`F[C}@~H"
     },
     "17.06771,-96.71592>17.06337,-96.72634": {
       "from": "City Centro by Marriott Oaxaca",
