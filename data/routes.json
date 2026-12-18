@@ -33,21 +33,13 @@
       "s": 328,
       "geom": "eknuBdbh|QSr@}@K[TmG_CmBhCeBeA"
     },
-    "19.41488,-99.16986>19.42046,-99.18208": {
+    "19.41488,-99.16986>19.41741,-99.15673": {
       "from": "Qūentin Café",
-      "to": "Chapultepec-slottet (Museo Nacional de Historia)",
-      "mode": "car",
-      "m": 1628,
-      "s": 206,
-      "geom": "u}nuBfbh|QdBdA_BtBcF{CeZdTDXcErCnCzWf@tA^f@xBjA"
-    },
-    "19.42046,-99.18208>19.41741,-99.15673": {
-      "from": "Chapultepec-slottet (Museo Nacional de Historia)",
       "to": "Cariñito Tacos",
-      "mode": "car",
-      "m": 3424,
-      "s": 392,
-      "geom": "e{ouB`}i|QdDjAbBiErGxC?eBtS{h@GkA_AuAwJwFoCgC{@qHDuDsLqdAdGaAp@pF"
+      "mode": "foot",
+      "m": 1514,
+      "s": 1219,
+      "geom": "u}nuBfbh|Qu@u@HG_C}DOu@BsB~@oBbAs@cAcFFWcAWVg@_@IDSuAgMqFke@"
     },
     "19.41741,-99.15673>19.41113,-99.16867": {
       "from": "Cariñito Tacos",
@@ -89,29 +81,29 @@
       "s": 1718,
       "geom": "cuouBldi|QjA{@YqBVEmIwm@n@Uf@iAKqAq@o@PApCuFnCi@kFwa@`Eo@a@kD"
     },
-    "19.41058,-99.17666>19.41043,-99.16328": {
+    "19.41058,-99.17666>19.42046,-99.18208": {
       "from": "Casa Luciana Condesa",
+      "to": "Chapultepec-slottet (Museo Nacional de Historia)",
+      "mode": "car",
+      "m": 2295,
+      "s": 252,
+      "geom": "ucnuBxli|QXu@SIwEdLqc@qSwA}@aLpIg@Lg@s@gBaMk@`@@VlCbWf@tA^f@xBjA"
+    },
+    "19.42046,-99.18208>19.41043,-99.16328": {
+      "from": "Chapultepec-slottet (Museo Nacional de Historia)",
       "to": "Mercado Medellín",
-      "mode": "foot",
-      "m": 1499,
-      "s": 1206,
-      "geom": "ucnuBxli|QjHiQPMAUrBgFb@cB@oBq@qGeA}HyAcFuCyW"
+      "mode": "car",
+      "m": 2750,
+      "s": 331,
+      "geom": "e{ouB`}i|QdDjAbBiErGxC?eBtS{h@GkA_AuAcKaGzOyKvAcHW_As@iGnRyCa@sD"
     },
-    "19.41043,-99.16328>19.35279,-99.16150": {
+    "19.41043,-99.16328>19.41952,-99.16794": {
       "from": "Mercado Medellín",
-      "to": "Mercado de Coyoacán",
-      "mode": "car",
-      "m": 7331,
-      "s": 779,
-      "geom": "g`nuB`yf|Qc@_EoEt@dAlJlu@gLvBYlA?~_AbO`SmPtAu@|l@iLvA}@f{AfUxK^|XvBzEDzOSrJ`@kAmK"
-    },
-    "19.35279,-99.16150>19.41952,-99.16794": {
-      "from": "Mercado de Coyoacán",
       "to": "Casa 1900 Pan & Café",
-      "mode": "car",
-      "m": 8793,
-      "s": 892,
-      "geom": "s|buB`of|QuJgy@ka@~Hoj@~Jif@nJoMvBkLlCoA@mA[}@@iBjBmm@pLoC~Ayl@ng@mE`DoAZwRrCgo@fKuOnBoV}HaCmAcF{CoMkLyF|@Gc@"
+      "mode": "foot",
+      "m": 1571,
+      "s": 1259,
+      "geom": "g`nuB`yf|Q|AtNgOdC}A]Rr@c@Kk@nCeFiAkAIoAJm@Tq@j@_AnBcDq@?LeAGiF|@BNaANMMoEr@Gc@"
     },
     "19.41952,-99.16794>19.41419,-99.16263": {
       "from": "Casa 1900 Pan & Café",

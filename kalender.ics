@@ -103,9 +103,9 @@ SUMMARY:Frist: Sjekk åpningstider: Chapultepec-slottet og Salón Palomilla
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Slottet 25. feb og Salón Palomilla 26. feb. Stine fant Palomil
- la stengt. Mercado de Coyoacán 26. feb bør sjekkes samtidig.\n\nhttps://
- b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
+DESCRIPTION:Slottet 26. feb og Salón Palomilla 26. feb. Stine fant Palomil
+ la stengt. Sjekk også om slottet har billetter på nett.\n\nhttps://b1lar
+ s1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 END:VEVENT
 BEGIN:VEVENT
@@ -428,22 +428,23 @@ BEGIN:VEVENT
 UID:ide-chapultepec@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Chapultepec-slottet (Museo Nacional de Historia)
-DTSTART;TZID=America/Mexico_City:20270225T120000
-DTEND;TZID=America/Mexico_City:20270225T135500
+DTSTART;TZID=America/Mexico_City:20270226T100000
+DTEND;TZID=America/Mexico_City:20270226T120000
 LOCATION:Castillo de Chapultepec\, Bosque de Chapultepec\, Mexico by
 GEO:19.42046;-99.18208
 DESCRIPTION:Tips fra Stine: Kult sted – dra hit! Stengt på søndager (my
- e er stengt søndager).\nSjekk åpningstidene før dere drar (Stine skrive
- r stengt på søndager\; mange museer er stengt på mandager).\n\nhttps://
- b1lars1.github.io/mexico-tur/#ide-chapultepec
+ e er stengt søndager).\nGå tidlig på fredag\, før det blir fullt. Sjek
+ k åpningstidene før dere drar (Stine skriver stengt på søndager\; mang
+ e museer er stengt på mandager).\n\nhttps://b1lars1.github.io/mexico-tur/
+ #ide-chapultepec
 URL:https://b1lars1.github.io/mexico-tur/#ide-chapultepec
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-mercado-medellin@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Mercado Medellín
-DTSTART;TZID=America/Mexico_City:20270226T100000
-DTEND;TZID=America/Mexico_City:20270226T113000
+DTSTART;TZID=America/Mexico_City:20270226T123000
+DTEND;TZID=America/Mexico_City:20270226T143000
 LOCATION:Calle Campeche\, Roma Sur\, Mexico by
 GEO:19.41043;-99.16328
 DESCRIPTION:Tips fra Stine: Var ikke her selv\, men ser veldig kult ut. Spa
@@ -469,8 +470,8 @@ BEGIN:VEVENT
 UID:ide-borel-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Borel
-DTSTART;TZID=America/Mexico_City:20270225T093000
-DTEND;TZID=America/Mexico_City:20270225T102500
+DTSTART;TZID=America/Mexico_City:20270225T103000
+DTEND;TZID=America/Mexico_City:20270225T112500
 LOCATION:Fernando Montes de Oca 55\, Condesa\, Mexico by
 GEO:19.41335;-99.17511
 DESCRIPTION:Tips fra Stine: Veldig koselig kafé med bord på gata. Dro inn
@@ -481,8 +482,8 @@ BEGIN:VEVENT
 UID:ide-parque-mexico@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Parque México
-DTSTART;TZID=America/Mexico_City:20270225T103000
-DTEND;TZID=America/Mexico_City:20270225T111000
+DTSTART;TZID=America/Mexico_City:20270225T113000
+DTEND;TZID=America/Mexico_City:20270225T121000
 LOCATION:Hipódromo\, Condesa\, Mexico by
 GEO:19.41185;-99.1698
 DESCRIPTION:Tips fra Stine: Mange fine parker\, og mange meksikanere som li
@@ -494,8 +495,8 @@ BEGIN:VEVENT
 UID:ide-quentin-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Qūentin Café
-DTSTART;TZID=America/Mexico_City:20270225T111500
-DTEND;TZID=America/Mexico_City:20270225T114000
+DTSTART;TZID=America/Mexico_City:20270225T121500
+DTEND;TZID=America/Mexico_City:20270225T125500
 LOCATION:Avenida Ámsterdam 67\, Hipódromo\, Mexico by
 GEO:19.41488;-99.16986
 DESCRIPTION:Tips fra Stine: Veldig nice kaffe og kult sted langs rundkjøri
@@ -506,8 +507,8 @@ BEGIN:VEVENT
 UID:ide-churreria-el-moro-condesa@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Churrería El Moro (Condesa)
-DTSTART;TZID=America/Mexico_City:20270225T154500
-DTEND;TZID=America/Mexico_City:20270225T161500
+DTSTART;TZID=America/Mexico_City:20270225T150000
+DTEND;TZID=America/Mexico_City:20270225T154000
 LOCATION:Avenida Michoacán 27\, Condesa\, Mexico by
 GEO:19.41113;-99.16867
 DESCRIPTION:Tips fra Stine: Dra for gode\, men mektige churros.\n\nhttps://
@@ -570,8 +571,8 @@ BEGIN:VEVENT
 UID:ide-carinito-tacos@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Cariñito Tacos
-DTSTART;TZID=America/Mexico_City:20270225T143000
-DTEND;TZID=America/Mexico_City:20270225T152500
+DTSTART;TZID=America/Mexico_City:20270225T133000
+DTEND;TZID=America/Mexico_City:20270225T143000
 LOCATION:Calle Guanajuato 53\, Roma Norte\, Mexico by
 GEO:19.41741;-99.15673
 DESCRIPTION:Tips fra Stine: Vilt god taco. Vi spiste den stående på gata.
@@ -606,20 +607,5 @@ DESCRIPTION:Ref. 104833\n\nOpenTable\, bord for 2 i baren (bar-plass)\, i M
  ligere. High end meksikansk. (MÅ kjøpe dette)\n\nhttps://b1lars1.github.
  io/mexico-tur/#ide-criollo-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#ide-criollo-oaxaca
-END:VEVENT
-BEGIN:VEVENT
-UID:ide-mercado-de-coyoacan@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Mercado de Coyoacán
-DTSTART;TZID=America/Mexico_City:20270226T123000
-DTEND;TZID=America/Mexico_City:20270226T150000
-LOCATION:Calle Ignacio Allende\, Colonia Del Carmen\, 04100 Ciudad de Méxi
- co
-GEO:19.35279;-99.1615
-DESCRIPTION:Lokalt marked med mat og gatekjøkken i Coyoacán. Uber fra Con
- desa tar ca. 30–40 min i trafikken. Gå en runde rundt torget og i de ga
- mle gatene etterpå. Sjekk åpningstidene.\n\nhttps://b1lars1.github.io/me
- xico-tur/#ide-mercado-de-coyoacan
-URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-de-coyoacan
 END:VEVENT
 END:VCALENDAR
