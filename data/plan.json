@@ -53,8 +53,8 @@
     {
       "id": "sjekk-apningstider-cdmx",
       "type": "oppgave",
-      "status": "aktiv",
-      "title": "Sjekk åpningstider: Mercado Medellín og Perla Valtierra",
+      "status": "gjort",
+      "title": "Sjekk åpningstider i Mexico by",
       "date": "2027-02-15",
       "time": "",
       "end": "",
@@ -65,7 +65,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Slottet (tirs–søn 9–17) og Salón Palomilla (fra 18:00) er sjekket. Sjekk Mercado Medellín og Perla Valtierra 26. feb.",
+      "note": "Sjekket: slottet (tirs–søn 9–17), Salón Palomilla (fra 18:00), Mercado Medellín (08–18) og Perla Valtierra (11–19). Alle passer med planen.",
       "about": ""
     },
     {
@@ -650,7 +650,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Var ikke her selv, men ser veldig kult ut. Sparte det til Oaxaca."
+      "note": "Tips fra Stine: Var ikke her selv, men ser veldig kult ut. Sparte det til Oaxaca.\nÅpent hver dag fra kl. 08:00 (til 18:00, søndag til 17:00)."
     },
     {
       "id": "ide-museo-soumaya",
@@ -752,7 +752,7 @@
       "ref": "",
       "url": "https://www.quien.com/circulos/2026/06/01/perla-valtierra-inaugura-su-nuevo-showroom-de-ceramica",
       "cost": "",
-      "note": "Tips fra Stine: Veldig kul interiørbutikk (keramikk). Condesa er favorittbydelen min. Nytt showroom åpnet juni 2026 (Quién); det første lå i Juárez (Berlín 37).\nSjekk åpningstidene før dere går dit. Parque España ligger rett ved."
+      "note": "Tips fra Stine: Veldig kul interiørbutikk (keramikk). Condesa er favorittbydelen min. Nytt showroom åpnet juni 2026 (Quién); det første lå i Juárez (Berlín 37).\nÅpent kl. 11–19 (søndag 11–18), stengt mandag. Parque España ligger rett ved."
     },
     {
       "id": "ide-parque-espana",

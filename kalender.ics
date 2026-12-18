@@ -99,13 +99,14 @@ END:VEVENT
 BEGIN:VEVENT
 UID:sjekk-apningstider-cdmx@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Sjekk åpningstider: Mercado Medellín og Perla Valtierra
+SUMMARY:Frist: Sjekk åpningstider i Mexico by (gjort)
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Slottet (tirs–søn 9–17) og Salón Palomilla (fra 18:00) er
-  sjekket. Sjekk Mercado Medellín og Perla Valtierra 26. feb.\n\nhttps://b
- 1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
+DESCRIPTION:Sjekket: slottet (tirs–søn 9–17)\, Salón Palomilla (fra 1
+ 8:00)\, Mercado Medellín (08–18) og Perla Valtierra (11–19). Alle pas
+ ser med planen.\n\nhttps://b1lars1.github.io/mexico-tur/#sjekk-apningstide
+ r-cdmx
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
 END:VEVENT
 BEGIN:VEVENT
@@ -473,8 +474,8 @@ DTEND;TZID=America/Mexico_City:20270226T143000
 LOCATION:Calle Campeche\, Roma Sur\, Mexico by
 GEO:19.41043;-99.16328
 DESCRIPTION:Tips fra Stine: Var ikke her selv\, men ser veldig kult ut. Spa
- rte det til Oaxaca.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-mercado-m
- edellin
+ rte det til Oaxaca.\nÅpent hver dag fra kl. 08:00 (til 18:00\, søndag ti
+ l 17:00).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
 URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
 END:VEVENT
 BEGIN:VEVENT
@@ -488,9 +489,9 @@ LOCATION:Av. Parque España 17\, Roma Norte (grensen mot Condesa)\, Mexico
 GEO:19.41639;-99.17101
 DESCRIPTION:Tips fra Stine: Veldig kul interiørbutikk (keramikk). Condesa 
  er favorittbydelen min. Nytt showroom åpnet juni 2026 (Quién)\; det før
- ste lå i Juárez (Berlín 37).\nSjekk åpningstidene før dere går dit. 
- Parque España ligger rett ved.\n\nhttps://b1lars1.github.io/mexico-tur/#i
- de-perla-valtierra
+ ste lå i Juárez (Berlín 37).\nÅpent kl. 11–19 (søndag 11–18)\, st
+ engt mandag. Parque España ligger rett ved.\n\nhttps://b1lars1.github.io/
+ mexico-tur/#ide-perla-valtierra
 URL:https://b1lars1.github.io/mexico-tur/#ide-perla-valtierra
 END:VEVENT
 BEGIN:VEVENT
