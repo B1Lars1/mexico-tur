@@ -577,6 +577,28 @@
       "about": "taco-bar-pujol"
     },
     {
+      "id": "fisketur-levi-0305",
+      "type": "aktivitet",
+      "status": "planlagt",
+      "title": "Fisketur med Captain Levi (SurfandFishing)",
+      "date": "2027-03-05",
+      "time": "07:00",
+      "end": "2027-03-05",
+      "endTime": "10:00",
+      "place": "Puerto Escondido (hentested avtales med kapteinen)",
+      "lat": 15.84307,
+      "lng": -97.0498,
+      "ref": "",
+      "url": "",
+      "cost": {
+        "amount": 5000,
+        "currency": "MXN",
+        "paid": false,
+        "note": "Kort tur, 3 timer. Lang tur (5 timer, 07:00–12:00) er 7000 MXN."
+      },
+      "note": "Forespørsel sendt til Captain Levi/Levy 18. des. Venter på svar og bekreftelse av dato.\nInkludert: kjøleboks, is, GoPro og Canon-kameraer, fiskeutstyr.\nTa med: solbriller, caps, solkrem og vann.\nHenting kl. 07:00 (kort tur 07:00–10:00). Hentested er ikke avtalt; kartpunktet er hotellet som plassholder."
+    },
+    {
       "id": "fly-am1545",
       "type": "fly",
       "status": "booket",
@@ -1709,6 +1731,24 @@
       "url": "",
       "cost": "",
       "note": "Lokalt marked med mat og gatekjøkken i Coyoacán. Uber fra Condesa tar ca. 30–40 min i trafikken. Gå en runde rundt torget og i de gamle gatene etterpå. Sjekk åpningstidene."
+    },
+    {
+      "id": "purr-levi-fisketur",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Purr på Captain Levi om fisketuren 5. mars",
+      "date": "2026-12-26",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Forespørsel sendt 18. des. Har han ikke svart, purr og avtal hentested, betaling (kontanter?) og avbestilling.",
+      "about": "fisketur-levi-0305"
     }
   ]
 }

@@ -461,6 +461,22 @@ DESCRIPTION:Senere avbestilling\, eller å ikke møte opp\, koster $2 000 p
 URL:https://b1lars1.github.io/mexico-tur/#frist-pujol
 END:VEVENT
 BEGIN:VEVENT
+UID:fisketur-levi-0305@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Fisketur med Captain Levi (SurfandFishing)
+DTSTART;TZID=America/Mexico_City:20270305T070000
+DTEND;TZID=America/Mexico_City:20270305T100000
+LOCATION:Puerto Escondido (hentested avtales med kapteinen)
+GEO:15.84307;-97.0498
+DESCRIPTION:Forespørsel sendt til Captain Levi/Levy 18. des. Venter på sv
+ ar og bekreftelse av dato.\nInkludert: kjøleboks\, is\, GoPro og Canon-ka
+ meraer\, fiskeutstyr.\nTa med: solbriller\, caps\, solkrem og vann.\nHenti
+ ng kl. 07:00 (kort tur 07:00–10:00). Hentested er ikke avtalt\; kartpunk
+ tet er hotellet som plassholder.\n\nhttps://b1lars1.github.io/mexico-tur/#
+ fisketur-levi-0305
+URL:https://b1lars1.github.io/mexico-tur/#fisketur-levi-0305
+END:VEVENT
+BEGIN:VEVENT
 UID:fly-am1545@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:AM 1545 Puerto Escondido – Mexico by
@@ -942,5 +958,17 @@ DESCRIPTION:Tips fra Stine: Mye digg øl. Kilder avviker\; Allende 207 B op
  pgis også.\nStenger ca. kl. 23 (én kilde\, ikke bekreftet). Åpningstid 
  ukjent.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
 URL:https://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
+END:VEVENT
+BEGIN:VEVENT
+UID:purr-levi-fisketur@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Purr på Captain Levi om fisketuren 5. mars
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+TRANSP:TRANSPARENT
+DESCRIPTION:Forespørsel sendt 18. des. Har han ikke svart\, purr og avtal 
+ hentested\, betaling (kontanter?) og avbestilling.\n\nhttps://b1lars1.gith
+ ub.io/mexico-tur/#purr-levi-fisketur
+URL:https://b1lars1.github.io/mexico-tur/#purr-levi-fisketur
 END:VEVENT
 END:VCALENDAR
