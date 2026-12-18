@@ -33,10 +33,10 @@
       "about": "ide-hugo-vinbar"
     },
     {
-      "id": "book-middag-0228",
+      "id": "book-azotea-0228",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Velg og book middag søndag 28. feb",
+      "title": "Book bord på La Azotea søndag 28. feb",
       "date": "2027-01-25",
       "time": "",
       "end": "",
@@ -47,8 +47,8 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Origen er stengt søndager (åpent mandag–lørdag kl. 14–22:30, Av. Benito Juárez 308), så den passer ikke. Forslag: Los Danzantes (ett kvartal fra Santo Domingo) eller Casa Crespo (Allende 107). Bord for 2 kl. 20:15 etter drinker på takterrassen. Oaxaca er full under festivalen 24.–28. feb.",
-      "about": ""
+      "note": "Bord for 2 kl. 20:15, etter drinker på Hotel Los Amantes. Åpent til 22:30. Bestill på OpenTable. Oaxaca er full under festivalen 24.–28. feb. Reserve: Los Danzantes.",
+      "about": "middag-la-azotea-0228"
     },
     {
       "id": "book-middag-0226",
@@ -405,6 +405,23 @@
       "cost": "",
       "note": "Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 MXN/kg.",
       "about": "fly-aerotucan-oax-pxm"
+    },
+    {
+      "id": "middag-la-azotea-0228",
+      "type": "restaurant",
+      "status": "planlagt",
+      "title": "Middag på La Azotea",
+      "date": "2027-02-28",
+      "time": "20:15",
+      "end": "2027-02-28",
+      "endTime": "22:00",
+      "place": "Macedonio Alcalá 401 C, Centro, Oaxaca (ved Abasolo, ett kvartal fra Santo Domingo)",
+      "lat": 17.06498,
+      "lng": -96.72405,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Grillrestaurant med takterrasse og utsikt mot Santo Domingo. Åpent alle dager til kl. 22:30 (ifølge Ben; ikke funnet i søk). Ikke booket ennå, finnes på OpenTable. Kun 4 omtaler der (4,3), så sjekk omtaler før booking. Reserve: Los Danzantes. Koordinatene er gatenummeret i OSM."
     },
     {
       "id": "pitstop-hotell-0301",
