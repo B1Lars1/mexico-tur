@@ -145,21 +145,13 @@
       "s": 771,
       "geom": "knwfBp}imQv@MfAm@\\s@LkASOoE_A_@i@TqGa@aGa@wQQ_Am@yAmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
     },
-    "17.06771,-96.71592>17.06747,-96.71608": {
+    "17.06771,-96.71592>17.05955,-96.72344": {
       "from": "City Centro by Marriott Oaxaca",
-      "to": "Barrio de Jalatlaco",
-      "mode": "foot",
-      "m": 28,
-      "s": 22,
-      "geom": "gpdgB|yhmQr@B"
-    },
-    "17.06747,-96.71608>17.05955,-96.72344": {
-      "from": "Barrio de Jalatlaco",
       "to": "Memelas San Agustín",
       "mode": "foot",
-      "m": 1534,
-      "s": 1241,
-      "geom": "sndgB`zhmQL@QhIb@fCW~DfAL]hDNb@_@xE`QjBt\\hEMdA"
+      "m": 1562,
+      "s": 1263,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xE`QjBt\\hEMdA"
     },
     "17.05955,-96.72344>17.06013,-96.72068": {
       "from": "Memelas San Agustín",
@@ -169,29 +161,37 @@
       "s": 293,
       "geom": "g~bgBfhjmQLeAyDi@pAgK"
     },
-    "17.06013,-96.72068>17.06771,-96.71592": {
+    "17.06013,-96.72068>17.06747,-96.71608": {
       "from": "Bodæga",
+      "to": "Barrio de Jalatlaco",
+      "mode": "foot",
+      "m": 1199,
+      "s": 965,
+      "geom": "aacgBnximQyDk@h@kEag@aGc@gCPiIMA"
+    },
+    "17.06747,-96.71608>17.06771,-96.71592": {
+      "from": "Barrio de Jalatlaco",
       "to": "Pitstop på hotellet",
       "mode": "foot",
-      "m": 1227,
-      "s": 988,
-      "geom": "aacgBnximQyDk@h@kEag@aGc@gCPiIaAE"
+      "m": 28,
+      "s": 22,
+      "geom": "sndgB`zhmQs@C"
     },
-    "17.06771,-96.71592>17.06585,-96.72442": {
+    "17.06771,-96.71592>17.06594,-96.72539": {
       "from": "Pitstop på hotellet",
-      "to": "Hotel Los Amantes (takterrasse)",
+      "to": "Takterrassebaren i Allende (uten navn)",
       "mode": "foot",
-      "m": 1176,
-      "s": 944,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
+      "m": 1258,
+      "s": 1011,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^[fEpEh@WtB"
     },
-    "17.06585,-96.72442>17.06530,-96.72238": {
-      "from": "Hotel Los Amantes (takterrasse)",
+    "17.06594,-96.72539>17.06530,-96.72238": {
+      "from": "Takterrassebaren i Allende (uten navn)",
       "to": "Middag på Casa Oaxaca El Restaurante",
       "mode": "foot",
-      "m": 236,
-      "s": 189,
-      "geom": "addgBvnjmQVaCZBd@aFSo@"
+      "m": 339,
+      "s": 272,
+      "geom": "gedgBttjmQ|@_IZBd@aFSo@"
     },
     "17.06771,-96.71592>17.06176,-96.71608": {
       "from": "City Centro by Marriott Oaxaca",
@@ -241,13 +241,13 @@
       "s": 927,
       "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
     },
-    "17.06771,-96.71592>17.06594,-96.72539": {
+    "17.06771,-96.71592>17.06585,-96.72442": {
       "from": "Pitstop på hotellet",
-      "to": "Takterrassebaren i Allende (uten navn)",
+      "to": "Hotel Los Amantes (takterrasse)",
       "mode": "foot",
-      "m": 1258,
-      "s": 1011,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^[fEpEh@WtB"
+      "m": 1176,
+      "s": 944,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
     },
     "17.06771,-96.71592>17.05693,-96.73283": {
       "from": "City Centro by Marriott Oaxaca",
@@ -305,21 +305,13 @@
       "s": 129,
       "geom": "y`dgBn}jmQCTeGs@"
     },
-    "17.06660,-96.72675>17.06400,-96.72450": {
+    "17.06660,-96.72675>17.06434,-96.73388": {
       "from": "Oaxaca Brewing Co",
-      "to": "Barra Popular",
-      "mode": "foot",
-      "m": 533,
-      "s": 428,
-      "geom": "cidgBp|jmQjALfA_KtJjAZ_C"
-    },
-    "17.06400,-96.72450>17.06434,-96.73388": {
-      "from": "Barra Popular",
       "to": "Middag på Criollo",
       "mode": "foot",
-      "m": 1094,
-      "s": 879,
-      "geom": "}wcgBjojmQaEf\\TPbAxBh@zBMlC_@nEkCvBrCxDEF"
+      "m": 974,
+      "s": 779,
+      "geom": "cidgBp|jmQjAL]rFn@x@BVY`CNdCj@xBAnEw@jC~@vAHEHPh@[~@`Cd@[rCxDEF"
     },
     "17.06771,-96.71592>17.00082,-96.72190": {
       "from": "City Centro by Marriott Oaxaca",

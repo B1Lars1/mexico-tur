@@ -118,10 +118,10 @@ DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
 DESCRIPTION:Mangler: Borel\, Kiyo Café\, Bodæga\, Centro de Abasto og Mem
  elas Doña Vale (Oaxaca)\, Hotel Los Amantes (terrassen: er den åpen for 
- alle?)\, Barra Popular (finnes den? ukjent adresse) og Casa 1900 (adressen
-  Durango 216 virker feil). Memelas San Agustín stenger ca. kl. 17 og er s
- att til lørdag kl. 16:30.\n\nhttps://b1lars1.github.io/mexico-tur/#sjekk-
- apningstider-oaxaca
+ alle?)\, og Casa 1900 (adressen Durango 216 virker feil). Memelas San Agus
+ tín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Barra Popular er
+  tatt ut av planen (ikke funnet på nettet).\n\nhttps://b1lars1.github.io/
+ mexico-tur/#sjekk-apningstider-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
 END:VEVENT
 BEGIN:VEVENT
@@ -711,13 +711,14 @@ BEGIN:VEVENT
 UID:ide-jalatlaco@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Barrio de Jalatlaco
-DTSTART;TZID=America/Mexico_City:20270227T155000
-DTEND;TZID=America/Mexico_City:20270227T163000
+DTSTART;TZID=America/Mexico_City:20270227T172500
+DTEND;TZID=America/Mexico_City:20270227T181000
 LOCATION:Barrio de Jalatlaco\, Oaxaca
 GEO:17.06747;-96.71608
 DESCRIPTION:Tips fra Stine: Gå gjennom bydelen – verdens fineste farger 
- og typisk Mexico-vibes!\n\nhttps://b1lars1.github.io/mexico-tur/#ide-jalat
- laco
+ og typisk Mexico-vibes!\nGå gjennom bydelen på vei tilbake til hotellet\
+ , som ligger midt i den.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-jala
+ tlaco
 URL:https://b1lars1.github.io/mexico-tur/#ide-jalatlaco
 END:VEVENT
 BEGIN:VEVENT
@@ -779,14 +780,16 @@ BEGIN:VEVENT
 UID:ide-hotel-los-amantes@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Hotel Los Amantes (takterrasse)
-DTSTART;TZID=America/Mexico_City:20270227T190000
-DTEND;TZID=America/Mexico_City:20270227T200000
+DTSTART;TZID=America/Mexico_City:20270228T190000
+DTEND;TZID=America/Mexico_City:20270228T201500
 LOCATION:Calle Ignacio Allende 108\, Oaxaca
 GEO:17.06585;-96.72442
 DESCRIPTION:Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los 
  Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets g
- jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\n\nhtt
- ps://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
+ jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk
+  først om terrassen er åpen for alle. Ellers: ta Oaxaca Brewing Co eller
+  Takterrassebaren i stedet.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-h
+ otel-los-amantes
 URL:https://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
 END:VEVENT
 BEGIN:VEVENT
@@ -883,8 +886,8 @@ BEGIN:VEVENT
 UID:ide-memelas-san-agustin@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Memelas San Agustín
-DTSTART;TZID=America/Mexico_City:20270227T163000
-DTEND;TZID=America/Mexico_City:20270227T172000
+DTSTART;TZID=America/Mexico_City:20270227T155000
+DTEND;TZID=America/Mexico_City:20270227T164000
 LOCATION:Manuel Fernández Fiallo 309\, bak Templo de San Agustín\, Centro
  \, Oaxaca
 GEO:17.05955;-96.72344
@@ -898,8 +901,8 @@ BEGIN:VEVENT
 UID:ide-bodaega@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Bodæga
-DTSTART;TZID=America/Mexico_City:20270227T173000
-DTEND;TZID=America/Mexico_City:20270227T180500
+DTSTART;TZID=America/Mexico_City:20270227T164500
+DTEND;TZID=America/Mexico_City:20270227T172000
 LOCATION:Miguel Hidalgo 1203\, Centro\, Oaxaca
 GEO:17.06013;-96.72068
 DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\nÅpningstid ikke funnet.
@@ -911,42 +914,28 @@ BEGIN:VEVENT
 UID:ide-takterrassebaren-allende@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Takterrassebaren i Allende (uten navn)
-DTSTART;TZID=America/Mexico_City:20270228T190000
-DTEND;TZID=America/Mexico_City:20270228T201500
+DTSTART;TZID=America/Mexico_City:20270227T190000
+DTEND;TZID=America/Mexico_City:20270227T200000
 LOCATION:Calle Ignacio Allende\, nær Sagrado Filemón Pan y Café\, Oaxaca
 GEO:17.06594;-96.72539
 DESCRIPTION:Tips fra Stine: Sykt kul bar med nydelig utsikt fra takterrasse
  n. Dere må dra! Kul musikk\, trendy og good vibes. Ikke markert med navn 
- på kartet – bare en pin.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-t
- akterrassebaren-allende
+ på kartet – bare en pin.\nSatt til lørdag\, siden Hotel Los Amantes er
+  usikker.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-al
+ lende
 URL:https://b1lars1.github.io/mexico-tur/#ide-takterrassebaren-allende
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-oaxaca-brewing-co@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Oaxaca Brewing Co
-DTSTART;TZID=America/Mexico_City:20270301T173000
-DTEND;TZID=America/Mexico_City:20270301T183000
+DTSTART;TZID=America/Mexico_City:20270301T174500
+DTEND;TZID=America/Mexico_City:20270301T184500
 LOCATION:Calle Tinoco y Palacios 507a (Punta Cabras)\, Centro\, Oaxaca
 GEO:17.0666;-96.72675
 DESCRIPTION:Tips fra Stine: Mye digg øl. Kilder avviker\; Allende 207 B op
  pgis også.\nStenger ca. kl. 23 (én kilde\, ikke bekreftet). Åpningstid 
  ukjent.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
 URL:https://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
-END:VEVENT
-BEGIN:VEVENT
-UID:ide-barra-popular@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Barra Popular
-DTSTART;TZID=America/Mexico_City:20270301T184500
-DTEND;TZID=America/Mexico_City:20270301T192500
-LOCATION:Manuel Bravo 219C (hjørnet Porfirio Díaz)\, Centro\, Oaxaca
-GEO:17.064;-96.7245
-DESCRIPTION:Tips fra Stine: Veldig kul bar!!!\nAdresse ikke bekreftet (kun 
- katalogoppføringer)\; punktet er omtrentlig.\nFant ingen oppføring på n
- ettet\, så åpningstid og adresse er ikke bekreftet. Sjekk på Google Map
- s før dere planlegger rundt den.\n\nhttps://b1lars1.github.io/mexico-tur/
- #ide-barra-popular
-URL:https://b1lars1.github.io/mexico-tur/#ide-barra-popular
 END:VEVENT
 END:VCALENDAR
