@@ -112,14 +112,16 @@ END:VEVENT
 BEGIN:VEVENT
 UID:sjekk-apningstider-oaxaca@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Sjekk åpningstider i Oaxaca
+SUMMARY:Frist: Sjekk åpningstider og adresser som ikke er bekreftet
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Centro de Abasto og Memelas Doña Vale (mandag)\, Memelas San A
- gustín (stengt søndag)\, Bodæga\, Kiyo Café\, Muss Café og Barra Popu
- lar (adressen er ikke bekreftet).\n\nhttps://b1lars1.github.io/mexico-tur/
- #sjekk-apningstider-oaxaca
+DESCRIPTION:Mangler: Borel\, Kiyo Café\, Bodæga\, Centro de Abasto og Mem
+ elas Doña Vale (Oaxaca)\, Hotel Los Amantes (terrassen: er den åpen for 
+ alle?)\, Barra Popular (finnes den? ukjent adresse) og Casa 1900 (adressen
+  Durango 216 virker feil). Memelas San Agustín stenger ca. kl. 17 og er s
+ att til lørdag kl. 16:30.\n\nhttps://b1lars1.github.io/mexico-tur/#sjekk-
+ apningstider-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
 END:VEVENT
 BEGIN:VEVENT
@@ -590,7 +592,8 @@ DTEND;TZID=America/Mexico_City:20270225T112500
 LOCATION:Fernando Montes de Oca 55\, Condesa\, Mexico by
 GEO:19.41335;-99.17511
 DESCRIPTION:Tips fra Stine: Veldig koselig kafé med bord på gata. Dro inn
- om to ganger.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-borel-cafe
+ om to ganger.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram 
+ (@borel.mx).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-borel-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-borel-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -615,7 +618,9 @@ DTEND;TZID=America/Mexico_City:20270225T125500
 LOCATION:Avenida Ámsterdam 67\, Hipódromo\, Mexico by
 GEO:19.41488;-99.16986
 DESCRIPTION:Tips fra Stine: Veldig nice kaffe og kult sted langs rundkjøri
- ngen.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-quentin-cafe
+ ngen.\nÅpent kl. 08–22 (torsdag–lørdag til 23)\, ifølge Chilango. K
+ ilder avviker litt.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-quentin-c
+ afe
 URL:https://b1lars1.github.io/mexico-tur/#ide-quentin-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -626,8 +631,9 @@ DTSTART;TZID=America/Mexico_City:20270225T163000
 DTEND;TZID=America/Mexico_City:20270225T171000
 LOCATION:Avenida Michoacán 27\, Condesa\, Mexico by
 GEO:19.41113;-99.16867
-DESCRIPTION:Tips fra Stine: Dra for gode\, men mektige churros.\n\nhttps://
- b1lars1.github.io/mexico-tur/#ide-churreria-el-moro-condesa
+DESCRIPTION:Tips fra Stine: Dra for gode\, men mektige churros.\nÅpent ca.
+  kl. 08–22:30 (fredag og lørdag til 23:30). Kilder avviker litt.\n\nhtt
+ ps://b1lars1.github.io/mexico-tur/#ide-churreria-el-moro-condesa
 URL:https://b1lars1.github.io/mexico-tur/#ide-churreria-el-moro-condesa
 END:VEVENT
 BEGIN:VEVENT
@@ -651,8 +657,11 @@ DTSTART;TZID=America/Mexico_City:20270226T143000
 DTEND;TZID=America/Mexico_City:20270226T153000
 LOCATION:Durango 216\, Roma Norte\, Mexico by
 GEO:19.41952;-99.16794
-DESCRIPTION:Tips fra Stine: Bakeri og kafé i Roma Norte.\n\nhttps://b1lars
- 1.github.io/mexico-tur/#ide-casa-1900-pan-cafe
+DESCRIPTION:Tips fra Stine: Bakeri og kafé i Roma Norte.\nÅpningstid ikke
+  funnet. Oppføringer på nettet gir adressen Medellín 40 eller 33\, ikke
+  Durango 216 (der ligger en annen bar). Sjekk adressen på Google Maps fø
+ r dere går.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-casa-1900-pan-ca
+ fe
 URL:https://b1lars1.github.io/mexico-tur/#ide-casa-1900-pan-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -678,8 +687,10 @@ DTEND;TZID=America/Mexico_City:20270225T143000
 LOCATION:Calle Guanajuato 53\, Roma Norte\, Mexico by
 GEO:19.41741;-99.15673
 DESCRIPTION:Tips fra Stine: Vilt god taco. Vi spiste den stående på gata.
-  Michelin-anbefalt. Ofte kø\, men den går relativt raskt. Digg vibes.\n\
- nhttps://b1lars1.github.io/mexico-tur/#ide-carinito-tacos
+  Michelin-anbefalt. Ofte kø\, men den går relativt raskt. Digg vibes.\n
+ Åpent ca. kl. 12–22 mandag–lørdag\, søndag 13–20 (Michelin-guiden
+ \; kilder avviker litt).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-cari
+ nito-tacos
 URL:https://b1lars1.github.io/mexico-tur/#ide-carinito-tacos
 END:VEVENT
 BEGIN:VEVENT
@@ -691,8 +702,9 @@ DTEND;TZID=America/Mexico_City:20270225T230000
 LOCATION:Avenida Álvaro Obregón\, Roma Norte\, Mexico by
 GEO:19.41849;-99.15763
 DESCRIPTION:Tips fra Stine: Vi kalte den bare «kule baren» fordi det var 
- så kult der. Chill\, low key og sykt gode drinker! Et must!\n\nhttps://b1
- lars1.github.io/mexico-tur/#ide-bar-felix
+ så kult der. Chill\, low key og sykt gode drinker! Et must!\nÅpent tirsd
+ ag–lørdag fra kl. 18 til 02 (eldre oppføring). Sjekk før dere drar.\n
+ \nhttps://b1lars1.github.io/mexico-tur/#ide-bar-felix
 URL:https://b1lars1.github.io/mexico-tur/#ide-bar-felix
 END:VEVENT
 BEGIN:VEVENT
@@ -719,7 +731,8 @@ GEO:17.05758;-96.73395
 DESCRIPTION:Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle 
  dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort mat
  marked\, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som i
- dé.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
+ dé.\nIngen åpningstider funnet for Oaxaca. Lørdag er travlest. Sjekk i 
+ god tid.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
 URL:https://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
 END:VEVENT
 BEGIN:VEVENT
@@ -731,8 +744,9 @@ DTEND;TZID=America/Mexico_City:20270228T121500
 LOCATION:Mercado 20 de Noviembre\, Oaxaca
 GEO:17.05798;-96.72699
 DESCRIPTION:Tips fra Stine: Også kult – matmarked.\nSmak litt: lunsj er 
- på Alfonsina kl. 13:30.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-pasi
- llo-de-humo
+ på Alfonsina kl. 13:30.\nMercado 20 de Noviembre er åpent hver dag\, ca.
+  kl. 06–22 (kilder: 06–22 eller 08–20).\n\nhttps://b1lars1.github.io
+ /mexico-tur/#ide-pasillo-de-humo
 URL:https://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
 END:VEVENT
 BEGIN:VEVENT
@@ -769,8 +783,10 @@ DTSTART;TZID=America/Mexico_City:20270227T190000
 DTEND;TZID=America/Mexico_City:20270227T200000
 LOCATION:Calle Ignacio Allende 108\, Oaxaca
 GEO:17.06585;-96.72442
-DESCRIPTION:Tips fra Stine: Fin takterrasse!\n\nhttps://b1lars1.github.io/m
- exico-tur/#ide-hotel-los-amantes
+DESCRIPTION:Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los 
+ Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets g
+ jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\n\nhtt
+ ps://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
 URL:https://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
 END:VEVENT
 BEGIN:VEVENT
@@ -801,7 +817,9 @@ DESCRIPTION:Tips fra Stine: Alle går rundt med «kaffekopper» i papp med
  sjokomelk i. Iced sjokomelk er sykt god!!! Stå i kø (går fort) og kjøp
   den. De har dem overalt. Koordinaten er midt i Mina-gata\; kilder avviker
   om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina derfra (ca. 1
- 2:45).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-chocolate-mayordomo
+ 2:45).\nMina 219: åpent daglig ca. kl. 07–20 (én kilde). Det finnes og
+ så en bod inne i Mercado 20 de Noviembre.\n\nhttps://b1lars1.github.io/me
+ xico-tur/#ide-chocolate-mayordomo
 URL:https://b1lars1.github.io/mexico-tur/#ide-chocolate-mayordomo
 END:VEVENT
 BEGIN:VEVENT
@@ -828,8 +846,10 @@ DTSTART;TZID=America/Mexico_City:20270228T103000
 DTEND;TZID=America/Mexico_City:20270228T112500
 LOCATION:Calle General Porfirio Díaz 207\, Oaxaca
 GEO:17.06337;-96.72634
-DESCRIPTION:Tips fra Stine: Digg mat og spesiell frokost!\n\nhttps://b1lars
- 1.github.io/mexico-tur/#ide-boulenc
+DESCRIPTION:Tips fra Stine: Digg mat og spesiell frokost!\nÅpent ca. kl. 0
+ 8:30–23:00\, stengt tirsdager (de fleste kilder). OpenTable oppgir adres
+ sen som Porfirio Díaz 211.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-b
+ oulenc
 URL:https://b1lars1.github.io/mexico-tur/#ide-boulenc
 END:VEVENT
 BEGIN:VEVENT
@@ -841,7 +861,8 @@ DTEND;TZID=America/Mexico_City:20270301T172000
 LOCATION:Calle Manuel Bravo 312\, Oaxaca
 GEO:17.06531;-96.72679
 DESCRIPTION:Tips fra Stine: Veldig trendy og kult – pistasjboller og -cro
- issant.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
+ issant.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram (@kiyo
+ .cafe).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-kiyo-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -853,8 +874,9 @@ DTEND;TZID=America/Mexico_City:20270301T134500
 LOCATION:Avenida Miguel Hidalgo\, Oaxaca
 GEO:17.0607;-96.72314
 DESCRIPTION:Tips fra Stine: Digg mat og kaffe\, brunch-aktig. Gå opp i 2. 
- etasje!\nBrunch/lunsj. Gå opp i 2. etasje.\n\nhttps://b1lars1.github.io/m
- exico-tur/#ide-muss-cafe
+ etasje!\nBrunch/lunsj. Gå opp i 2. etasje.\nÅpent mandag–lørdag kl. 0
+ 7:30–21:30\, søndag 08–15 (TableJourney). Adressen er Miguel Hidalgo 
+ 911.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-muss-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-muss-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -880,8 +902,9 @@ DTSTART;TZID=America/Mexico_City:20270227T173000
 DTEND;TZID=America/Mexico_City:20270227T180500
 LOCATION:Miguel Hidalgo 1203\, Centro\, Oaxaca
 GEO:17.06013;-96.72068
-DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\n\nhttps://b1lars1.github
- .io/mexico-tur/#ide-bodaega
+DESCRIPTION:Tips fra Stine: Veldig digge bakverk!\nÅpningstid ikke funnet.
+  Det er ofte kø. Bakerier kan være utsolgt på ettermiddagen\, så sjekk
+  før dere går.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-bodaega
 URL:https://b1lars1.github.io/mexico-tur/#ide-bodaega
 END:VEVENT
 BEGIN:VEVENT
@@ -907,7 +930,8 @@ DTEND;TZID=America/Mexico_City:20270301T183000
 LOCATION:Calle Tinoco y Palacios 507a (Punta Cabras)\, Centro\, Oaxaca
 GEO:17.0666;-96.72675
 DESCRIPTION:Tips fra Stine: Mye digg øl. Kilder avviker\; Allende 207 B op
- pgis også.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
+ pgis også.\nStenger ca. kl. 23 (én kilde\, ikke bekreftet). Åpningstid 
+ ukjent.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
 URL:https://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
 END:VEVENT
 BEGIN:VEVENT
@@ -919,8 +943,10 @@ DTEND;TZID=America/Mexico_City:20270301T192500
 LOCATION:Manuel Bravo 219C (hjørnet Porfirio Díaz)\, Centro\, Oaxaca
 GEO:17.064;-96.7245
 DESCRIPTION:Tips fra Stine: Veldig kul bar!!!\nAdresse ikke bekreftet (kun 
- katalogoppføringer)\; punktet er omtrentlig.\n\nhttps://b1lars1.github.io
- /mexico-tur/#ide-barra-popular
+ katalogoppføringer)\; punktet er omtrentlig.\nFant ingen oppføring på n
+ ettet\, så åpningstid og adresse er ikke bekreftet. Sjekk på Google Map
+ s før dere planlegger rundt den.\n\nhttps://b1lars1.github.io/mexico-tur/
+ #ide-barra-popular
 URL:https://b1lars1.github.io/mexico-tur/#ide-barra-popular
 END:VEVENT
 END:VCALENDAR

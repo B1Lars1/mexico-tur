@@ -72,7 +72,7 @@
       "id": "sjekk-apningstider-oaxaca",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Sjekk åpningstider i Oaxaca",
+      "title": "Sjekk åpningstider og adresser som ikke er bekreftet",
       "date": "2027-02-15",
       "time": "",
       "end": "",
@@ -83,7 +83,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Centro de Abasto og Memelas Doña Vale (mandag), Memelas San Agustín (stengt søndag), Bodæga, Kiyo Café, Muss Café og Barra Popular (adressen er ikke bekreftet).",
+      "note": "Mangler: Borel, Kiyo Café, Bodæga, Centro de Abasto og Memelas Doña Vale (Oaxaca), Hotel Los Amantes (terrassen: er den åpen for alle?), Barra Popular (finnes den? ukjent adresse) og Casa 1900 (adressen Durango 216 virker feil). Memelas San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 16:30.",
       "about": ""
     },
     {
@@ -925,7 +925,7 @@
       "ref": "",
       "url": "https://www.timeoutmexico.mx/ciudad-de-mexico/restaurantes/borel",
       "cost": "",
-      "note": "Tips fra Stine: Veldig koselig kafé med bord på gata. Dro innom to ganger."
+      "note": "Tips fra Stine: Veldig koselig kafé med bord på gata. Dro innom to ganger.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram (@borel.mx)."
     },
     {
       "id": "ide-blend-station",
@@ -993,7 +993,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Veldig nice kaffe og kult sted langs rundkjøringen."
+      "note": "Tips fra Stine: Veldig nice kaffe og kult sted langs rundkjøringen.\nÅpent kl. 08–22 (torsdag–lørdag til 23), ifølge Chilango. Kilder avviker litt."
     },
     {
       "id": "ide-churreria-el-moro-condesa",
@@ -1010,7 +1010,7 @@
       "ref": "",
       "url": "https://mexicocity.cdmx.gob.mx/venues/churreria-el-moro/",
       "cost": "",
-      "note": "Tips fra Stine: Dra for gode, men mektige churros."
+      "note": "Tips fra Stine: Dra for gode, men mektige churros.\nÅpent ca. kl. 08–22:30 (fredag og lørdag til 23:30). Kilder avviker litt."
     },
     {
       "id": "ide-odette-condesa",
@@ -1095,7 +1095,7 @@
       "ref": "",
       "url": "https://casa1900.mx/",
       "cost": "",
-      "note": "Tips fra Stine: Bakeri og kafé i Roma Norte."
+      "note": "Tips fra Stine: Bakeri og kafé i Roma Norte.\nÅpningstid ikke funnet. Oppføringer på nettet gir adressen Medellín 40 eller 33, ikke Durango 216 (der ligger en annen bar). Sjekk adressen på Google Maps før dere går."
     },
     {
       "id": "ide-panaderia-rosetta",
@@ -1180,7 +1180,7 @@
       "ref": "",
       "url": "https://guide.michelin.com/mx/es/ciudad-de-mexico/cuauhtemoc_1995126/restaurante/carinito-tacos",
       "cost": "",
-      "note": "Tips fra Stine: Vilt god taco. Vi spiste den stående på gata. Michelin-anbefalt. Ofte kø, men den går relativt raskt. Digg vibes."
+      "note": "Tips fra Stine: Vilt god taco. Vi spiste den stående på gata. Michelin-anbefalt. Ofte kø, men den går relativt raskt. Digg vibes.\nÅpent ca. kl. 12–22 mandag–lørdag, søndag 13–20 (Michelin-guiden; kilder avviker litt)."
     },
     {
       "id": "ide-bar-felix",
@@ -1197,7 +1197,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Vi kalte den bare «kule baren» fordi det var så kult der. Chill, low key og sykt gode drinker! Et must!"
+      "note": "Tips fra Stine: Vi kalte den bare «kule baren» fordi det var så kult der. Chill, low key og sykt gode drinker! Et must!\nÅpent tirsdag–lørdag fra kl. 18 til 02 (eldre oppføring). Sjekk før dere drar."
     },
     {
       "id": "ide-compay-cafe",
@@ -1299,7 +1299,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort matmarked, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som idé."
+      "note": "Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort matmarked, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som idé.\nIngen åpningstider funnet for Oaxaca. Lørdag er travlest. Sjekk i god tid."
     },
     {
       "id": "ide-pasillo-de-humo",
@@ -1316,7 +1316,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Også kult – matmarked.\nSmak litt: lunsj er på Alfonsina kl. 13:30."
+      "note": "Tips fra Stine: Også kult – matmarked.\nSmak litt: lunsj er på Alfonsina kl. 13:30.\nMercado 20 de Noviembre er åpent hver dag, ca. kl. 06–22 (kilder: 06–22 eller 08–20)."
     },
     {
       "id": "ide-mercado-de-la-merced",
@@ -1367,7 +1367,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Fin takterrasse!"
+      "note": "Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets gjester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn."
     },
     {
       "id": "ide-criollo-oaxaca",
@@ -1401,7 +1401,7 @@
       "ref": "",
       "url": "https://afar.com/places/chocolate-mayordomo-oaxaca",
       "cost": "",
-      "note": "Tips fra Stine: Alle går rundt med «kaffekopper» i papp med sjokomelk i. Iced sjokomelk er sykt god!!! Stå i kø (går fort) og kjøp den. De har dem overalt. Koordinaten er midt i Mina-gata; kilder avviker om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina derfra (ca. 12:45)."
+      "note": "Tips fra Stine: Alle går rundt med «kaffekopper» i papp med sjokomelk i. Iced sjokomelk er sykt god!!! Stå i kø (går fort) og kjøp den. De har dem overalt. Koordinaten er midt i Mina-gata; kilder avviker om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina derfra (ca. 12:45).\nMina 219: åpent daglig ca. kl. 07–20 (én kilde). Det finnes også en bod inne i Mercado 20 de Noviembre."
     },
     {
       "id": "ide-tacos-empanadas-del-carmen",
@@ -1435,7 +1435,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Digg mat og spesiell frokost!"
+      "note": "Tips fra Stine: Digg mat og spesiell frokost!\nÅpent ca. kl. 08:30–23:00, stengt tirsdager (de fleste kilder). OpenTable oppgir adressen som Porfirio Díaz 211."
     },
     {
       "id": "ide-kiyo-cafe",
@@ -1452,7 +1452,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Veldig trendy og kult – pistasjboller og -croissant."
+      "note": "Tips fra Stine: Veldig trendy og kult – pistasjboller og -croissant.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram (@kiyo.cafe)."
     },
     {
       "id": "ide-muss-cafe",
@@ -1469,7 +1469,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Digg mat og kaffe, brunch-aktig. Gå opp i 2. etasje!\nBrunch/lunsj. Gå opp i 2. etasje."
+      "note": "Tips fra Stine: Digg mat og kaffe, brunch-aktig. Gå opp i 2. etasje!\nBrunch/lunsj. Gå opp i 2. etasje.\nÅpent mandag–lørdag kl. 07:30–21:30, søndag 08–15 (TableJourney). Adressen er Miguel Hidalgo 911."
     },
     {
       "id": "ide-memelas-san-agustin",
@@ -1503,7 +1503,7 @@
       "ref": "",
       "url": "https://www.instagram.com/bodaega.oax/",
       "cost": "",
-      "note": "Tips fra Stine: Veldig digge bakverk!"
+      "note": "Tips fra Stine: Veldig digge bakverk!\nÅpningstid ikke funnet. Det er ofte kø. Bakerier kan være utsolgt på ettermiddagen, så sjekk før dere går."
     },
     {
       "id": "ide-takterrassebaren-allende",
@@ -1537,7 +1537,7 @@
       "ref": "",
       "url": "https://tablejourney.com/mexico/oaxaca/breweries/oaxaca-brewing-co/",
       "cost": "",
-      "note": "Tips fra Stine: Mye digg øl. Kilder avviker; Allende 207 B oppgis også."
+      "note": "Tips fra Stine: Mye digg øl. Kilder avviker; Allende 207 B oppgis også.\nStenger ca. kl. 23 (én kilde, ikke bekreftet). Åpningstid ukjent."
     },
     {
       "id": "ide-barra-popular",
@@ -1554,7 +1554,7 @@
       "ref": "",
       "url": "https://www.facebook.com/p/Barra-Popular-oaxaca-100092940695504/",
       "cost": "",
-      "note": "Tips fra Stine: Veldig kul bar!!!\nAdresse ikke bekreftet (kun katalogoppføringer); punktet er omtrentlig."
+      "note": "Tips fra Stine: Veldig kul bar!!!\nAdresse ikke bekreftet (kun katalogoppføringer); punktet er omtrentlig.\nFant ingen oppføring på nettet, så åpningstid og adresse er ikke bekreftet. Sjekk på Google Maps før dere planlegger rundt den."
     },
     {
       "id": "ide-stines-tips-oaxaca",
