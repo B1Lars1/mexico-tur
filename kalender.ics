@@ -344,13 +344,15 @@ DTSTAMP:20261215T000000Z
 SUMMARY:Middag på Los Danzantes Oaxaca
 DTSTART;TZID=America/Mexico_City:20270228T193000
 DTEND;TZID=America/Mexico_City:20270228T213000
-LOCATION:Macedonio Alcalá 403\, Centro\, Oaxaca (ved Santo Domingo)
+LOCATION:Macedonio Alcalá 403\, interior 4\, Centro\, 68000 Oaxaca de Juá
+ rez
 GEO:17.06501;-96.72409
 DESCRIPTION:Bord for 2 kl. 19:30 booket via restaurantens nettside (bekreft
  et 18. des). De holder bordet i 15 minutter. Avbestill minst 3 timer før 
  hvis planene endres. Beregnet varighet ca. 2 timer.\nMichelin-stjerne\, ha
- gegård og egen mezcal. Kartpunktet er omtrentlig (samme kvartal som nr. 4
- 01).\n\nhttps://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
+ gegård og egen mezcal. Adressen er bekreftet på Google. Kartpunktet er o
+ mtrentlig (samme kvartal som nr. 401)\; innsiden ligger bak porten i gård
+ en.\n\nhttps://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
 URL:https://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
 END:VEVENT
 BEGIN:VEVENT
