@@ -532,8 +532,8 @@ BEGIN:VEVENT
 UID:ide-casa-1900-pan-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Casa 1900 Pan & Café
-DTSTART;TZID=America/Mexico_City:20270226T163000
-DTEND;TZID=America/Mexico_City:20270226T173000
+DTSTART;TZID=America/Mexico_City:20270226T143000
+DTEND;TZID=America/Mexico_City:20270226T153000
 LOCATION:Durango 216\, Roma Norte\, Mexico by
 GEO:19.41952;-99.16794
 DESCRIPTION:Tips fra Stine: Bakeri og kafé i Roma Norte.\n\nhttps://b1lars
