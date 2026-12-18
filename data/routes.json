@@ -225,21 +225,13 @@
       "s": 927,
       "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
     },
-    "17.06771,-96.71592>17.05798,-96.72699": {
+    "17.06771,-96.71592>17.06585,-96.72442": {
       "from": "Pitstop på hotellet",
-      "to": "Pasillo de Humo (Mercado 20 de Noviembre)",
-      "mode": "foot",
-      "m": 2152,
-      "s": 1732,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`Fl[`E\\j@J@APPZb@JE`@Jf@LB\\l@|Dh@k@bE`Hx@"
-    },
-    "17.05798,-96.72699>17.06585,-96.72442": {
-      "from": "Pasillo de Humo (Mercado 20 de Noviembre)",
       "to": "Hotel Los Amantes (takterrasse)",
       "mode": "foot",
-      "m": 1046,
-      "s": 847,
-      "geom": "{sbgBfakmQuSiCVgBaBSN{AcYeDLgA"
+      "m": 1176,
+      "s": 944,
+      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F[CW`C"
     },
     "17.06771,-96.71592>17.06013,-96.72068": {
       "from": "City Centro by Marriott Oaxaca",

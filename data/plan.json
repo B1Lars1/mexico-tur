@@ -33,6 +33,24 @@
       "about": "ide-hugo-vinbar"
     },
     {
+      "id": "book-origen-0228",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Sjekk og book Origen søndag 28. feb",
+      "date": "2027-01-25",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Er Origen åpent søndag? Hva er adressen (Hidalgo 820 eller Benito Juárez 308)? Bestill på OpenTable, bord for 2 kl. 20:15. Oaxaca er full under festivalen 24.–28. feb. Reserve: Los Danzantes.",
+      "about": "middag-origen-0228"
+    },
+    {
       "id": "book-middag-0226",
       "type": "oppgave",
       "status": "aktiv",
@@ -387,6 +405,23 @@
       "cost": "",
       "note": "Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 MXN/kg.",
       "about": "fly-aerotucan-oax-pxm"
+    },
+    {
+      "id": "middag-origen-0228",
+      "type": "restaurant",
+      "status": "planlagt",
+      "title": "Middag på Origen",
+      "date": "2027-02-28",
+      "time": "20:15",
+      "end": "2027-02-28",
+      "endTime": "22:15",
+      "place": "Hidalgo 820, Centro, Oaxaca (adressen er usikker: andre kilder sier Av. Benito Juárez 308)",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "https://origenoaxaca.com",
+      "cost": "",
+      "note": "Valgt etter drinker på takterrassen. Ikke booket ennå. Kilder avviker om søndag: noen sier åpent (13:30–22:30), andre stengt. Mixed omtaler (3,9–4,3 på OpenTable). Må reserveres. Sjekk adresse og åpningstid før booking. Reserve: Los Danzantes."
     },
     {
       "id": "pitstop-hotell-0301",
@@ -1304,19 +1339,19 @@
     {
       "id": "ide-pasillo-de-humo",
       "type": "marked",
-      "status": "planlagt",
+      "status": "ide",
       "title": "Pasillo de Humo (Mercado 20 de Noviembre)",
-      "date": "2027-02-28",
-      "time": "18:45",
-      "end": "2027-02-28",
-      "endTime": "19:55",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
       "place": "Mercado 20 de Noviembre, Oaxaca",
       "lat": 17.05798,
       "lng": -96.72699,
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Også kult – matmarked.\nSatt til søndag kveld som middag (grillet kjøtt). Sjekk at bodene har åpent.\nMercado 20 de Noviembre er åpent hver dag, ca. kl. 06–22 (kilder: 06–22 eller 08–20)."
+      "note": "Tips fra Stine: Også kult – matmarked.\nMercado 20 de Noviembre er åpent hver dag, ca. kl. 06–22 (kilder: 06–22 eller 08–20)."
     },
     {
       "id": "ide-mercado-de-la-merced",
@@ -1358,16 +1393,16 @@
       "status": "planlagt",
       "title": "Hotel Los Amantes (takterrasse)",
       "date": "2027-02-28",
-      "time": "20:15",
+      "time": "18:45",
       "end": "2027-02-28",
-      "endTime": "21:15",
+      "endTime": "20:00",
       "place": "Calle Ignacio Allende 108, Oaxaca",
       "lat": 17.06585,
       "lng": -96.72442,
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets gjester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk først om terrassen er åpen for alle. Ellers: ta Oaxaca Brewing Co eller Takterrassebaren i stedet."
+      "note": "Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets gjester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk først om terrassen er åpen for alle. Ellers: Casa Crespo (Allende 107, rett overfor) har også takterrasse."
     },
     {
       "id": "ide-criollo-oaxaca",

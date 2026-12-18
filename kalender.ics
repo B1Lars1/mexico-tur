@@ -83,6 +83,19 @@ DESCRIPTION:Bordene for 25. feb åpner på OpenTable 25. januar kl. 00:00 m
 URL:https://b1lars1.github.io/mexico-tur/#book-hugo-0225
 END:VEVENT
 BEGIN:VEVENT
+UID:book-origen-0228@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Sjekk og book Origen søndag 28. feb
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+TRANSP:TRANSPARENT
+DESCRIPTION:Er Origen åpent søndag? Hva er adressen (Hidalgo 820 eller Be
+ nito Juárez 308)? Bestill på OpenTable\, bord for 2 kl. 20:15. Oaxaca er
+  full under festivalen 24.–28. feb. Reserve: Los Danzantes.\n\nhttps://b
+ 1lars1.github.io/mexico-tur/#book-origen-0228
+URL:https://b1lars1.github.io/mexico-tur/#book-origen-0228
+END:VEVENT
+BEGIN:VEVENT
 UID:book-middag-0226@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Velg og book middag fredag 26. feb
@@ -328,6 +341,21 @@ TRANSP:TRANSPARENT
 DESCRIPTION:Senest dagen før flyet 2. mars kl. 07:00. Overvekt koster 34 M
  XN/kg.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
 URL:https://b1lars1.github.io/mexico-tur/#oppgave-bagasje-aerotucan
+END:VEVENT
+BEGIN:VEVENT
+UID:middag-origen-0228@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Middag på Origen
+DTSTART;TZID=America/Mexico_City:20270228T201500
+DTEND;TZID=America/Mexico_City:20270228T221500
+LOCATION:Hidalgo 820\, Centro\, Oaxaca (adressen er usikker: andre kilder s
+ ier Av. Benito Juárez 308)
+DESCRIPTION:Valgt etter drinker på takterrassen. Ikke booket ennå. Kilder
+  avviker om søndag: noen sier åpent (13:30–22:30)\, andre stengt. Mixe
+ d omtaler (3\,9–4\,3 på OpenTable). Må reserveres. Sjekk adresse og å
+ pningstid før booking. Reserve: Los Danzantes.\n\nhttps://b1lars1.github.
+ io/mexico-tur/#middag-origen-0228
+URL:https://b1lars1.github.io/mexico-tur/#middag-origen-0228
 END:VEVENT
 BEGIN:VEVENT
 UID:pitstop-hotell-0301@mexico-tur
@@ -737,20 +765,6 @@ DESCRIPTION:Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle
 URL:https://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
 END:VEVENT
 BEGIN:VEVENT
-UID:ide-pasillo-de-humo@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Pasillo de Humo (Mercado 20 de Noviembre)
-DTSTART;TZID=America/Mexico_City:20270228T184500
-DTEND;TZID=America/Mexico_City:20270228T195500
-LOCATION:Mercado 20 de Noviembre\, Oaxaca
-GEO:17.05798;-96.72699
-DESCRIPTION:Tips fra Stine: Også kult – matmarked.\nSatt til søndag kve
- ld som middag (grillet kjøtt). Sjekk at bodene har åpent.\nMercado 20 de
-  Noviembre er åpent hver dag\, ca. kl. 06–22 (kilder: 06–22 eller 08
- –20).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
-URL:https://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
-END:VEVENT
-BEGIN:VEVENT
 UID:ide-memelas-dona-vale@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Memelas Doña Vale
@@ -769,16 +783,16 @@ BEGIN:VEVENT
 UID:ide-hotel-los-amantes@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Hotel Los Amantes (takterrasse)
-DTSTART;TZID=America/Mexico_City:20270228T201500
-DTEND;TZID=America/Mexico_City:20270228T211500
+DTSTART;TZID=America/Mexico_City:20270228T184500
+DTEND;TZID=America/Mexico_City:20270228T200000
 LOCATION:Calle Ignacio Allende 108\, Oaxaca
 GEO:17.06585;-96.72442
 DESCRIPTION:Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los 
  Amantes. Åpningstid ikke funnet. Én kilde sier at den er for hotellets g
  jester. Spør hotellet eller sjekk OpenTable. Den stenger ved regn.\nSjekk
-  først om terrassen er åpen for alle. Ellers: ta Oaxaca Brewing Co eller
-  Takterrassebaren i stedet.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-h
- otel-los-amantes
+  først om terrassen er åpen for alle. Ellers: Casa Crespo (Allende 107\,
+  rett overfor) har også takterrasse.\n\nhttps://b1lars1.github.io/mexico-
+ tur/#ide-hotel-los-amantes
 URL:https://b1lars1.github.io/mexico-tur/#ide-hotel-los-amantes
 END:VEVENT
 BEGIN:VEVENT
