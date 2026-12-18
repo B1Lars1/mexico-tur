@@ -384,18 +384,31 @@ DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1189\n\
 URL:https://b1lars1.github.io/mexico-tur/#fly-kl1189
 END:VEVENT
 BEGIN:VEVENT
-UID:ide-taqueria-orinoco-hipodromo@mexico-tur
+UID:ide-maizajo@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Taquería Orinoco (Hipódromo)
-DTSTART;TZID=America/Mexico_City:20270225T140000
+SUMMARY:Maizajo
+DTSTART;TZID=America/Mexico_City:20270225T200000
 DURATION:PT2H
-LOCATION:Avenida Yucatán 3\, Hipódromo\, Mexico by
-GEO:19.41636;-99.16727
-DESCRIPTION:Lunsj. Ikke booket (ingen reservasjon\, lang kø). Adressen for
-  Hipódromo-filialen er bare bekreftet i én kilde\, sjekk at den ligger d
- er. Hovedfilialen er Insurgentes Sur 253\, Roma Norte.\n\nhttps://b1lars1.
- github.io/mexico-tur/#ide-taqueria-orinoco-hipodromo
-URL:https://b1lars1.github.io/mexico-tur/#ide-taqueria-orinoco-hipodromo
+LOCATION:Fernando Montes de Oca 113\, Condesa\, Mexico by
+GEO:19.41494;-99.17814
+DESCRIPTION:Middag. Ikke booket ennå: på Maizajo kan man bare booke til o
+ g med 16. februar. Booking må gjøres før det. Michelin-anbefalt.\n\nhtt
+ ps://b1lars1.github.io/mexico-tur/#ide-maizajo
+URL:https://b1lars1.github.io/mexico-tur/#ide-maizajo
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-jennis-quesadillas@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Jenni's Quesadillas
+DTSTART;TZID=America/Mexico_City:20270226T140000
+DURATION:PT2H
+LOCATION:Hjørnet Calle Colima / Calle Mérida (Mérida 83)\, Roma Norte\, 
+ Mexico by
+GEO:19.4206;-99.158
+DESCRIPTION:Lunsj. Ikke booket (gatekjøkken). Bare kontanter. Åpningstide
+ ne er uregelmessige\, sjekk at den er åpen. Ligger ved hjørnet Colima/M
+ érida.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-jennis-quesadillas
+URL:https://b1lars1.github.io/mexico-tur/#ide-jennis-quesadillas
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-criollo-oaxaca@mexico-tur

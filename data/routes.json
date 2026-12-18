@@ -9,13 +9,21 @@
       "s": 1001,
       "geom": "kgpuBhav{QJ`@^VxHpAv@ZOb@N`AgBzD_@zC}DvHAhAXp@fH|D^l@h]zQfd@`TkCf`@q@hGCvAlCrNtQdyAT~DH~U~Gtp@bDvP\\bDDzCsD`cBOns@FzD\\rC|BvL|FhXNxAdGxTxBbO{`@pG_Dx@g@n@_P`a@wHcDN["
     },
-    "19.41058,-99.17666>19.41636,-99.16727": {
+    "19.41058,-99.17666>19.41494,-99.17814": {
       "from": "Casa Luciana Condesa",
-      "to": "Taquería Orinoco (Hipódromo)",
+      "to": "Maizajo",
       "mode": "foot",
-      "m": 1391,
-      "s": 1117,
-      "geom": "ucnuBxli|QXu@uD_BS{ZgGsByGoCwA_AqAkAoBkDOu@BsBcDq@E]JY"
+      "m": 719,
+      "s": 575,
+      "geom": "ucnuBxli|QkBnESK{ArDiNsGyBvFa@Q"
+    },
+    "19.41058,-99.17666>19.42060,-99.15800": {
+      "from": "Casa Luciana Condesa",
+      "to": "Jenni's Quesadillas",
+      "mode": "car",
+      "m": 2547,
+      "s": 286,
+      "geom": "ucnuBxli|QhCoGkTeREe@SIYeAm@s@wJwFoCgC{@qHDuDyAuLuIaBgHyg@o@J"
     },
     "19.41058,-99.17666>19.42265,-99.07778": {
       "from": "Casa Luciana Condesa",
