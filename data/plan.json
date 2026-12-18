@@ -718,23 +718,6 @@
       "note": "Tips fra Stine: Dødskul vinbar med nydelig mat!!! Anbefalt av Anders Husa og er i Michelin-guiden. Book bord. Åpent tirs–lør 13–22, søn 16–22 (Time Out; kilder avviker)."
     },
     {
-      "id": "ide-maizajo",
-      "type": "restaurant",
-      "status": "planlagt",
-      "title": "Maizajo",
-      "date": "2027-02-25",
-      "time": "20:00",
-      "end": "",
-      "endTime": "",
-      "place": "Fernando Montes de Oca 113, Condesa, Mexico by",
-      "lat": 19.41494,
-      "lng": -99.17814,
-      "ref": "",
-      "url": "https://guide.michelin.com/es/es/ciudad-de-mexico/cuauhtemoc_1995126/restaurante/maizajo",
-      "cost": "",
-      "note": "Middag. Ikke booket ennå: på Maizajo kan man bare booke til og med 16. februar. Booking må gjøres før det. Michelin-anbefalt."
-    },
-    {
       "id": "ide-borel-cafe",
       "type": "kafe",
       "status": "ide",
