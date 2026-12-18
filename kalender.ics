@@ -584,23 +584,10 @@ DESCRIPTION:Tips fra Stine: Kult sted – dra hit!\nÅpent tirs–søn 9–
 URL:https://b1lars1.github.io/mexico-tur/#ide-chapultepec
 END:VEVENT
 BEGIN:VEVENT
-UID:ide-mercado-medellin@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Mercado Medellín
-DTSTART;TZID=America/Mexico_City:20270226T123000
-DTEND;TZID=America/Mexico_City:20270226T143000
-LOCATION:Calle Campeche\, Roma Sur\, Mexico by
-GEO:19.41043;-99.16328
-DESCRIPTION:Tips fra Stine: Var ikke her selv\, men ser veldig kult ut. Spa
- rte det til Oaxaca.\nÅpent hver dag fra kl. 08:00 (til 18:00\, søndag ti
- l 17:00).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
-URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
-END:VEVENT
-BEGIN:VEVENT
 UID:ide-perla-valtierra@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Perla Valtierra
-DTSTART;TZID=America/Mexico_City:20270226T154500
+DTSTART;TZID=America/Mexico_City:20270226T160000
 DTEND;TZID=America/Mexico_City:20270226T163000
 LOCATION:Av. Parque España 17\, Roma Norte (grensen mot Condesa)\, Mexico 
  by
@@ -694,17 +681,34 @@ DESCRIPTION:Tips fra Stine: Favorittgate som vi elsket – bare gå opp og
 URL:https://b1lars1.github.io/mexico-tur/#ide-colima-gata
 END:VEVENT
 BEGIN:VEVENT
+UID:lunsj-contramar-0226@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Lunsj på Contramar
+DTSTART;TZID=America/Mexico_City:20270226T130000
+DTEND;TZID=America/Mexico_City:20270226T144500
+LOCATION:Calle Durango 200\, Roma Norte\, Mexico by
+GEO:19.41961;-99.16723
+DESCRIPTION:Sjømatlunsj\, en av de vanskeligste bordene i byen. Åpent ca.
+  12:00–20:00 (kildene er uenige\; sjekk når dere booker). Ikke booket e
+ nnå: se oppgaven på huskelista.\nCampobaja (sjømat) er middag samme kve
+ ld kl. 20:30.\n\nhttps://b1lars1.github.io/mexico-tur/#lunsj-contramar-022
+ 6
+URL:https://b1lars1.github.io/mexico-tur/#lunsj-contramar-0226
+END:VEVENT
+BEGIN:VEVENT
 UID:ide-casa-1900-pan-cafe@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Casa 1900 Pan & Café
-DTSTART;TZID=America/Mexico_City:20270226T143000
-DTEND;TZID=America/Mexico_City:20270226T153000
+DTSTART;TZID=America/Mexico_City:20270226T150000
+DTEND;TZID=America/Mexico_City:20270226T154500
 LOCATION:Durango 216\, Roma Norte\, Mexico by
 GEO:19.41952;-99.16794
 DESCRIPTION:Tips fra Stine: Bakeri og kafé i Roma Norte.\nAdressen Durango
   216 er bekreftet på Google. Åpner kl. 08:00 (stengetid ikke sjekket). B
- akeri og kafé\, ca. 100–200 MXN.\n\nhttps://b1lars1.github.io/mexico-tu
- r/#ide-casa-1900-pan-cafe
+ akeri og kafé\, ca. 100–200 MXN.\nLigger noen dører fra Contramar (Dur
+ ango 200). Hold det lett\, bare kaffe og litt bakst\, siden Campobaja er m
+ iddag kl. 20:30.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-casa-1900-pa
+ n-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-casa-1900-pan-cafe
 END:VEVENT
 BEGIN:VEVENT
@@ -983,10 +987,11 @@ DTEND;TZID=America/Mexico_City:20270310T153000
 LOCATION:Calle Durango 200\, Roma Norte\, Mexico by
 GEO:19.41961;-99.16723
 DESCRIPTION:Sjømatlunsj\, en av de vanskeligste bordene i byen. Åpent ca.
-  12:00–20:00 (kildene er uenige\; sjekk når dere booker). Ikke booket e
- nnå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12
- :00\; legg bagasjen igjen på hotellet hvis de kan oppbevare den.\n\nhttps
- ://b1lars1.github.io/mexico-tur/#lunsj-contramar-0310
+  12:00–20:00 (kildene er uenige\; sjekk når dere booker). Reserve hvis 
+ de ikke får bord 26. feb (se lunsj-contramar-0226). Ikke booket ennå: se
+  oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00\; le
+ gg bagasjen igjen på hotellet hvis de kan oppbevare den.\n\nhttps://b1lar
+ s1.github.io/mexico-tur/#lunsj-contramar-0310
 URL:https://b1lars1.github.io/mexico-tur/#lunsj-contramar-0310
 END:VEVENT
 BEGIN:VEVENT
@@ -1018,7 +1023,8 @@ END:VEVENT
 BEGIN:VEVENT
 UID:book-contramar-0310@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Book bord på Contramar onsdag 10. mars kl. 13:30
+SUMMARY:Frist: Reserve: bord på Contramar onsdag 10. mars kl. 13:30 (hvis 
+ 26. feb ikke går)
 DTSTART;VALUE=DATE:20270208
 DTEND;VALUE=DATE:20270209
 TRANSP:TRANSPARENT
@@ -1028,5 +1034,19 @@ DESCRIPTION:Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nett
  pør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.\n
  \nhttps://b1lars1.github.io/mexico-tur/#book-contramar-0310
 URL:https://b1lars1.github.io/mexico-tur/#book-contramar-0310
+END:VEVENT
+BEGIN:VEVENT
+UID:book-contramar-0226@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Book bord på Contramar fredag 26. feb kl. 13:00
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+TRANSP:TRANSPARENT
+DESCRIPTION:Bord for 2 kl. 13:00 på OpenTable eller via nettsiden. Bordene
+  åpner ofte ca. 30 dager i forveien (rundt 27. januar). Finnes det ikke b
+ ord\, ring eller prøv en annen tid (lunsj 12:00–15:00 går fint). Går 
+ ikke fredag\, bruk reserven onsdag 10. mars.\n\nhttps://b1lars1.github.io/
+ mexico-tur/#book-contramar-0226
+URL:https://b1lars1.github.io/mexico-tur/#book-contramar-0226
 END:VEVENT
 END:VCALENDAR

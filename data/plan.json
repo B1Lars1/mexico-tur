@@ -800,12 +800,12 @@
     {
       "id": "ide-mercado-medellin",
       "type": "marked",
-      "status": "planlagt",
+      "status": "ide",
       "title": "Mercado Medellín",
-      "date": "2027-02-26",
-      "time": "12:30",
-      "end": "2027-02-26",
-      "endTime": "14:30",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
       "place": "Calle Campeche, Roma Sur, Mexico by",
       "lat": 19.41043,
       "lng": -99.16328,
@@ -905,7 +905,7 @@
       "status": "planlagt",
       "title": "Perla Valtierra",
       "date": "2027-02-26",
-      "time": "15:45",
+      "time": "16:00",
       "end": "2027-02-26",
       "endTime": "16:30",
       "place": "Av. Parque España 17, Roma Norte (grensen mot Condesa), Mexico by",
@@ -1138,21 +1138,38 @@
       "note": "Tips fra Stine: Shopping i Roma Norte."
     },
     {
+      "id": "lunsj-contramar-0226",
+      "type": "restaurant",
+      "status": "planlagt",
+      "title": "Lunsj på Contramar",
+      "date": "2027-02-26",
+      "time": "13:00",
+      "end": "2027-02-26",
+      "endTime": "14:45",
+      "place": "Calle Durango 200, Roma Norte, Mexico by",
+      "lat": 19.41961,
+      "lng": -99.16723,
+      "ref": "",
+      "url": "https://contramar.com.mx/",
+      "cost": "",
+      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Ikke booket ennå: se oppgaven på huskelista.\nCampobaja (sjømat) er middag samme kveld kl. 20:30."
+    },
+    {
       "id": "ide-casa-1900-pan-cafe",
       "type": "kafe",
       "status": "planlagt",
       "title": "Casa 1900 Pan & Café",
       "date": "2027-02-26",
-      "time": "14:30",
-      "end": "",
-      "endTime": "15:30",
+      "time": "15:00",
+      "end": "2027-02-26",
+      "endTime": "15:45",
       "place": "Durango 216, Roma Norte, Mexico by",
       "lat": 19.41952,
       "lng": -99.16794,
       "ref": "",
       "url": "https://casa1900.mx/",
       "cost": "",
-      "note": "Tips fra Stine: Bakeri og kafé i Roma Norte.\nAdressen Durango 216 er bekreftet på Google. Åpner kl. 08:00 (stengetid ikke sjekket). Bakeri og kafé, ca. 100–200 MXN."
+      "note": "Tips fra Stine: Bakeri og kafé i Roma Norte.\nAdressen Durango 216 er bekreftet på Google. Åpner kl. 08:00 (stengetid ikke sjekket). Bakeri og kafé, ca. 100–200 MXN.\nLigger noen dører fra Contramar (Durango 200). Hold det lett, bare kaffe og litt bakst, siden Campobaja er middag kl. 20:30."
     },
     {
       "id": "ide-panaderia-rosetta",
@@ -1696,7 +1713,7 @@
       "ref": "",
       "url": "https://contramar.com.mx/",
       "cost": "",
-      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Ikke booket ennå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00; legg bagasjen igjen på hotellet hvis de kan oppbevare den."
+      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Reserve hvis de ikke får bord 26. feb (se lunsj-contramar-0226). Ikke booket ennå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00; legg bagasjen igjen på hotellet hvis de kan oppbevare den."
     },
     {
       "id": "ide-la-once-mil",
@@ -1771,7 +1788,7 @@
       "id": "book-contramar-0310",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Book bord på Contramar onsdag 10. mars kl. 13:30",
+      "title": "Reserve: bord på Contramar onsdag 10. mars kl. 13:30 (hvis 26. feb ikke går)",
       "date": "2027-02-08",
       "time": "",
       "end": "",
@@ -1784,6 +1801,24 @@
       "cost": "",
       "note": "Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nettside. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finnes det ikke bord, ring restaurantene eller prøv baren uten bestilling. Spør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.",
       "about": "lunsj-contramar-0310"
+    },
+    {
+      "id": "book-contramar-0226",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Book bord på Contramar fredag 26. feb kl. 13:00",
+      "date": "2027-01-27",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Bord for 2 kl. 13:00 på OpenTable eller via nettsiden. Bordene åpner ofte ca. 30 dager i forveien (rundt 27. januar). Finnes det ikke bord, ring eller prøv en annen tid (lunsj 12:00–15:00 går fint). Går ikke fredag, bruk reserven onsdag 10. mars.",
+      "about": "lunsj-contramar-0226"
     }
   ]
 }
