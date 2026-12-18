@@ -112,16 +112,16 @@ END:VEVENT
 BEGIN:VEVENT
 UID:sjekk-apningstider-oaxaca@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Sjekk åpningstider og adresser som ikke er bekreftet
+SUMMARY:Frist: Sjekk åpningstider som ikke er bekreftet
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 TRANSP:TRANSPARENT
-DESCRIPTION:Mangler: Borel (Mexico by) og Hotel Los Amantes (er terrassen 
- åpen for alle?). Sjekket: Bodæga (08–15)\, Kiyo (08:30–16:30)\, Cent
- ro de Abasto (07–20)\, Memelas Doña Vale (07–12\, ikke søndag). Meme
- las San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Barr
- a Popular er tatt ut (ikke funnet på nettet).\n\nhttps://b1lars1.github.i
- o/mexico-tur/#sjekk-apningstider-oaxaca
+DESCRIPTION:Mangler bare: Hotel Los Amantes (er terrassen åpen for alle?).
+  Sjekket: Borel (08–19)\, Bodæga (08–15)\, Kiyo (08:30–16:30)\, Cen
+ tro de Abasto (07–20)\, Memelas Doña Vale (07–12\, ikke søndag). Mem
+ elas San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Bar
+ ra Popular er tatt ut (ikke funnet på nettet).\n\nhttps://b1lars1.github.
+ io/mexico-tur/#sjekk-apningstider-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-oaxaca
 END:VEVENT
 BEGIN:VEVENT
@@ -592,8 +592,9 @@ DTEND;TZID=America/Mexico_City:20270225T112500
 LOCATION:Fernando Montes de Oca 55\, Condesa\, Mexico by
 GEO:19.41335;-99.17511
 DESCRIPTION:Tips fra Stine: Veldig koselig kafé med bord på gata. Dro inn
- om to ganger.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram 
- (@borel.mx).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-borel-cafe
+ om to ganger.\nÅpent hver dag kl. 08–19 (AI-oversikt fra søk\; sjekk I
+ nstagram @borel.mx ved tvil).\n\nhttps://b1lars1.github.io/mexico-tur/#ide
+ -borel-cafe
 URL:https://b1lars1.github.io/mexico-tur/#ide-borel-cafe
 END:VEVENT
 BEGIN:VEVENT

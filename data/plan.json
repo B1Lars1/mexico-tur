@@ -72,7 +72,7 @@
       "id": "sjekk-apningstider-oaxaca",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Sjekk åpningstider og adresser som ikke er bekreftet",
+      "title": "Sjekk åpningstider som ikke er bekreftet",
       "date": "2027-02-15",
       "time": "",
       "end": "",
@@ -83,7 +83,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Mangler: Borel (Mexico by) og Hotel Los Amantes (er terrassen åpen for alle?). Sjekket: Bodæga (08–15), Kiyo (08:30–16:30), Centro de Abasto (07–20), Memelas Doña Vale (07–12, ikke søndag). Memelas San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Barra Popular er tatt ut (ikke funnet på nettet).",
+      "note": "Mangler bare: Hotel Los Amantes (er terrassen åpen for alle?). Sjekket: Borel (08–19), Bodæga (08–15), Kiyo (08:30–16:30), Centro de Abasto (07–20), Memelas Doña Vale (07–12, ikke søndag). Memelas San Agustín stenger ca. kl. 17 og er satt til lørdag kl. 15:50. Barra Popular er tatt ut (ikke funnet på nettet).",
       "about": ""
     },
     {
@@ -925,7 +925,7 @@
       "ref": "",
       "url": "https://www.timeoutmexico.mx/ciudad-de-mexico/restaurantes/borel",
       "cost": "",
-      "note": "Tips fra Stine: Veldig koselig kafé med bord på gata. Dro innom to ganger.\nÅpningstid ikke funnet. Sjekk Google Maps eller Instagram (@borel.mx)."
+      "note": "Tips fra Stine: Veldig koselig kafé med bord på gata. Dro innom to ganger.\nÅpent hver dag kl. 08–19 (AI-oversikt fra søk; sjekk Instagram @borel.mx ved tvil)."
     },
     {
       "id": "ide-blend-station",
