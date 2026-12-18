@@ -41,37 +41,29 @@
       "s": 1219,
       "geom": "u}nuBfbh|Qu@u@HG_C}DOu@BsB~@oBbAs@cAcFFWcAWVg@_@IDSuAgMqFke@"
     },
-    "19.41741,-99.15673>19.41113,-99.16867": {
+    "19.41741,-99.15673>19.41953,-99.16162": {
       "from": "Cariñito Tacos",
-      "to": "Churrería El Moro (Condesa)",
-      "mode": "foot",
-      "m": 1717,
-      "s": 1375,
-      "geom": "smouBnpe|QpFje@tAfMER^HWf@bAVGVbAbFjBYjAHrMtClEnAk@xC"
-    },
-    "19.41113,-99.16867>19.41953,-99.16162": {
-      "from": "Churrería El Moro (Condesa)",
       "to": "Calle Colima (Roma Norte)",
+      "mode": "foot",
+      "m": 783,
+      "s": 628,
+      "geom": "smouBnpe|Qv@dHaC`@fB`OqMtBDR"
+    },
+    "19.41953,-99.16162>19.41113,-99.16867": {
+      "from": "Calle Colima (Roma Norte)",
+      "to": "Churrería El Moro (Condesa)",
       "mode": "foot",
       "m": 1442,
       "s": 1162,
-      "geom": "{enuBl{g|Qj@yCmEoAsMuCkAIkBXcAcFFWcAWFKICkIiBE_@iHuAyBuO"
+      "geom": "a{ouBbof|QxBtOhHtAD^jIhBHBGJbAVGVbAbFjBYjAHrMtClEnAk@xC"
     },
-    "19.41953,-99.16162>19.41936,-99.15932": {
-      "from": "Calle Colima (Roma Norte)",
-      "to": "Bar Mauro",
-      "mode": "foot",
-      "m": 312,
-      "s": 252,
-      "geom": "a{ouBbof|QESnCc@wAwK"
-    },
-    "19.41936,-99.15932>19.41865,-99.17517": {
-      "from": "Bar Mauro",
+    "19.41113,-99.16867>19.41865,-99.17517": {
+      "from": "Churrería El Moro (Condesa)",
       "to": "Hugo (vinbar)",
       "mode": "foot",
-      "m": 1876,
-      "s": 1509,
-      "geom": "oyouBr`f|QtEh^oCh@qCtFQ@p@n@JpAg@hAo@TlIvm@WDXpBkAz@"
+      "m": 1269,
+      "s": 1015,
+      "geom": "{enuBl{g|QMn@KGu@vDmBj@}@K[T_@MoBjHMCKb@i@FGWuB|@qAHgAAqCw@uBjDYMoIpMqB|A"
     },
     "19.41865,-99.17517>19.41849,-99.15763": {
       "from": "Hugo (vinbar)",

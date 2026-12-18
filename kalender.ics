@@ -507,8 +507,8 @@ BEGIN:VEVENT
 UID:ide-churreria-el-moro-condesa@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Churrería El Moro (Condesa)
-DTSTART;TZID=America/Mexico_City:20270225T150000
-DTEND;TZID=America/Mexico_City:20270225T154000
+DTSTART;TZID=America/Mexico_City:20270225T163000
+DTEND;TZID=America/Mexico_City:20270225T171000
 LOCATION:Avenida Michoacán 27\, Condesa\, Mexico by
 GEO:19.41113;-99.16867
 DESCRIPTION:Tips fra Stine: Dra for gode\, men mektige churros.\n\nhttps://
@@ -519,8 +519,8 @@ BEGIN:VEVENT
 UID:ide-colima-gata@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Calle Colima (Roma Norte)
-DTSTART;TZID=America/Mexico_City:20270225T163000
-DTEND;TZID=America/Mexico_City:20270225T174000
+DTSTART;TZID=America/Mexico_City:20270225T150000
+DTEND;TZID=America/Mexico_City:20270225T162000
 LOCATION:Calle Colima\, Roma Norte\, Mexico by
 GEO:19.41953;-99.16162
 DESCRIPTION:Tips fra Stine: Favorittgate som vi elsket – bare gå opp og 
@@ -553,19 +553,6 @@ DESCRIPTION:Tips fra Stine: Prøvde å dra hit\, men de hadde stengt :( Så
   kult ut!! Sjekk åpningstidene.\n\nhttps://b1lars1.github.io/mexico-tur/#
  ide-salon-palomilla
 URL:https://b1lars1.github.io/mexico-tur/#ide-salon-palomilla
-END:VEVENT
-BEGIN:VEVENT
-UID:ide-bar-mauro@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Bar Mauro
-DTSTART;TZID=America/Mexico_City:20270225T180000
-DTEND;TZID=America/Mexico_City:20270225T185500
-LOCATION:Calle Tabasco 149\, Roma Norte\, Mexico by
-GEO:19.41936;-99.15932
-DESCRIPTION:Tips fra Stine: Innom for en rask drink før middag. Lite\, kul
- t og koselig. Lokalt.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-bar-mau
- ro
-URL:https://b1lars1.github.io/mexico-tur/#ide-bar-mauro
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-carinito-tacos@mexico-tur
