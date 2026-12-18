@@ -1009,10 +1009,10 @@
     {
       "id": "ide-jennis-quesadillas",
       "type": "restaurant",
-      "status": "ide",
+      "status": "planlagt",
       "title": "Jenni's Quesadillas",
-      "date": "",
-      "time": "",
+      "date": "2027-02-26",
+      "time": "14:00",
       "end": "",
       "endTime": "",
       "place": "Hjørnet Calle Colima / Calle Mérida (Mérida 83), Roma Norte, Mexico by",
@@ -1021,7 +1021,7 @@
       "ref": "",
       "url": "https://theinfatuation.com/mexico-city/reviews/jennis-street-quesadilla",
       "cost": "",
-      "note": "Tips fra Stine: Dette er et must!!!! Ei dame med ei tralle på gata, rosa parasoller. Flere prøver å scamme ved å late som de er henne – se etter skiltene. Står ca. der det er på kartet, men flytter seg litt opp og ned gata. Sykt digg! Bare cash. Stand fra 1970-tallet i dette hjørnet (Infatuation); åpningstidene er uregelmessige."
+      "note": "Lunsj. Ikke booket (gatekjøkken). Bare kontanter. Åpningstidene er uregelmessige, sjekk at den er åpen. Ligger ved hjørnet Colima/Mérida."
     },
     {
       "id": "ide-carinito-tacos",
