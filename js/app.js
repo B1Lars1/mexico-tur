@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 50; // samme som ?v= i index.html
+  const ASSET_V = 51; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -727,6 +727,19 @@
     const tabs = $('tabbar').getBoundingClientRect().height || 0;
     return Math.round(bottom + (window.innerHeight - tabs - bottom) * 0.28);
   }
+  // v51: de siste kortene når aldri fokuslinja, fordi lista ikke kan rulles lenger. Den siste strekningen av rullingen
+  // flytter derfor linja jevnt ned mot bunnen av det synlige feltet (over fanelinja), så hvert kort får sin tur og
+  // siste kort har fokus når lista er rullet helt ned.
+  function focusEnd(y) {
+    const m = $('main');
+    const bottom = isWide() ? window.innerHeight : window.innerHeight - ($('tabbar').getBoundingClientRect().height || 0);
+    const target = bottom - 40;
+    const span = target - y;
+    if (span <= 0) return y;
+    const left = m.scrollHeight - m.clientHeight - m.scrollTop;
+    if (left >= span) return y;
+    return Math.round(y + span - Math.max(0, left));
+  }
   let io = null, focusTimer = 0;
   function observeFocus() {
     if (io) io.disconnect();
@@ -754,7 +767,7 @@
       }
       return;
     }
-    const y = focusLine();
+    const y = focusEnd(focusLine());
     // Øverst på siden: hele turen (idélista: alle idéene)
     const hero = $('hero').getBoundingClientRect();
     let el = null;
