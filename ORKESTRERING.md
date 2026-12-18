@@ -67,7 +67,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | --- | --- | --- | --- |
 | Mexico-tur: reiseplan-app med kart | `session_01DBhL5uY7ACGoKGKaP5dDGm` | Ferdig | Bygde appen og la inn de første bookingene. |
 | Mexico-tur: gjennomgang og forbedringer | `session_01DBhL5xXDB6GqEi1YKZT6o3` | Ferdig | Gjennomgang, nytt kartdesign og forslag 1–12 og 14 (se under). |
-| Mobil: kartet når ikke de siste kortene | `session_01DBhL5vAWAuYYCLt7ioEcj4` | Ferdig v51 | Rulling til bunnen gir fokus på kort 3 fra bunnen; de to siste får aldri fokus (Opus). |
+| Mobil: kartet når ikke de siste kortene | `session_01DBhL5vAWAuYYCLt7ioEcj4` | Ferdig v52 | Rulling til bunnen gir fokus på kort 3 fra bunnen; de to siste får aldri fokus (Opus). |
 | PC: kartet følger ikke rulling når dag er valgt | `session_01DBhL5xFye5iy7M9DnymA3n` | Ferdig v50 | På PC med valgt dag endres kartet bare ved klikk på kort (Opus). |
 | Scroll og kart etter utvidet kort (dagvisning) | `session_01DBhL5vDnNXbC1La5bRC9sN` | Ferdig v49 | Retter scroll-hopp og kartflytting når et kort utvides, særlig med valgt dag (Opus). |
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
