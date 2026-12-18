@@ -311,7 +311,7 @@ UID:pitstop-hotell-0228@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270228T170000
-DTEND;TZID=America/Mexico_City:20270228T184500
+DTEND;TZID=America/Mexico_City:20270228T183000
 LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
 GEO:17.06771;-96.71592
 DESCRIPTION:Hvile etter den lange lunsjen.\n\nhttps://b1lars1.github.io/mex
@@ -740,27 +740,15 @@ BEGIN:VEVENT
 UID:ide-pasillo-de-humo@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pasillo de Humo (Mercado 20 de Noviembre)
-DTSTART;TZID=America/Mexico_City:20270228T113000
-DTEND;TZID=America/Mexico_City:20270228T121500
+DTSTART;TZID=America/Mexico_City:20270228T184500
+DTEND;TZID=America/Mexico_City:20270228T195500
 LOCATION:Mercado 20 de Noviembre\, Oaxaca
 GEO:17.05798;-96.72699
-DESCRIPTION:Tips fra Stine: Også kult – matmarked.\nSmak litt: lunsj er 
- på Alfonsina kl. 13:30.\nMercado 20 de Noviembre er åpent hver dag\, ca.
-  kl. 06–22 (kilder: 06–22 eller 08–20).\n\nhttps://b1lars1.github.io
- /mexico-tur/#ide-pasillo-de-humo
+DESCRIPTION:Tips fra Stine: Også kult – matmarked.\nSatt til søndag kve
+ ld som middag (grillet kjøtt). Sjekk at bodene har åpent.\nMercado 20 de
+  Noviembre er åpent hver dag\, ca. kl. 06–22 (kilder: 06–22 eller 08
+ –20).\n\nhttps://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
 URL:https://b1lars1.github.io/mexico-tur/#ide-pasillo-de-humo
-END:VEVENT
-BEGIN:VEVENT
-UID:ide-mercado-de-la-merced@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Mercado de la Merced
-DTSTART;TZID=America/Mexico_City:20270228T093000
-DTEND;TZID=America/Mexico_City:20270228T102000
-LOCATION:Mercado de la Merced\, Oaxaca
-GEO:17.06176;-96.71608
-DESCRIPTION:Tips fra Stine: Matmarked i utkanten av sentrum.\n\nhttps://b1l
- ars1.github.io/mexico-tur/#ide-mercado-de-la-merced
-URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-de-la-merced
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-memelas-dona-vale@mexico-tur
@@ -781,8 +769,8 @@ BEGIN:VEVENT
 UID:ide-hotel-los-amantes@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Hotel Los Amantes (takterrasse)
-DTSTART;TZID=America/Mexico_City:20270228T190000
-DTEND;TZID=America/Mexico_City:20270228T201500
+DTSTART;TZID=America/Mexico_City:20270228T201500
+DTEND;TZID=America/Mexico_City:20270228T211500
 LOCATION:Calle Ignacio Allende 108\, Oaxaca
 GEO:17.06585;-96.72442
 DESCRIPTION:Tips fra Stine: Fin takterrasse!\nTerrassen kalles Terraza Los 
@@ -812,18 +800,18 @@ BEGIN:VEVENT
 UID:ide-chocolate-mayordomo@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Mayordomo – iced sjokomelk
-DTSTART;TZID=America/Mexico_City:20270228T122000
-DTEND;TZID=America/Mexico_City:20270228T124000
+DTSTART;TZID=America/Mexico_City:20270228T113000
+DTEND;TZID=America/Mexico_City:20270228T115500
 LOCATION:Calle Francisco Javier Mina\, ved Mercado 20 de Noviembre\, Centro
  \, Oaxaca
 GEO:17.05773;-96.72795
 DESCRIPTION:Tips fra Stine: Alle går rundt med «kaffekopper» i papp med 
  sjokomelk i. Iced sjokomelk er sykt god!!! Stå i kø (går fort) og kjøp
   den. De har dem overalt. Koordinaten er midt i Mina-gata\; kilder avviker
-  om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina derfra (ca. 1
- 2:45).\nMina 219: åpent daglig ca. kl. 07–20 (én kilde). Det finnes og
- så en bod inne i Mercado 20 de Noviembre.\n\nhttps://b1lars1.github.io/me
- xico-tur/#ide-chocolate-mayordomo
+  om husnummer.\nKjøp en kopp å gå med. Taxi til Alfonsina kl. 12:45.\nM
+ ina 219: åpent daglig ca. kl. 07–20 (én kilde). Det finnes også en bo
+ d inne i Mercado 20 de Noviembre.\n\nhttps://b1lars1.github.io/mexico-tur/
+ #ide-chocolate-mayordomo
 URL:https://b1lars1.github.io/mexico-tur/#ide-chocolate-mayordomo
 END:VEVENT
 BEGIN:VEVENT
@@ -846,8 +834,8 @@ BEGIN:VEVENT
 UID:ide-boulenc@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Boulenc
-DTSTART;TZID=America/Mexico_City:20270228T103000
-DTEND;TZID=America/Mexico_City:20270228T112500
+DTSTART;TZID=America/Mexico_City:20270228T100000
+DTEND;TZID=America/Mexico_City:20270228T111000
 LOCATION:Calle General Porfirio Díaz 207\, Oaxaca
 GEO:17.06337;-96.72634
 DESCRIPTION:Tips fra Stine: Digg mat og spesiell frokost!\nÅpent ca. kl. 0
