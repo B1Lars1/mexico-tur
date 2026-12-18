@@ -54,7 +54,7 @@
       "id": "book-middag-0226",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Velg og book middag fredag 26. feb",
+      "title": "Book bord på Campobaja fredag 26. feb kl. 20:30",
       "date": "2027-01-26",
       "time": "",
       "end": "",
@@ -65,8 +65,8 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Mari velger. Mange steder åpner bord ca. 30 dager i forveien (Hugo: 31 dager på OpenTable), så for 26. feb betyr det omtrent 26. januar. Pujol og Odette er populære og kan gå fort. Lardo og Campobaja er enklere. Siste kveld før flyet til Oaxaca 27. feb kl. 13:00.",
-      "about": "middag-0226"
+      "note": "Reserver på OpenTable (campobaja.com.mx). Bord for 2 kl. 20:30. Mange steder åpner bord ca. 30 dager i forveien, så prøv rundt 26. januar. Faller Campobaja bort: Lardo (Condesa) eller Odette.",
+      "about": "ide-campobaja"
     },
     {
       "id": "sjekk-apningstider-cdmx",
@@ -1189,23 +1189,6 @@
       "note": "Tips fra Stine: Prøvde å dra hit, men de hadde stengt :( Så kult ut!!\nÅpent hver dag fra kl. 18:00 (fredag til 02:00)."
     },
     {
-      "id": "middag-0226",
-      "type": "restaurant",
-      "status": "planlagt",
-      "title": "Middag (sted ikke valgt)",
-      "date": "2027-02-26",
-      "time": "20:30",
-      "end": "2027-02-26",
-      "endTime": "22:30",
-      "place": "",
-      "lat": null,
-      "lng": null,
-      "ref": "",
-      "url": "",
-      "cost": "",
-      "note": "Tomt kort: velg og book sted (Mari velger). Se oppgaven på huskelista (frist 26. januar). Når stedet er valgt: skriv navn, adresse og kart her, og sett «Booket» med bestillingskode."
-    },
-    {
       "id": "ide-bar-mauro",
       "type": "bar",
       "status": "ide",
@@ -1225,19 +1208,19 @@
     {
       "id": "ide-campobaja",
       "type": "restaurant",
-      "status": "ide",
+      "status": "planlagt",
       "title": "Campobaja",
-      "date": "",
-      "time": "",
-      "end": "",
-      "endTime": "",
+      "date": "2027-02-26",
+      "time": "20:30",
+      "end": "2027-02-26",
+      "endTime": "22:30",
       "place": "Calle Colima 124, Roma Norte, Mexico by",
       "lat": 19.41998,
       "lng": -99.15823,
       "ref": "",
-      "url": "https://guide.michelin.com/es/es/ciudad-de-mexico/cuauhtemoc_1995126/restaurante/campobaja",
+      "url": "https://campobaja.com.mx/",
       "cost": "",
-      "note": "Tips fra Stine: Sjømat. Dro ikke selv, men har hørt mye bra!"
+      "note": "Tips fra Stine: Sjømat. Dro ikke selv, men har hørt mye bra!\nÅpent tirs–lør ca. 13:00–23:30 (fredag OK). Reserver på OpenTable via nettsiden deres; sjekk at tidene stemmer (kildene er uenige om pausen mellom lunsj og middag, middag fra ca. 18:00)."
     },
     {
       "id": "ide-carinito-tacos",

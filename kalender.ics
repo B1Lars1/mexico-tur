@@ -98,14 +98,13 @@ END:VEVENT
 BEGIN:VEVENT
 UID:book-middag-0226@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Velg og book middag fredag 26. feb
+SUMMARY:Frist: Book bord på Campobaja fredag 26. feb kl. 20:30
 DTSTART;VALUE=DATE:20270126
 DTEND;VALUE=DATE:20270127
 TRANSP:TRANSPARENT
-DESCRIPTION:Mari velger. Mange steder åpner bord ca. 30 dager i forveien (
- Hugo: 31 dager på OpenTable)\, så for 26. feb betyr det omtrent 26. janu
- ar. Pujol og Odette er populære og kan gå fort. Lardo og Campobaja er en
- klere. Siste kveld før flyet til Oaxaca 27. feb kl. 13:00.\n\nhttps://b1l
+DESCRIPTION:Reserver på OpenTable (campobaja.com.mx). Bord for 2 kl. 20:30
+ . Mange steder åpner bord ca. 30 dager i forveien\, så prøv rundt 26. j
+ anuar. Faller Campobaja bort: Lardo (Condesa) eller Odette.\n\nhttps://b1l
  ars1.github.io/mexico-tur/#book-middag-0226
 URL:https://b1lars1.github.io/mexico-tur/#book-middag-0226
 END:VEVENT
@@ -725,16 +724,19 @@ DESCRIPTION:Tips fra Stine: Prøvde å dra hit\, men de hadde stengt :( Så
 URL:https://b1lars1.github.io/mexico-tur/#ide-salon-palomilla
 END:VEVENT
 BEGIN:VEVENT
-UID:middag-0226@mexico-tur
+UID:ide-campobaja@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Middag (sted ikke valgt)
+SUMMARY:Campobaja
 DTSTART;TZID=America/Mexico_City:20270226T203000
 DTEND;TZID=America/Mexico_City:20270226T223000
-DESCRIPTION:Tomt kort: velg og book sted (Mari velger). Se oppgaven på hus
- kelista (frist 26. januar). Når stedet er valgt: skriv navn\, adresse og 
- kart her\, og sett «Booket» med bestillingskode.\n\nhttps://b1lars1.gith
- ub.io/mexico-tur/#middag-0226
-URL:https://b1lars1.github.io/mexico-tur/#middag-0226
+LOCATION:Calle Colima 124\, Roma Norte\, Mexico by
+GEO:19.41998;-99.15823
+DESCRIPTION:Tips fra Stine: Sjømat. Dro ikke selv\, men har hørt mye bra!
+ \nÅpent tirs–lør ca. 13:00–23:30 (fredag OK). Reserver på OpenTable
+  via nettsiden deres\; sjekk at tidene stemmer (kildene er uenige om pause
+ n mellom lunsj og middag\, middag fra ca. 18:00).\n\nhttps://b1lars1.githu
+ b.io/mexico-tur/#ide-campobaja
+URL:https://b1lars1.github.io/mexico-tur/#ide-campobaja
 END:VEVENT
 BEGIN:VEVENT
 UID:ide-carinito-tacos@mexico-tur
