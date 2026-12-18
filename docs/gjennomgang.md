@@ -529,6 +529,13 @@ Ben og Mari syntes fargene var for sterke (rosa mexicano), skriften for stor og 
 - **Testet:** `scripts/test.js`: rydding (7/30 dager), sjekk av «klar» (mangler forslag, telefonnummer i forslaget), `answer` (overskriver ikke et svar fra en annen telefon), `proposalItem` (endringer, ny id, https, e-post stoppes, duplikat innen/utenfor 100 m), og Action-testen mot falsk Google/Nominatim gir nå «klar» og lar planen være uendret; etter Lagre gir samme lenke «fantes fra før», og gamle oppføringer ryddes. Playwright (Chromium, iPhone 13-emulering, falsk GitHub), lyst og mørkt, 360 og 390 px: forslag hentet ved åpning av Idéer, rettet (navn, kategori, notat) og lagret (riktige felt i planen, oppføringen `ferdig`, to commits); duplikat med varsel og avslått Lagre, så Avvis (`avvist`, planen uendret); fra Spør: kort lenke → «ny» → (simulert Action) «klar» → kort i samtalen, telefonnummer i notatet stoppes, lagret. Input 16 px, ingen vannrett rulling, ingen feil i konsollen.
 - **Ikke testet:** ekte iPhone og ekte Action helt inn i planen (bare tørrkjøring).
 
+## 27. Dagvelgeren filtrerer til én dag (18.12.2026, v42)
+
+- **Ønsket (Ben):** trykk på en dag i dagvelgeren (stripa med dagene under kartet i Plan) skal vise bare den dagen i tidslinjen. Samme dag igjen viser alt. Erstatter hoppet til dagen fra gjennomgangen (punkt 4).
+- **Appen:** `state.day` og `setDay` i `js/app.js`. Valgt dag er fylt (mørk på lyst, lys på mørkt), med ring i aksentfargen og en strek under (`.is-picked`, `aria-pressed`). Over tidslinjen står «Viser torsdag 25. feb. Trykk på dagen igjen for å se alt.» med knappen «Vis alt». «Hele turen» nullstiller også. Dagen vises som i full visning: «I dag», landing, utsjekk, «Sover på»/«Natt på flyet», og i tillegg fristene på huskelista den dagen (trykk går til Lister). Fri dag: «Fri dag. Ingenting planlagt ennå.» og «Sover på». Kartet viser hele dagen (dagsvisningen, med flybuer den dagen) til man ruller; deretter følger det kortene som før. Når man ruller uten filter, får dagen man er på en kraftig kant (ikke fylt). Lenker til en avtale på en annen dag (Neste, huskelista, budsjettet) slår av filteret. Valget lagres ikke.
+- **Testet:** ny test i `scripts/test.js` (Playwright, iPhone 13, hoppes over uten Playwright): filter, bytte dag, fri dag, samme dag igjen, «Vis alt», «Hele turen», omlasting. Skjermbilder lyst og mørkt, 360 og 390 px.
+- **Ikke testet:** ekte iPhone.
+
 ## Fremdrift i natt
 
 - [x] 1. Oversikt: fire faner, rolige kort, mindre i toppen (v8)

@@ -258,9 +258,16 @@ body.map-full .map-fs { top: calc(10px + env(safe-area-inset-top)); right: calc(
 .chip-day.all { font-weight: 700; font-size: .82rem; padding: 4px 12px; place-content: center; }
 .chip-day.has::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
 .chip-day.today { border-color: var(--accent); }
-.chip-day[aria-current="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chip-day[aria-current="true"] .wd { color: inherit; opacity: .8; }
-.chip-day[aria-current="true"].has::after { background: var(--bg); }
+/* Der man er i lista (følger rullingen): kraftig kant */
+.chip-day[aria-current="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+/* Valgt dag (tidslinjen viser bare den): fylt, med ring rundt og strek under */
+.chip-day.is-picked { background: var(--text); color: var(--bg); border-color: var(--text); outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip-day.is-picked .wd { color: inherit; opacity: .85; }
+.chip-day.is-picked::after, .chip-day.is-picked.has::after { content: ""; position: absolute; bottom: 4px; width: 16px; height: 3px; border-radius: 2px; background: var(--bg); }
+/* Linja over tidslinjen når én dag er valgt */
+.day-filter { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.day-filter p { flex: 1; margin: 0; font-size: .9rem; line-height: 1.35; color: var(--text); }
+.day-filter-all { flex: none; min-height: 44px; padding: 0 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
 
 /* MapLibre-tilpasninger */
 .maplibregl-ctrl-top-right { top: 4px; right: 4px; }

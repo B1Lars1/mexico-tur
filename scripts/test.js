@@ -726,6 +726,67 @@ const tests = {
     const src = fs.readFileSync(path.join(__dirname, 'lenker.js'), 'utf8');
     assert.ok(!/Mozilla|--user-agent|'-A'|"-A"|-H', 'User-Agent/i.test(src));
   },
+  'dagvelgeren filtrerer tidslinjen (nettleser, hoppes over uten Playwright)': async () => {
+    let pw;
+    try { pw = require('playwright'); } catch (e) { console.log('     (hoppet over: Playwright mangler)'); return; }
+    const http = require('http');
+    const root = path.join(__dirname, '..');
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    const srv = http.createServer((req, res) => {
+      const f = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+      if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+      fs.createReadStream(f).pipe(res);
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const browser = await pw.chromium.launch();
+    try {
+      const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], serviceWorkers: 'block' });
+      await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); // ingen nettkall utenfor (kart, vær)
+      const page = await ctx.newPage();
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(e.message));
+      await page.goto(`http://127.0.0.1:${srv.address().port}/?n%C3%A5=2027-02-25T12:00-06:00`);
+      await page.waitForSelector('#day-nav [data-jump="2027-02-25"]');
+      const days = () => page.locator('#timeline section.day').count();
+      const all = await days();
+      assert.ok(all > 1);
+      // Trykk på en dag: bare den dagen, valgt i dagvelgeren, og linja om filteret
+      await page.click('#day-nav [data-jump="2027-02-25"]');
+      assert.strictEqual(await days(), 1);
+      assert.strictEqual(await page.getAttribute('#timeline section.day', 'data-day'), '2027-02-25');
+      assert.strictEqual(await page.getAttribute('#day-nav [data-jump="2027-02-25"]', 'aria-pressed'), 'true');
+      assert.match(await page.textContent('#timeline .day-filter'), /Viser torsdag 25\. feb\. Trykk på dagen igjen for å se alt\./);
+      assert.ok(await page.locator('#timeline .today-pill').count(), '«I dag» står fortsatt');
+      assert.ok(await page.locator('#timeline .line.night').count(), '«Sover på» følger med');
+      // Annen dag: bytter filter. En fri dag får tom-melding og «Sover på».
+      await page.click('#day-nav [data-jump="2027-03-05"]');
+      assert.strictEqual(await page.getAttribute('#timeline section.day', 'data-day'), '2027-03-05');
+      assert.strictEqual(await page.locator('#day-nav [aria-pressed="true"]').count(), 1);
+      assert.ok(await page.locator('#timeline .line.night').count());
+      // Samme dag igjen: alt vises, ingen dag valgt
+      await page.click('#day-nav [data-jump="2027-03-05"]');
+      assert.strictEqual(await days(), all);
+      assert.strictEqual(await page.locator('#timeline .day-filter').count(), 0);
+      assert.strictEqual(await page.locator('#day-nav [aria-pressed="true"]').count(), 0);
+      // «Vis alt» og «Hele turen» nullstiller også
+      await page.click('#day-nav [data-jump="2027-02-26"]');
+      await page.click('#timeline .day-filter-all');
+      assert.strictEqual(await days(), all);
+      await page.click('#day-nav [data-jump="2027-02-26"]');
+      await page.click('#day-nav [data-jump="top"]');
+      assert.strictEqual(await days(), all);
+      // Omlasting: ikke lagret
+      await page.click('#day-nav [data-jump="2027-02-26"]');
+      await page.reload();
+      await page.waitForSelector('#day-nav [data-jump="2027-02-26"]');
+      assert.strictEqual(await days(), all);
+      assert.deepStrictEqual(errs, []);
+    } finally {
+      await browser.close();
+      srv.close();
+    }
+  },
   'planen i repoet er gyldig': () => {
     const r = spawnSync(process.execPath, [path.join(__dirname, 'validate.js')], { encoding: 'utf8' });
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);

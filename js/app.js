@@ -135,13 +135,14 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 41; // samme som ?v= i index.html
+  const ASSET_V = 42; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
     model: null, routes: {}, klima: {}, wx: {},
     q: '', types: new Set(TYPE_KEYS),
     tab: 'plan', map: null, focusEl: null, nearPos: null,
+    day: null, // valgt dag i dagvelgeren: tidslinjen viser bare den (nullstilles ved omlasting)
     open: new Set(), // kort som er åpnet
     plan: null, airports: {}, planText: '', // råplanen slik den ble lest (til lagring og sammenligning)
   };
@@ -434,7 +435,10 @@
     m.entries(d).forEach((e) => {
       const it = e.it;
       if (!matches(it)) return;
-      if (e.kind === 'task') return; // frister står på huskelista, ikke i tidslinjen
+      if (e.kind === 'task') { // frister står på huskelista, men vises når man ser på én dag
+        if (state.day === d && !isDone(it)) out.push(`<button type="button" class="line deadline t-oppgave" data-tab-target="huskeliste" data-view='${esc(JSON.stringify({ type: 'day', day: d }))}'><span class="lt">${esc(it.time || '')}</span><span class="lx">${ico('oppgave')}<span><span class="lbl">Frist</span><strong>${esc(it.title)}</strong></span></span></button>`);
+        return;
+      }
       if (e.kind === 'end') {
         if (it.type === 'fly') {
           out.push(line('end-fly', it, d, { html: `Lander i ${esc(it.flight && it.flight.toAp ? it.flight.toAp.city : 'ankomstbyen')} · <strong>${esc(it.title)}</strong>` }, it.endTime, { type: 'arrival', id: it.id, day: d }));
@@ -528,6 +532,17 @@
       if (k && last && last.key === k && C.addDays(last.days[last.days.length - 1], 1) === d) last.days.push(d);
       else parts2.push({ key: k, days: [d] });
     });
+    if (state.day && !m.days.includes(state.day)) state.day = null;
+    if (state.day) {
+      // Én dag valgt i dagvelgeren: bare den dagen, med en tydelig linje om at filteret er på
+      const p = parts(state.day);
+      const day = renderDay(state.day);
+      const label = `${WD_LONG[p.wd]} ${p.d}. ${MON_SHORT[p.m]}`;
+      tl.innerHTML = `<div class="day-filter" role="status"><p>Viser <strong>${esc(label)}</strong>${label.endsWith('.') ? '' : '.'} Trykk på dagen igjen for å se alt.</p><button type="button" class="day-filter-all" data-jump="${state.day}">Vis alt</button></div>`
+        + (day || `<p class="day-empty">Ingen treff denne dagen.</p>`);
+      observeFocus();
+      return;
+    }
     const html = parts2.map((g) => (g.key && g.days.length > 1 ? renderFreeDays(g.days) : g.days.map(renderDay).join(''))).join('');
     tl.innerHTML = html || '<p class="day-empty">Ingen avtaler passer filteret.</p>';
     observeFocus();
@@ -628,15 +643,17 @@
     const busy = new Set(m.items.filter((it) => it.date && it.type !== 'oppgave').map((it) => it.date));
     nav.innerHTML = `<button type="button" class="chip-day all" data-jump="top">Hele turen</button>` + m.days.map((d) => {
       const p = parts(d);
-      return `<button type="button" class="chip-day${busy.has(d) ? ' has' : ''}${d === td ? ' today' : ''}" data-jump="${d}" aria-label="${esc(fmtLong(d))}"><span class="wd">${WD_SHORT[p.wd]}</span><span class="dm">${p.d}.</span></button>`;
+      return `<button type="button" class="chip-day${busy.has(d) ? ' has' : ''}${d === td ? ' today' : ''}${d === state.day ? ' is-picked' : ''}" data-jump="${d}" aria-pressed="${d === state.day}" aria-label="${esc(fmtLong(d))}${d === td ? ', i dag' : ''}"><span class="wd">${WD_SHORT[p.wd]}</span><span class="dm">${p.d}.</span></button>`;
     }).join('');
+    if (state.day) requestAnimationFrame(() => markDayNav(state.day));
   }
   function markDayNav(d) {
     const nav = $('day-nav');
     nav.querySelectorAll('[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
+    if (state.day) d = state.day; // valgt dag: den står markert uansett hvor man ruller
     const b = nav.querySelector(`[data-jump="${d || 'top'}"]`);
     if (b) {
-      b.setAttribute('aria-current', 'true');
+      if (!state.day) b.setAttribute('aria-current', 'true');
       const r = b.getBoundingClientRect(), nr = nav.getBoundingClientRect();
       if (r.left < nr.left + 40 || r.right > nr.right - 40) nav.scrollTo({ left: nav.scrollLeft + (r.left - nr.left) - nr.width / 2 + r.width / 2, behavior: reduced() ? 'auto' : 'smooth' });
     }
@@ -652,10 +669,37 @@
     const y = el.getBoundingClientRect().top + scrollY() - landingY();
     scrollToY(Math.max(0, y), smooth);
   }
+  // Trykk på en dag: tidslinjen viser bare den dagen. Samme dag igjen (eller «Hele turen»): alt.
   function jumpTo(d) {
-    if (d === 'top') { scrollToY(0, true); return; }
-    const sec = document.getElementById(`dag-${d}`);
-    if (sec) scrollToEl(sec, true);
+    if (d === 'top') {
+      if (state.day) setDay(null);
+      scrollToY(0, true);
+      return;
+    }
+    setDay(state.day === d ? null : d);
+  }
+  function setDay(d) {
+    const prev = state.day;
+    state.day = d;
+    state.focusEl = null; state.focusDay = undefined;
+    renderDayNav();
+    renderTimeline();
+    const sec = d && document.getElementById(`dag-${d}`);
+    if (sec) {
+      // Rull så linja «Viser …» og dagen står rett under kartet (eller så langt det går)
+      const top = document.querySelector('#timeline .day-filter') || sec;
+      const y = top.getBoundingClientRect().top + scrollY() - landingY();
+      scrollToY(Math.max(0, y), false);
+      // Kartet viser hele dagen (alle punktene) til man ruller videre
+      setFocus(sec.querySelector('.day-head'));
+      state.holdFocus = performance.now() + 700;
+      return;
+    }
+    if (prev) {
+      const back = document.getElementById(`dag-${prev}`);
+      if (back) scrollToEl(back, false);
+    }
+    requestAnimationFrame(pickFocus);
   }
 
   // ---------- Kart som følger rullingen ----------
@@ -705,11 +749,11 @@
     if (state.focusEl) state.focusEl.classList.remove('is-focus');
     state.focusEl = el;
     let view;
-    if (el.id === 'hero') view = { type: 'trip' };
+    if (el.id === 'hero') view = state.day ? { type: 'day', day: state.day } : { type: 'trip' };
     else if (el.id === 'ideas') view = { type: 'ideas', ids: shownIdeas().filter((x) => x.hasPos).map((x) => x.id) };
     else { el.classList.add('is-focus'); view = JSON.parse(el.dataset.view); }
     const sec = el.closest && el.closest('.day');
-    const d = sec ? sec.dataset.day : null;
+    const d = sec ? sec.dataset.day : state.day;
     if (d !== state.focusDay) {
       state.focusDay = d;
       markDayNav(d);
@@ -2567,7 +2611,9 @@
   function gotoItem(id, instant) {
     setTab('plan', { keepScroll: true, noHash: true });
     history.replaceState(null, '', `${location.pathname}${location.search}#${encodeURIComponent(id)}`);
-    const el = document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`) || document.querySelector(`#timeline [data-id="${CSS.escape(id)}"]`);
+    const find = () => document.querySelector(`#timeline .card[data-id="${CSS.escape(id)}"]`) || document.querySelector(`#timeline [data-id="${CSS.escape(id)}"]`);
+    let el = find();
+    if (!el && state.day) { state.day = null; renderDayNav(); renderTimeline(); el = find(); } // ligger på en annen dag: vis alt
     if (!el) return;
     // Fra budsjettet eller huskelista: vis detaljene med en gang
     if (el.classList.contains('card') && !el.classList.contains('is-open')) toggleCard(el);
