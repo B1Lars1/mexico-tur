@@ -68,6 +68,42 @@ RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
+UID:book-hugo-0225@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Book bord på Hugo for torsdag 25. feb
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+TRANSP:TRANSPARENT
+DESCRIPTION:Stine: «book bord». Bordet er tenkt kl. 20:30. Sjekk når de 
+ åpner bord\, og book så snart det går. Uten bord kan Lardo eller Campob
+ aja brukes.\n\nhttps://b1lars1.github.io/mexico-tur/#book-hugo-0225
+URL:https://b1lars1.github.io/mexico-tur/#book-hugo-0225
+END:VEVENT
+BEGIN:VEVENT
+UID:book-middag-0226@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Velg og book middag fredag 26. feb
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+TRANSP:TRANSPARENT
+DESCRIPTION:Mari velger. Er det Pujol eller Odette\, må det bookes tidlig.
+  Lardo og Campobaja er enklere. Siste kveld før flyet til Oaxaca 27. feb 
+ kl. 13:00.\n\nhttps://b1lars1.github.io/mexico-tur/#book-middag-0226
+URL:https://b1lars1.github.io/mexico-tur/#book-middag-0226
+END:VEVENT
+BEGIN:VEVENT
+UID:sjekk-apningstider-cdmx@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Sjekk åpningstider: Chapultepec-slottet og Salón Palomilla
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+TRANSP:TRANSPARENT
+DESCRIPTION:Slottet 25. feb og Salón Palomilla 26. feb. Stine fant Palomil
+ la stengt. Mercado de Coyoacán 26. feb bør sjekkes samtidig.\n\nhttps://
+ b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
+URL:https://b1lars1.github.io/mexico-tur/#sjekk-apningstider-cdmx
+END:VEVENT
+BEGIN:VEVENT
 UID:frist-avbestilling-city-centro@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Siste dag for gratis avbestilling av City Centro Oaxaca
@@ -384,6 +420,174 @@ DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/kl1189\n\
 URL:https://b1lars1.github.io/mexico-tur/#fly-kl1189
 END:VEVENT
 BEGIN:VEVENT
+UID:ide-chapultepec@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Chapultepec-slottet (Museo Nacional de Historia)
+DTSTART;TZID=America/Mexico_City:20270225T120000
+DTEND;TZID=America/Mexico_City:20270225T135500
+LOCATION:Castillo de Chapultepec\, Bosque de Chapultepec\, Mexico by
+GEO:19.42046;-99.18208
+DESCRIPTION:Tips fra Stine: Kult sted – dra hit! Stengt på søndager (my
+ e er stengt søndager).\nSjekk åpningstidene før dere drar (Stine skrive
+ r stengt på søndager\; mange museer er stengt på mandager).\n\nhttps://
+ b1lars1.github.io/mexico-tur/#ide-chapultepec
+URL:https://b1lars1.github.io/mexico-tur/#ide-chapultepec
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-mercado-medellin@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Mercado Medellín
+DTSTART;TZID=America/Mexico_City:20270226T100000
+DTEND;TZID=America/Mexico_City:20270226T113000
+LOCATION:Calle Campeche\, Roma Sur\, Mexico by
+GEO:19.41043;-99.16328
+DESCRIPTION:Tips fra Stine: Var ikke her selv\, men ser veldig kult ut. Spa
+ rte det til Oaxaca.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-mercado-m
+ edellin
+URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-medellin
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-hugo-vinbar@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Hugo (vinbar)
+DTSTART;TZID=America/Mexico_City:20270225T203000
+DTEND;TZID=America/Mexico_City:20270225T220000
+LOCATION:Calle Veracruz 38\, Roma Norte\, Mexico by
+GEO:19.41865;-99.17517
+DESCRIPTION:Tips fra Stine: Dødskul vinbar med nydelig mat!!! Anbefalt av 
+ Anders Husa og er i Michelin-guiden. Book bord. Åpent tirs–lør 13–22
+ \, søn 16–22 (Time Out\; kilder avviker).\n\nhttps://b1lars1.github.io/
+ mexico-tur/#ide-hugo-vinbar
+URL:https://b1lars1.github.io/mexico-tur/#ide-hugo-vinbar
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-borel-cafe@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Borel
+DTSTART;TZID=America/Mexico_City:20270225T093000
+DTEND;TZID=America/Mexico_City:20270225T102500
+LOCATION:Fernando Montes de Oca 55\, Condesa\, Mexico by
+GEO:19.41335;-99.17511
+DESCRIPTION:Tips fra Stine: Veldig koselig kafé med bord på gata. Dro inn
+ om to ganger.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-borel-cafe
+URL:https://b1lars1.github.io/mexico-tur/#ide-borel-cafe
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-parque-mexico@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Parque México
+DTSTART;TZID=America/Mexico_City:20270225T103000
+DTEND;TZID=America/Mexico_City:20270225T111000
+LOCATION:Hipódromo\, Condesa\, Mexico by
+GEO:19.41185;-99.1698
+DESCRIPTION:Tips fra Stine: Mange fine parker\, og mange meksikanere som li
+ gger flatt ut og chiller.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-par
+ que-mexico
+URL:https://b1lars1.github.io/mexico-tur/#ide-parque-mexico
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-quentin-cafe@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Qūentin Café
+DTSTART;TZID=America/Mexico_City:20270225T111500
+DTEND;TZID=America/Mexico_City:20270225T114000
+LOCATION:Avenida Ámsterdam 67\, Hipódromo\, Mexico by
+GEO:19.41488;-99.16986
+DESCRIPTION:Tips fra Stine: Veldig nice kaffe og kult sted langs rundkjøri
+ ngen.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-quentin-cafe
+URL:https://b1lars1.github.io/mexico-tur/#ide-quentin-cafe
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-churreria-el-moro-condesa@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Churrería El Moro (Condesa)
+DTSTART;TZID=America/Mexico_City:20270225T154500
+DTEND;TZID=America/Mexico_City:20270225T161500
+LOCATION:Avenida Michoacán 27\, Condesa\, Mexico by
+GEO:19.41113;-99.16867
+DESCRIPTION:Tips fra Stine: Dra for gode\, men mektige churros.\n\nhttps://
+ b1lars1.github.io/mexico-tur/#ide-churreria-el-moro-condesa
+URL:https://b1lars1.github.io/mexico-tur/#ide-churreria-el-moro-condesa
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-colima-gata@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Calle Colima (Roma Norte)
+DTSTART;TZID=America/Mexico_City:20270225T173000
+DTEND;TZID=America/Mexico_City:20270225T184000
+LOCATION:Calle Colima\, Roma Norte\, Mexico by
+GEO:19.41953;-99.16162
+DESCRIPTION:Tips fra Stine: Favorittgate som vi elsket – bare gå opp og 
+ ned her i evigheten. Roma Norte er vintage heaven.\n\nhttps://b1lars1.gith
+ ub.io/mexico-tur/#ide-colima-gata
+URL:https://b1lars1.github.io/mexico-tur/#ide-colima-gata
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-casa-1900-pan-cafe@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Casa 1900 Pan & Café
+DTSTART;TZID=America/Mexico_City:20270226T163000
+DTEND;TZID=America/Mexico_City:20270226T173000
+LOCATION:Durango 216\, Roma Norte\, Mexico by
+GEO:19.41952;-99.16794
+DESCRIPTION:Tips fra Stine: Bakeri og kafé i Roma Norte.\n\nhttps://b1lars
+ 1.github.io/mexico-tur/#ide-casa-1900-pan-cafe
+URL:https://b1lars1.github.io/mexico-tur/#ide-casa-1900-pan-cafe
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-salon-palomilla@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Salón Palomilla
+DTSTART;TZID=America/Mexico_City:20270226T183000
+DTEND;TZID=America/Mexico_City:20270226T200000
+LOCATION:Avenida Yucatán 84c (takterrasse over Páramo)\, Roma Norte\, Mex
+ ico by
+GEO:19.41419;-99.16263
+DESCRIPTION:Tips fra Stine: Prøvde å dra hit\, men de hadde stengt :( Så
+  kult ut!! Sjekk åpningstidene.\n\nhttps://b1lars1.github.io/mexico-tur/#
+ ide-salon-palomilla
+URL:https://b1lars1.github.io/mexico-tur/#ide-salon-palomilla
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-bar-mauro@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Bar Mauro
+DTSTART;TZID=America/Mexico_City:20270225T190000
+DTEND;TZID=America/Mexico_City:20270225T201000
+LOCATION:Calle Tabasco 149\, Roma Norte\, Mexico by
+GEO:19.41936;-99.15932
+DESCRIPTION:Tips fra Stine: Innom for en rask drink før middag. Lite\, kul
+ t og koselig. Lokalt.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-bar-mau
+ ro
+URL:https://b1lars1.github.io/mexico-tur/#ide-bar-mauro
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-carinito-tacos@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Cariñito Tacos
+DTSTART;TZID=America/Mexico_City:20270225T143000
+DTEND;TZID=America/Mexico_City:20270225T152500
+LOCATION:Calle Guanajuato 53\, Roma Norte\, Mexico by
+GEO:19.41741;-99.15673
+DESCRIPTION:Tips fra Stine: Vilt god taco. Vi spiste den stående på gata.
+  Michelin-anbefalt. Ofte kø\, men den går relativt raskt. Digg vibes.\n\
+ nhttps://b1lars1.github.io/mexico-tur/#ide-carinito-tacos
+URL:https://b1lars1.github.io/mexico-tur/#ide-carinito-tacos
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-bar-felix@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Bar Felix
+DTSTART;TZID=America/Mexico_City:20270225T223000
+DTEND;TZID=America/Mexico_City:20270225T233000
+LOCATION:Avenida Álvaro Obregón\, Roma Norte\, Mexico by
+GEO:19.41849;-99.15763
+DESCRIPTION:Tips fra Stine: Vi kalte den bare «kule baren» fordi det var 
+ så kult der. Chill\, low key og sykt gode drinker! Et must!\n\nhttps://b1
+ lars1.github.io/mexico-tur/#ide-bar-felix
+URL:https://b1lars1.github.io/mexico-tur/#ide-bar-felix
+END:VEVENT
+BEGIN:VEVENT
 UID:ide-criollo-oaxaca@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Middag på Criollo
@@ -397,5 +601,20 @@ DESCRIPTION:Ref. 104833\n\nOpenTable\, bord for 2 i baren (bar-plass)\, i M
  ligere. High end meksikansk. (MÅ kjøpe dette)\n\nhttps://b1lars1.github.
  io/mexico-tur/#ide-criollo-oaxaca
 URL:https://b1lars1.github.io/mexico-tur/#ide-criollo-oaxaca
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-mercado-de-coyoacan@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Mercado de Coyoacán
+DTSTART;TZID=America/Mexico_City:20270226T123000
+DTEND;TZID=America/Mexico_City:20270226T150000
+LOCATION:Calle Ignacio Allende\, Colonia Del Carmen\, 04100 Ciudad de Méxi
+ co
+GEO:19.35279;-99.1615
+DESCRIPTION:Lokalt marked med mat og gatekjøkken i Coyoacán. Uber fra Con
+ desa tar ca. 30–40 min i trafikken. Gå en runde rundt torget og i de ga
+ mle gatene etterpå. Sjekk åpningstidene.\n\nhttps://b1lars1.github.io/me
+ xico-tur/#ide-mercado-de-coyoacan
+URL:https://b1lars1.github.io/mexico-tur/#ide-mercado-de-coyoacan
 END:VEVENT
 END:VCALENDAR

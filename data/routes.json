@@ -9,6 +9,118 @@
       "s": 1001,
       "geom": "kgpuBhav{QJ`@^VxHpAv@ZOb@N`AgBzD_@zC}DvHAhAXp@fH|D^l@h]zQfd@`TkCf`@q@hGCvAlCrNtQdyAT~DH~U~Gtp@bDvP\\bDDzCsD`cBOns@FzD\\rC|BvL|FhXNxAdGxTxBbO{`@pG_Dx@g@n@_P`a@wHcDN["
     },
+    "19.41058,-99.17666>19.41335,-99.17511": {
+      "from": "Casa Luciana Condesa",
+      "to": "Borel",
+      "mode": "foot",
+      "m": 452,
+      "s": 362,
+      "geom": "ucnuBxli|QOZSKg@nAyEwBj@yAgHeD"
+    },
+    "19.41335,-99.17511>19.41185,-99.16980": {
+      "from": "Borel",
+      "to": "Parque México",
+      "mode": "foot",
+      "m": 703,
+      "s": 562,
+      "geom": "wtnuB`di|QVJxHgR`@L@eJMCJk@uAc@Rs@"
+    },
+    "19.41185,-99.16980>19.41488,-99.16986": {
+      "from": "Parque México",
+      "to": "Qūentin Café",
+      "mode": "foot",
+      "m": 410,
+      "s": 328,
+      "geom": "eknuBdbh|QSr@}@K[TmG_CmBhCeBeA"
+    },
+    "19.41488,-99.16986>19.42046,-99.18208": {
+      "from": "Qūentin Café",
+      "to": "Chapultepec-slottet (Museo Nacional de Historia)",
+      "mode": "car",
+      "m": 1628,
+      "s": 206,
+      "geom": "u}nuBfbh|QdBdA_BtBcF{CeZdTDXcErCnCzWf@tA^f@xBjA"
+    },
+    "19.42046,-99.18208>19.41741,-99.15673": {
+      "from": "Chapultepec-slottet (Museo Nacional de Historia)",
+      "to": "Cariñito Tacos",
+      "mode": "car",
+      "m": 3424,
+      "s": 392,
+      "geom": "e{ouB`}i|QdDjAbBiErGxC?eBtS{h@GkA_AuAwJwFoCgC{@qHDuDsLqdAdGaAp@pF"
+    },
+    "19.41741,-99.15673>19.41113,-99.16867": {
+      "from": "Cariñito Tacos",
+      "to": "Churrería El Moro (Condesa)",
+      "mode": "foot",
+      "m": 1717,
+      "s": 1375,
+      "geom": "smouBnpe|QpFje@tAfMER^HWf@bAVGVbAbFjBYjAHrMtClEnAk@xC"
+    },
+    "19.41113,-99.16867>19.41953,-99.16162": {
+      "from": "Churrería El Moro (Condesa)",
+      "to": "Calle Colima (Roma Norte)",
+      "mode": "foot",
+      "m": 1442,
+      "s": 1162,
+      "geom": "{enuBl{g|Qj@yCmEoAsMuCkAIkBXcAcFFWcAWFKICkIiBE_@iHuAyBuO"
+    },
+    "19.41953,-99.16162>19.41936,-99.15932": {
+      "from": "Calle Colima (Roma Norte)",
+      "to": "Bar Mauro",
+      "mode": "foot",
+      "m": 312,
+      "s": 252,
+      "geom": "a{ouBbof|QESnCc@wAwK"
+    },
+    "19.41936,-99.15932>19.41865,-99.17517": {
+      "from": "Bar Mauro",
+      "to": "Hugo (vinbar)",
+      "mode": "foot",
+      "m": 1876,
+      "s": 1509,
+      "geom": "oyouBr`f|QtEh^oCh@qCtFQ@p@n@JpAg@hAo@TlIvm@WDXpBkAz@"
+    },
+    "19.41865,-99.17517>19.41849,-99.15763": {
+      "from": "Hugo (vinbar)",
+      "to": "Bar Felix",
+      "mode": "foot",
+      "m": 2138,
+      "s": 1718,
+      "geom": "cuouBldi|QjA{@YqBVEmIwm@n@Uf@iAKqAq@o@PApCuFnCi@kFwa@`Eo@a@kD"
+    },
+    "19.41058,-99.17666>19.41043,-99.16328": {
+      "from": "Casa Luciana Condesa",
+      "to": "Mercado Medellín",
+      "mode": "foot",
+      "m": 1499,
+      "s": 1206,
+      "geom": "ucnuBxli|QjHiQPMAUrBgFb@cB@oBq@qGeA}HyAcFuCyW"
+    },
+    "19.41043,-99.16328>19.35279,-99.16150": {
+      "from": "Mercado Medellín",
+      "to": "Mercado de Coyoacán",
+      "mode": "car",
+      "m": 7331,
+      "s": 779,
+      "geom": "g`nuB`yf|Qc@_EoEt@dAlJlu@gLvBYlA?~_AbO`SmPtAu@|l@iLvA}@f{AfUxK^|XvBzEDzOSrJ`@kAmK"
+    },
+    "19.35279,-99.16150>19.41952,-99.16794": {
+      "from": "Mercado de Coyoacán",
+      "to": "Casa 1900 Pan & Café",
+      "mode": "car",
+      "m": 8793,
+      "s": 892,
+      "geom": "s|buB`of|QuJgy@ka@~Hoj@~Jif@nJoMvBkLlCoA@mA[}@@iBjBmm@pLoC~Ayl@ng@mE`DoAZwRrCgo@fKuOnBoV}HaCmAcF{CoMkLyF|@Gc@"
+    },
+    "19.41952,-99.16794>19.41419,-99.16263": {
+      "from": "Casa 1900 Pan & Café",
+      "to": "Salón Palomilla",
+      "mode": "foot",
+      "m": 1004,
+      "s": 806,
+      "geom": "e{ouBtvg|QOcAOBa@sCn@Ud@aAbMqBLWZN~Es@Bg@\\HVg@TDnFkKUyB"
+    },
     "19.41058,-99.17666>19.42265,-99.07778": {
       "from": "Casa Luciana Condesa",
       "to": "Aeropuerto Internacional de la Ciudad de México (AICM)",
