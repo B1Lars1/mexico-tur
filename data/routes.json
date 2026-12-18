@@ -369,13 +369,29 @@
       "s": 817,
       "geom": "y{ruBl{`|QkBtXoBhV{B`TeC~PrFpJnArDzBfErGnQaKnuAKbAsBlHLpBtO|IdBdKFjBrIri@wInCuDdvATTVOHwCxGJ"
     },
-    "19.43514,-99.13285>19.42265,-99.07778": {
+    "19.43514,-99.13285>19.41961,-99.16723": {
       "from": "Círculo Mexicano",
+      "to": "Lunsj på Contramar",
+      "mode": "car",
+      "m": 5333,
+      "s": 609,
+      "geom": "y{ruBl{`|QmC`_@jx@vGa@|J]hAOlA@nD_AjSWxK`Hx`@bA`HhEzZnB~O^tEtB`IvAvLdABrLkBj@TfAUdGnF}Et@g@oD"
+    },
+    "19.41961,-99.16723>19.41997,-99.16027": {
+      "from": "Lunsj på Contramar",
+      "to": "La Once Mil",
+      "mode": "foot",
+      "m": 925,
+      "s": 746,
+      "geom": "e|ouBhrg|QOkAv@s@LqAKg@Ya@aA[kDaWg@aFf@_@B_@l@IBNHMvB[MN"
+    },
+    "19.41997,-99.16027>19.42265,-99.07778": {
+      "from": "La Once Mil",
       "to": "Aeropuerto Internacional de la Ciudad de México (AICM)",
       "mode": "car",
-      "m": 8414,
-      "s": 867,
-      "geom": "y{ruBl{`|Q[pEsr@mFb@eK^iTpAwYt@cB`CgCnQqOdBgBPuA~@qWbAiONqIZgDXi@z@k@jGg@xAa@jCoAx@}@d@mA|BgKzd@ikAzCwFtc@m~@`AwAr@m@pF}C`HsKc@O{B~DcCwA?cA_@a@}@GgAq@q@u@}E}Be@Gg@N[b@Al@"
+      "m": 11681,
+      "s": 874,
+      "geom": "u}ouBxff|QRSwG{e@rAuVp@oQtf@u`A?QrDuH|Q|AnF|@bHNdZhCr@j@DVITc@DYy@`Acd@_@{EoDcRkGom@OgEAeQOcDaSe`BNgGy@wGd@kGX{@PqBxAcSC}@c@m@{d@oTmg@_Xa@e@So@Ci@Jm@pEmItB{C`AmB`@GZWN_AEU_@a@}@GgAq@q@u@}E}Be@Gg@N[b@Al@"
     }
   }
 }

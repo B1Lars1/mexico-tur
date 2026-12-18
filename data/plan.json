@@ -1682,21 +1682,38 @@
       "note": "Sjømat (cocina de mar) ved bukta i Rinconada. Ifølge én kilde kun kontanter, og åpningstidene varierer, så sjekk før dere drar."
     },
     {
+      "id": "lunsj-contramar-0310",
+      "type": "restaurant",
+      "status": "planlagt",
+      "title": "Lunsj på Contramar",
+      "date": "2027-03-10",
+      "time": "13:30",
+      "end": "2027-03-10",
+      "endTime": "15:30",
+      "place": "Calle Durango 200, Roma Norte, Mexico by",
+      "lat": 19.41961,
+      "lng": -99.16723,
+      "ref": "",
+      "url": "https://contramar.com.mx/",
+      "cost": "",
+      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Ikke booket ennå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00; legg bagasjen igjen på hotellet hvis de kan oppbevare den."
+    },
+    {
       "id": "ide-la-once-mil",
       "type": "restaurant",
-      "status": "ide",
+      "status": "planlagt",
       "title": "La Once Mil",
-      "date": "",
-      "time": "",
-      "end": "",
-      "endTime": "",
+      "date": "2027-03-10",
+      "time": "16:30",
+      "end": "2027-03-10",
+      "endTime": "17:15",
       "place": "Calle Orizaba, Roma Norte, 06700 Ciudad de México",
       "lat": 19.41997,
       "lng": -99.16027,
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Gatekjøkken. Åpent: 11:00–23:30.\nEneste taqueria med Michelin-stjerne i verden"
+      "note": "Siste dag før flyet kl. 22:30. Lett tacomåltid etter Contramar, så dere rekker å hente bagasjen.\nGatekjøkken. Åpent: 11:00–23:30. Ingen bestilling.\nEneste taqueria med Michelin-stjerne i verden"
     },
     {
       "id": "ide-pepe-s-fish-tacos",
@@ -1749,6 +1766,24 @@
       "cost": "",
       "note": "Forespørsel sendt 18. des. Har han ikke svart, purr og avtal hentested, betaling (kontanter?) og avbestilling.",
       "about": "fisketur-levi-0305"
+    },
+    {
+      "id": "book-contramar-0310",
+      "type": "oppgave",
+      "status": "aktiv",
+      "title": "Book bord på Contramar onsdag 10. mars kl. 13:30",
+      "date": "2027-02-08",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nettside. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finnes det ikke bord, ring restaurantene eller prøv baren uten bestilling. Spør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.",
+      "about": "lunsj-contramar-0310"
     }
   ]
 }

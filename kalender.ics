@@ -975,6 +975,35 @@ DESCRIPTION:Tips fra Stine: Mye digg øl. Kilder avviker\; Allende 207 B op
 URL:https://b1lars1.github.io/mexico-tur/#ide-oaxaca-brewing-co
 END:VEVENT
 BEGIN:VEVENT
+UID:lunsj-contramar-0310@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Lunsj på Contramar
+DTSTART;TZID=America/Mexico_City:20270310T133000
+DTEND;TZID=America/Mexico_City:20270310T153000
+LOCATION:Calle Durango 200\, Roma Norte\, Mexico by
+GEO:19.41961;-99.16723
+DESCRIPTION:Sjømatlunsj\, en av de vanskeligste bordene i byen. Åpent ca.
+  12:00–20:00 (kildene er uenige\; sjekk når dere booker). Ikke booket e
+ nnå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12
+ :00\; legg bagasjen igjen på hotellet hvis de kan oppbevare den.\n\nhttps
+ ://b1lars1.github.io/mexico-tur/#lunsj-contramar-0310
+URL:https://b1lars1.github.io/mexico-tur/#lunsj-contramar-0310
+END:VEVENT
+BEGIN:VEVENT
+UID:ide-la-once-mil@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:La Once Mil
+DTSTART;TZID=America/Mexico_City:20270310T163000
+DTEND;TZID=America/Mexico_City:20270310T171500
+LOCATION:Calle Orizaba\, Roma Norte\, 06700 Ciudad de México
+GEO:19.41997;-99.16027
+DESCRIPTION:Siste dag før flyet kl. 22:30. Lett tacomåltid etter Contrama
+ r\, så dere rekker å hente bagasjen.\nGatekjøkken. Åpent: 11:00–23:3
+ 0. Ingen bestilling.\nEneste taqueria med Michelin-stjerne i verden\n\nhtt
+ ps://b1lars1.github.io/mexico-tur/#ide-la-once-mil
+URL:https://b1lars1.github.io/mexico-tur/#ide-la-once-mil
+END:VEVENT
+BEGIN:VEVENT
 UID:purr-levi-fisketur@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Purr på Captain Levi om fisketuren 5. mars
@@ -985,5 +1014,19 @@ DESCRIPTION:Forespørsel sendt 18. des. Har han ikke svart\, purr og avtal
  hentested\, betaling (kontanter?) og avbestilling.\n\nhttps://b1lars1.gith
  ub.io/mexico-tur/#purr-levi-fisketur
 URL:https://b1lars1.github.io/mexico-tur/#purr-levi-fisketur
+END:VEVENT
+BEGIN:VEVENT
+UID:book-contramar-0310@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Frist: Book bord på Contramar onsdag 10. mars kl. 13:30
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+TRANSP:TRANSPARENT
+DESCRIPTION:Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nett
+ side. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finn
+ es det ikke bord\, ring restaurantene eller prøv baren uten bestilling. S
+ pør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.\n
+ \nhttps://b1lars1.github.io/mexico-tur/#book-contramar-0310
+URL:https://b1lars1.github.io/mexico-tur/#book-contramar-0310
 END:VEVENT
 END:VCALENDAR
