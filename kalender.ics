@@ -1050,4 +1050,16 @@ DESCRIPTION:Bord for 2 kl. 13:00 på OpenTable eller via nettsiden. Bordene
  mexico-tur/#book-contramar-0226
 URL:https://b1lars1.github.io/mexico-tur/#book-contramar-0226
 END:VEVENT
+BEGIN:VEVENT
+UID:ide-selva-winebar@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Selva Winebar
+DTSTART;TZID=America/Mexico_City:20270226T224500
+DURATION:PT2H
+DESCRIPTION:Adresse: Córdoba 104\, Roma Norte. Naturvinbar og vinylbar\, o
+ gså med konserter og DJ. Reservasjon anbefalt\, og dørpolicy kan være s
+ treng. Ligger ved Cometa. Åpningstid er uklar i kildene\, sjekk før dere
+  drar.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-selva-winebar
+URL:https://b1lars1.github.io/mexico-tur/#ide-selva-winebar
+END:VEVENT
 END:VCALENDAR
