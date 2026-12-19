@@ -367,7 +367,7 @@
       // Reisetiden står i teksten øverst i kartet, ikke som egen etikett på linja (det ble dobbelt opp)
     }
 
-    function setDay(day) {
+    function setDay(day, strong) {
       let f = day ? ['==', ['get', 'day'], day] : ['==', ['get', 'day'], ''];
       if (st.fk) f = ['all', f, ['in', ['get', 'id'], ['literal', [...st.fk.legs]]]]; // én dag valgt: bare etappene i dagens by
       ['legs-car', 'legs-foot'].forEach((id) => {
@@ -375,6 +375,10 @@
         const mode = id === 'legs-car' ? 'car' : 'foot';
         map.setFilter(id, ['all', ['==', ['get', 'mode'], mode], f]);
       });
+      // v53: dag valgt og ingen kort trykket: stiene mellom stoppene tydelig (tykkere, sterkere farge)
+      const on = !!(strong && day);
+      if (map.getLayer('legs-car')) { map.setPaintProperty('legs-car', 'line-width', on ? 4.5 : 2.5); map.setPaintProperty('legs-car', 'line-opacity', on ? 0.9 : 0.4); map.setPaintProperty('legs-car', 'line-color', on ? PAL[st.dark ? 'dark' : 'light'].leg : PAL[st.dark ? 'dark' : 'light'].legDay); }
+      if (map.getLayer('legs-foot')) { map.setPaintProperty('legs-foot', 'line-width', on ? 5 : 2.5); map.setPaintProperty('legs-foot', 'line-opacity', on ? 0.95 : 0.45); map.setPaintProperty('legs-foot', 'line-color', on ? PAL[st.dark ? 'dark' : 'light'].leg : PAL[st.dark ? 'dark' : 'light'].legDay); map.setPaintProperty('legs-foot', 'line-dasharray', on ? [0.01, 1.6] : [0.1, 2]); }
     }
 
     // ---------- Visninger ----------
@@ -388,7 +392,7 @@
       const model = st.model;
       const it = view.id ? model.byId.get(view.id) : null;
       cancelAnimationFrame(st.anim);
-      setDay(view.day || null);
+      setDay(view.day || null, view.type === 'day');
       // Idélista handler om steder, ikke reisen: skjul flybuene der
       if (map.getLayer('arcs')) map.setLayoutProperty('arcs', 'visibility', st.filterDay || view.type === 'ideas' || view.type === 'point' ? 'none' : 'visible');
       const mexicoPts = () => model.items.filter((x) => x.hasPos && x.date && C.inMexico(x)).map(ll);
