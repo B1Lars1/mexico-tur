@@ -886,6 +886,8 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
   .tabbar button { font-size: .76rem; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) { padding-bottom: 64px; }
   html.rull-inne body:not([data-tab="plan"]):not([data-tab="ideer"]) #main { padding-bottom: 64px; }
+  /* v53: Plan på PC: listen har egen bunnmarg, så <main> skal ikke ha ekstra (ellers rulles kartet 64px opp ved bunnen) */
+  html.rull-inne body[data-tab="plan"] #main { padding-bottom: 0; }
   body:not([data-tab="plan"]):not([data-tab="ideer"]) .tabbar { width: 100%; max-width: none; padding-inline: max(0px, calc((100% - 720px) / 2)); }
   .card-body { padding: 12px 15px; }
 }
