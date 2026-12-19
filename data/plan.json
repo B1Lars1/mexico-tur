@@ -1819,6 +1819,23 @@
       "cost": "",
       "note": "Bord for 2 kl. 13:00 på OpenTable eller via nettsiden. Bordene åpner ofte ca. 30 dager i forveien (rundt 27. januar). Finnes det ikke bord, ring eller prøv en annen tid (lunsj 12:00–15:00 går fint). Går ikke fredag, bruk reserven onsdag 10. mars.",
       "about": "lunsj-contramar-0226"
+    },
+    {
+      "id": "ide-selva-winebar",
+      "type": "bar",
+      "status": "ide",
+      "title": "Selva Winebar",
+      "date": "",
+      "time": "",
+      "end": "",
+      "endTime": "",
+      "place": "",
+      "lat": null,
+      "lng": null,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Adresse: Córdoba 104, Roma Norte. Naturvinbar og vinylbar, også med konserter og DJ. Reservasjon anbefalt, og dørpolicy kan være streng. Ligger ved Cometa. Åpningstid er uklar i kildene, sjekk før dere drar."
     }
   ]
 }
