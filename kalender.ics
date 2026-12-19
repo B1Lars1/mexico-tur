@@ -437,17 +437,6 @@ DESCRIPTION:Bord for 2 (CoverManager)\, i Maris navn.\nBordet holdes i 15 m
 URL:https://b1lars1.github.io/mexico-tur/#middag-atarraya-0303
 END:VEVENT
 BEGIN:VEVENT
-UID:frist-avbestilling-circulo@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Siste dag for gratis avbestilling av Círculo Mexicano
-DTSTART;VALUE=DATE:20270306
-DTEND;VALUE=DATE:20270307
-TRANSP:TRANSPARENT
-DESCRIPTION:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-circul
- o
-URL:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-circulo
-END:VEVENT
-BEGIN:VEVENT
 UID:frist-pujol@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Siste frist for å avbestille eller endre Pujol
@@ -487,33 +476,33 @@ DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am1545\n\
 URL:https://b1lars1.github.io/mexico-tur/#fly-am1545
 END:VEVENT
 BEGIN:VEVENT
-UID:oppgave-sen-utsjekk-circulo@mexico-tur
+UID:oppgave-sen-utsjekk-0310@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Frist: Be om sen utsjekk eller bagasjeoppbevaring på Círculo Mexi
- cano
+SUMMARY:Frist: Be om sen utsjekk eller bagasjeoppbevaring på Casa Luciana
 DTSTART;TZID=America/Mexico_City:20270309T150000
 DURATION:PT15M
 DESCRIPTION:Utsjekk 10. mars kl. 12:00\, flyet hjem går 22:30. Spør senes
  t ved innsjekk.\n\nhttps://b1lars1.github.io/mexico-tur/#oppgave-sen-utsje
- kk-circulo
-URL:https://b1lars1.github.io/mexico-tur/#oppgave-sen-utsjekk-circulo
+ kk-0310
+URL:https://b1lars1.github.io/mexico-tur/#oppgave-sen-utsjekk-0310
 END:VEVENT
 BEGIN:VEVENT
-UID:hotell-circulo-mexicano@mexico-tur
+UID:hotell-casa-luciana-0309@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Círculo Mexicano (hotell)
+SUMMARY:Casa Luciana Condesa (hotell)
 DTSTART;VALUE=DATE:20270309
 DTEND;VALUE=DATE:20270310
 TRANSP:TRANSPARENT
-LOCATION:República de Guatemala 20\, Centro Histórico\, 06000 Ciudad de M
- éxico
-GEO:19.43514;-99.13285
+LOCATION:Campeche 416\, Hipódromo Condesa\, Cuauhtémoc\, 06170 Ciudad de 
+ México
+GEO:19.41058;-99.17666
 DESCRIPTION:Innsjekk 2027-03-09 kl. 15:00. Utsjekk 2027-03-10 kl. 12:00.\n\
- nRef. 5748132573\n\nBooking.com. Frokost inkludert. Gratis avbestilling ti
- l 6. mars 2027.\nUtsjekk 12:00\, men flyet hjem går 22:30 – spør om se
- n utsjekk eller bagasjeoppbevaring.\n\nhttps://b1lars1.github.io/mexico-tu
- r/#hotell-circulo-mexicano
-URL:https://b1lars1.github.io/mexico-tur/#hotell-circulo-mexicano
+ nRef. 5812777742\n\nBooking.com (ny booking\; Casa Luciana er avbestilt ut
+ en kostnad 19. des). Dobbeltrom Deluxe med badekar. Frokost inkludert. Ikk
+ e refunderbar.\nInnsjekk 15:00–24:00. Utsjekk fra 01:00 til 12:00\, men 
+ flyet hjem går 22:30: be om sen utsjekk eller bagasjeoppbevaring.\n\nhttp
+ s://b1lars1.github.io/mexico-tur/#hotell-casa-luciana-0309
+URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-luciana-0309
 END:VEVENT
 BEGIN:VEVENT
 UID:taco-bar-pujol@mexico-tur
@@ -990,9 +979,9 @@ GEO:19.41961;-99.16723
 DESCRIPTION:Sjømatlunsj\, en av de vanskeligste bordene i byen. Åpent ca.
   12:00–20:00 (kildene er uenige\; sjekk når dere booker). Reserve hvis 
  de ikke får bord 26. feb (se lunsj-contramar-0226). Ikke booket ennå: se
-  oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00\; le
- gg bagasjen igjen på hotellet hvis de kan oppbevare den.\n\nhttps://b1lar
- s1.github.io/mexico-tur/#lunsj-contramar-0310
+  oppgaven på huskelista.\nSjekket ut fra Casa Luciana kl. 12:00\; legg ba
+ gasjen igjen på hotellet hvis de kan oppbevare den.\n\nhttps://b1lars1.gi
+ thub.io/mexico-tur/#lunsj-contramar-0310
 URL:https://b1lars1.github.io/mexico-tur/#lunsj-contramar-0310
 END:VEVENT
 BEGIN:VEVENT
@@ -1032,8 +1021,8 @@ TRANSP:TRANSPARENT
 DESCRIPTION:Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nett
  side. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finn
  es det ikke bord\, ring restaurantene eller prøv baren uten bestilling. S
- pør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.\n
- \nhttps://b1lars1.github.io/mexico-tur/#book-contramar-0310
+ pør også Casa Luciana om de kan oppbevare bagasjen etter utsjekk.\n\nhtt
+ ps://b1lars1.github.io/mexico-tur/#book-contramar-0310
 URL:https://b1lars1.github.io/mexico-tur/#book-contramar-0310
 END:VEVENT
 BEGIN:VEVENT

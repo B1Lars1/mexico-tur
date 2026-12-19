@@ -102,20 +102,20 @@
         ]
       }
     },
-    "hotell-circulo-mexicano": {
-      "title": "Círculo Mexicano",
-      "lat": 19.43514,
-      "lng": -99.13285,
+    "hotell-casa-luciana-0309": {
+      "title": "Casa Luciana Condesa",
+      "lat": 19.41058,
+      "lng": -99.17666,
       "days": {
         "03-09": [
           26,
-          10,
-          11
+          9,
+          10
         ],
         "03-10": [
           26,
-          10,
-          14
+          9,
+          10
         ]
       }
     }

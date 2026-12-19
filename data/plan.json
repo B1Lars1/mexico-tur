@@ -541,24 +541,6 @@
       "note": "Bord for 2 (CoverManager), i Maris navn.\nBordet holdes i 15 minutter etter oppsatt tid. Si fra senest 8 timer før hvis dere ikke kommer. Bordet varer ca. 2 timer.\nPunktet på kartet er gaten (Calle Guerrero), ikke nøyaktig inngang."
     },
     {
-      "id": "frist-avbestilling-circulo",
-      "type": "oppgave",
-      "status": "aktiv",
-      "title": "Siste dag for gratis avbestilling av Círculo Mexicano",
-      "date": "2027-03-06",
-      "time": "",
-      "end": "",
-      "endTime": "",
-      "place": "",
-      "lat": null,
-      "lng": null,
-      "ref": "",
-      "url": "",
-      "cost": "",
-      "note": "",
-      "about": "hotell-circulo-mexicano"
-    },
-    {
       "id": "frist-pujol",
       "type": "oppgave",
       "status": "aktiv",
@@ -621,10 +603,10 @@
       "note": "Aeroméxico. Tidene ble endret 29. nov (var 12:43–14:14). Premium Economy, sete 6E og 6F."
     },
     {
-      "id": "oppgave-sen-utsjekk-circulo",
+      "id": "oppgave-sen-utsjekk-0310",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Be om sen utsjekk eller bagasjeoppbevaring på Círculo Mexicano",
+      "title": "Be om sen utsjekk eller bagasjeoppbevaring på Casa Luciana",
       "date": "2027-03-09",
       "time": "15:00",
       "end": "",
@@ -636,29 +618,29 @@
       "url": "",
       "cost": "",
       "note": "Utsjekk 10. mars kl. 12:00, flyet hjem går 22:30. Spør senest ved innsjekk.",
-      "about": "hotell-circulo-mexicano"
+      "about": "hotell-casa-luciana-0309"
     },
     {
-      "id": "hotell-circulo-mexicano",
+      "id": "hotell-casa-luciana-0309",
       "type": "hotell",
       "status": "booket",
-      "title": "Círculo Mexicano",
+      "title": "Casa Luciana Condesa",
       "date": "2027-03-09",
       "time": "15:00",
       "end": "2027-03-10",
       "endTime": "12:00",
-      "place": "República de Guatemala 20, Centro Histórico, 06000 Ciudad de México",
-      "lat": 19.43514,
-      "lng": -99.13285,
-      "ref": "5748132573",
-      "url": "https://www.circulomexicano.com",
+      "place": "Campeche 416, Hipódromo Condesa, Cuauhtémoc, 06170 Ciudad de México",
+      "lat": 19.41058,
+      "lng": -99.17666,
+      "ref": "5812777742",
+      "url": "https://www.lucianacondesa.com/en",
       "cost": {
-        "amount": 288.6,
-        "currency": "USD",
-        "paid": false,
-        "note": "Betales på hotellet"
+        "amount": 5732.89,
+        "currency": "MXN",
+        "paid": true,
+        "note": "Betalt via Booking.com"
       },
-      "note": "Booking.com. Frokost inkludert. Gratis avbestilling til 6. mars 2027.\nUtsjekk 12:00, men flyet hjem går 22:30 – spør om sen utsjekk eller bagasjeoppbevaring."
+      "note": "Booking.com (ny booking; Casa Luciana er avbestilt uten kostnad 19. des). Dobbeltrom Deluxe med badekar. Frokost inkludert. Ikke refunderbar.\nInnsjekk 15:00–24:00. Utsjekk fra 01:00 til 12:00, men flyet hjem går 22:30: be om sen utsjekk eller bagasjeoppbevaring."
     },
     {
       "id": "taco-bar-pujol",
@@ -1713,7 +1695,7 @@
       "ref": "",
       "url": "https://contramar.com.mx/",
       "cost": "",
-      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Reserve hvis de ikke får bord 26. feb (se lunsj-contramar-0226). Ikke booket ennå: se oppgaven på huskelista.\nSjekket ut fra Círculo Mexicano kl. 12:00; legg bagasjen igjen på hotellet hvis de kan oppbevare den."
+      "note": "Sjømatlunsj, en av de vanskeligste bordene i byen. Åpent ca. 12:00–20:00 (kildene er uenige; sjekk når dere booker). Reserve hvis de ikke får bord 26. feb (se lunsj-contramar-0226). Ikke booket ennå: se oppgaven på huskelista.\nSjekket ut fra Casa Luciana kl. 12:00; legg bagasjen igjen på hotellet hvis de kan oppbevare den."
     },
     {
       "id": "ide-la-once-mil",
@@ -1799,7 +1781,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nettside. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finnes det ikke bord, ring restaurantene eller prøv baren uten bestilling. Spør også Círculo Mexicano om de kan oppbevare bagasjen etter utsjekk.",
+      "note": "Bord for 2 kl. 13:30 på OpenTable eller via restaurantens nettside. Bordene åpner ofte ca. 30 dager i forveien (rundt 8. februar). Finnes det ikke bord, ring restaurantene eller prøv baren uten bestilling. Spør også Casa Luciana om de kan oppbevare bagasjen etter utsjekk.",
       "about": "lunsj-contramar-0310"
     },
     {

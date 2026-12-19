@@ -353,29 +353,21 @@
       "s": 851,
       "geom": "iku_B~`joQ}I_Sx@s@s@mBPQGMcpAbfAqEtCaGdCkD`AgBvA{ClHa@tBGzA?t@tCx^w@d@a@`Bg@v@uJfC`DzRuQh^iYpgAeKaCqB~GeHaB"
     },
-    "19.42265,-99.07778>19.43514,-99.13285": {
-      "from": "Aeropuerto Internacional de la Ciudad de México (AICM)",
-      "to": "Círculo Mexicano",
-      "mode": "car",
-      "m": 8110,
-      "s": 940,
-      "geom": "kgpuBhav{QJ`@^VxHpAv@ZOb@@^L`@ZTp@Dj@]bCrAuCjEyFdDuA~AgW~h@kQv]mGrPe\\ly@gBnIm@dBkAjA_DtAwGh@u@RcA`A]tAOdF`OnA`@TqBzVaGjgA}Epq@hV`BXwEkFSZqE"
-    },
-    "19.43514,-99.13285>19.43229,-99.19466": {
-      "from": "Círculo Mexicano",
+    "19.41058,-99.17666>19.43229,-99.19466": {
+      "from": "Casa Luciana Condesa",
       "to": "Pujol – Taco Bar",
       "mode": "car",
-      "m": 7357,
-      "s": 817,
-      "geom": "y{ruBl{`|QkBtXoBhV{B`TeC~PrFpJnArDzBfErGnQaKnuAKbAsBlHLpBtO|IdBdKFjBrIri@wInCuDdvATTVOHwCxGJ"
+      "m": 5139,
+      "s": 525,
+      "geom": "ucnuBxli|QXu@SIwEdLqc@qSwA}@aLpIg@Lg@s@gBaMoOlJgJ`EaYtIoL`CtAbJwInCuD|uALZN@NOHwCxGJ"
     },
-    "19.43514,-99.13285>19.41961,-99.16723": {
-      "from": "Círculo Mexicano",
+    "19.41058,-99.17666>19.41961,-99.16723": {
+      "from": "Casa Luciana Condesa",
       "to": "Lunsj på Contramar",
-      "mode": "car",
-      "m": 5333,
-      "s": 609,
-      "geom": "y{ruBl{`|QmC`_@jx@vGa@|J]hAOlA@nD_AjSWxK`Hx`@bA`HhEzZnB~O^tEtB`IvAvLdABrLkBj@TfAUdGnF}Et@g@oD"
+      "mode": "foot",
+      "m": 1699,
+      "s": 1361,
+      "geom": "ucnuBxli|QOZSKg@nAie@oTcFn@uGcf@NCOgA"
     },
     "19.41961,-99.16723>19.41997,-99.16027": {
       "from": "Lunsj på Contramar",
