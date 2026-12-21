@@ -265,21 +265,13 @@
       "s": 1543,
       "geom": "aacgBnximQqAfKxDh@mAvJDHc@|D~UvC{C|Ye@`AmFdD`JP"
     },
-    "17.05693,-96.73283>17.05758,-96.73395": {
-      "from": "Memelas Doña Vale",
-      "to": "Centro de Abasto",
-      "mode": "foot",
-      "m": 503,
-      "s": 403,
-      "geom": "slbgBp_lmQzHNOtBgHfEq@x@i@X"
-    },
-    "17.05758,-96.73395>17.05468,-96.72807": {
-      "from": "Centro de Abasto",
+    "17.05693,-96.73283>17.05468,-96.72807": {
+      "from": "Memelas Doña Vale på Centro de Abasto",
       "to": "Tacos/Empanadas Del Carmen",
       "mode": "foot",
-      "m": 795,
-      "s": 638,
-      "geom": "kobgBrllmQh@Yp@y@fHgErAgWd@}DRB"
+      "m": 643,
+      "s": 516,
+      "geom": "slbgBp_lmQzHNbAqSd@}DRB"
     },
     "17.05468,-96.72807>17.06531,-96.72679": {
       "from": "Tacos/Empanadas Del Carmen",

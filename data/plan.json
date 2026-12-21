@@ -1340,23 +1340,6 @@
       "note": "Tips fra Stine: Gå gjennom bydelen – verdens fineste farger og typisk Mexico-vibes!\nBydelen ligger ca. 1 km øst for hotellet. Gå gjennom den på vei tilbake."
     },
     {
-      "id": "ide-centro-de-abasto",
-      "type": "marked",
-      "status": "planlagt",
-      "title": "Centro de Abasto",
-      "date": "2027-03-01",
-      "time": "10:50",
-      "end": "2027-03-01",
-      "endTime": "11:30",
-      "place": "Central de Abasto, Oaxaca",
-      "lat": 17.05758,
-      "lng": -96.73395,
-      "ref": "",
-      "url": "",
-      "cost": "",
-      "note": "Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort matmarked, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som idé.\nÅpent hver dag kl. 07–20 (Google). Gå tidlig."
-    },
-    {
       "id": "ide-pasillo-de-humo",
       "type": "marked",
       "status": "ide",
@@ -1394,18 +1377,18 @@
       "id": "ide-memelas-dona-vale",
       "type": "restaurant",
       "status": "planlagt",
-      "title": "Memelas Doña Vale",
+      "title": "Memelas Doña Vale på Centro de Abasto",
       "date": "2027-03-01",
       "time": "10:00",
       "end": "2027-03-01",
-      "endTime": "10:50",
+      "endTime": "11:30",
       "place": "Central de Abasto (Prolongación de Victoria), Oaxaca",
       "lat": 17.05693,
       "lng": -96.73283,
       "ref": "",
       "url": "https://theinfatuation.com/oaxaca/reviews/memelas-dona-vale",
       "cost": "",
-      "note": "Tips fra Stine: Det var dette vi skulle til Centro de Abasto for å spise, men det var stengt den dagen. Sjekk åpningstidene. Åpent man–lør ca. 7–12, stengt søndag.\nÅpent mandag–lørdag kl. 07–12, stengt søndag (Google). Gå før kl. 12."
+      "note": "Tips fra Stine: Det var dette vi skulle til Centro de Abasto for å spise, men det var stengt den dagen. Sjekk åpningstidene.\nMemelas Doña Vale åpent man–lør ca. 07–12, stengt søndag (Google). Gå før kl. 12.\nCentro de Abasto er det store matmarkedet (åpent hver dag 07–20, gå tidlig). Spis memelas først, og gå så en runde på markedet. Monte Albán ligger igjen som idé."
     },
     {
       "id": "ide-hotel-los-amantes",

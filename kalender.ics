@@ -785,33 +785,20 @@ DESCRIPTION:Tips fra Stine: Gå gjennom bydelen – verdens fineste farger
 URL:https://b1lars1.github.io/mexico-tur/#ide-jalatlaco
 END:VEVENT
 BEGIN:VEVENT
-UID:ide-centro-de-abasto@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Centro de Abasto
-DTSTART;TZID=America/Mexico_City:20270301T105000
-DTEND;TZID=America/Mexico_City:20270301T113000
-LOCATION:Central de Abasto\, Oaxaca
-GEO:17.05758;-96.73395
-DESCRIPTION:Tips fra Stine: Matmarked!! Det var stengt den dagen vi skulle 
- dit :( for å besøke Memelas Doña Vale. Sjekk åpningstidene.\nStort mat
- marked\, gå tidlig. Sjekk åpningstidene. Monte Albán ligger igjen som i
- dé.\nÅpent hver dag kl. 07–20 (Google). Gå tidlig.\n\nhttps://b1lars1
- .github.io/mexico-tur/#ide-centro-de-abasto
-URL:https://b1lars1.github.io/mexico-tur/#ide-centro-de-abasto
-END:VEVENT
-BEGIN:VEVENT
 UID:ide-memelas-dona-vale@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:Memelas Doña Vale
+SUMMARY:Memelas Doña Vale på Centro de Abasto
 DTSTART;TZID=America/Mexico_City:20270301T100000
-DTEND;TZID=America/Mexico_City:20270301T105000
+DTEND;TZID=America/Mexico_City:20270301T113000
 LOCATION:Central de Abasto (Prolongación de Victoria)\, Oaxaca
 GEO:17.05693;-96.73283
 DESCRIPTION:Tips fra Stine: Det var dette vi skulle til Centro de Abasto fo
- r å spise\, men det var stengt den dagen. Sjekk åpningstidene. Åpent ma
- n–lør ca. 7–12\, stengt søndag.\nÅpent mandag–lørdag kl. 07–12
- \, stengt søndag (Google). Gå før kl. 12.\n\nhttps://b1lars1.github.io/
- mexico-tur/#ide-memelas-dona-vale
+ r å spise\, men det var stengt den dagen. Sjekk åpningstidene.\nMemelas 
+ Doña Vale åpent man–lør ca. 07–12\, stengt søndag (Google). Gå f
+ ør kl. 12.\nCentro de Abasto er det store matmarkedet (åpent hver dag 07
+ –20\, gå tidlig). Spis memelas først\, og gå så en runde på markede
+ t. Monte Albán ligger igjen som idé.\n\nhttps://b1lars1.github.io/mexico
+ -tur/#ide-memelas-dona-vale
 URL:https://b1lars1.github.io/mexico-tur/#ide-memelas-dona-vale
 END:VEVENT
 BEGIN:VEVENT
