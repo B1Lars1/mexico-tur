@@ -28,6 +28,33 @@
         ]
       }
     },
+    "hotell-casa-levonka": {
+      "title": "Casa Levonka",
+      "lat": 17.06342,
+      "lng": -96.72516,
+      "days": {
+        "02-27": [
+          29,
+          12,
+          0
+        ],
+        "02-28": [
+          29,
+          12,
+          1
+        ],
+        "03-01": [
+          29,
+          13,
+          4
+        ],
+        "03-02": [
+          30,
+          13,
+          4
+        ]
+      }
+    },
     "hotell-casa-joseph": {
       "title": "Casa Joseph Zicatela",
       "lat": 15.84307,
