@@ -289,13 +289,21 @@
       "s": 1035,
       "geom": "y~agBtekmQoEs@qy@wJ]dD"
     },
-    "17.06531,-96.72679>17.06342,-96.72516": {
+    "17.06531,-96.72679>17.06586,-96.72278": {
       "from": "Kiyo Café",
+      "to": "Spasertur: Santo Domingo og Zócalo",
+      "mode": "foot",
+      "m": 496,
+      "s": 399,
+      "geom": "y`dgBn}jmQdBwPyC]^{D"
+    },
+    "17.06586,-96.72278>17.06342,-96.72516": {
+      "from": "Spasertur: Santo Domingo og Zócalo",
       "to": "Pitstop på hotellet",
       "mode": "foot",
-      "m": 359,
-      "s": 291,
-      "geom": "y`dgBn}jmQ\\eDxDb@f@aEhBT"
+      "m": 469,
+      "s": 375,
+      "geom": "madgB|djmQ_@zD|IhAi@fEhBT"
     },
     "17.06342,-96.72516>17.06660,-96.72675": {
       "from": "Pitstop på hotellet",

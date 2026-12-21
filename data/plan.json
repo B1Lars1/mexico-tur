@@ -406,14 +406,31 @@
       "note": "Bord for 2 kl. 19:30 booket via restaurantens nettside (bekreftet 18. des). De holder bordet i 15 minutter. Avbestill minst 3 timer før hvis planene endres. Beregnet varighet ca. 2 timer.\nMichelin-stjerne, hagegård og egen mezcal. Adressen er bekreftet på Google. Kartpunktet er omtrentlig (samme kvartal som nr. 401); innsiden ligger bak porten i gården."
     },
     {
+      "id": "spasertur-santo-domingo-0301",
+      "type": "aktivitet",
+      "status": "planlagt",
+      "title": "Spasertur: Santo Domingo og Zócalo",
+      "date": "2027-03-01",
+      "time": "13:15",
+      "end": "2027-03-01",
+      "endTime": "15:15",
+      "place": "Templo de Santo Domingo de Guzmán, Centro, Oaxaca de Juárez",
+      "lat": 17.06586,
+      "lng": -96.72278,
+      "ref": "",
+      "url": "",
+      "cost": "",
+      "note": "Rolig tur uten fast program: kirken Santo Domingo (ca. 400 m fra hotellet), gågata Macedonio Alcalá, Zócalo og katedralen. Museer kan være stengt mandag, så sjekk åpningstidene hvis dere vil inn et sted.\nKoordinatene er omtrentlige."
+    },
+    {
       "id": "pitstop-hotell-0301",
       "type": "annet",
       "status": "planlagt",
       "title": "Pitstop på hotellet",
       "date": "2027-03-01",
-      "time": "13:15",
+      "time": "15:30",
       "end": "2027-03-01",
-      "endTime": "16:30",
+      "endTime": "17:30",
       "place": "Calle de Manuel García Vigil 208, Centro, 68000 Oaxaca de Juárez",
       "lat": 17.06342,
       "lng": -96.72516,
@@ -1320,7 +1337,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Tips fra Stine: Gå gjennom bydelen – verdens fineste farger og typisk Mexico-vibes!\nGå gjennom bydelen på vei tilbake til hotellet, som ligger midt i den."
+      "note": "Tips fra Stine: Gå gjennom bydelen – verdens fineste farger og typisk Mexico-vibes!\nBydelen ligger ca. 1 km øst for hotellet. Gå gjennom den på vei tilbake."
     },
     {
       "id": "ide-centro-de-abasto",

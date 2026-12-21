@@ -350,11 +350,26 @@ DESCRIPTION:Bord for 2 kl. 19:30 booket via restaurantens nettside (bekreft
 URL:https://b1lars1.github.io/mexico-tur/#middag-danzantes-0228
 END:VEVENT
 BEGIN:VEVENT
+UID:spasertur-santo-domingo-0301@mexico-tur
+DTSTAMP:20261215T000000Z
+SUMMARY:Spasertur: Santo Domingo og Zócalo
+DTSTART;TZID=America/Mexico_City:20270301T131500
+DTEND;TZID=America/Mexico_City:20270301T151500
+LOCATION:Templo de Santo Domingo de Guzmán\, Centro\, Oaxaca de Juárez
+GEO:17.06586;-96.72278
+DESCRIPTION:Rolig tur uten fast program: kirken Santo Domingo (ca. 400 m fr
+ a hotellet)\, gågata Macedonio Alcalá\, Zócalo og katedralen. Museer ka
+ n være stengt mandag\, så sjekk åpningstidene hvis dere vil inn et sted
+ .\nKoordinatene er omtrentlige.\n\nhttps://b1lars1.github.io/mexico-tur/#s
+ pasertur-santo-domingo-0301
+URL:https://b1lars1.github.io/mexico-tur/#spasertur-santo-domingo-0301
+END:VEVENT
+BEGIN:VEVENT
 UID:pitstop-hotell-0301@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
-DTSTART;TZID=America/Mexico_City:20270301T131500
-DTEND;TZID=America/Mexico_City:20270301T163000
+DTSTART;TZID=America/Mexico_City:20270301T153000
+DTEND;TZID=America/Mexico_City:20270301T173000
 LOCATION:Calle de Manuel García Vigil 208\, Centro\, 68000 Oaxaca de Juár
  ez
 GEO:17.06342;-96.72516
@@ -764,9 +779,9 @@ DTEND;TZID=America/Mexico_City:20270227T181000
 LOCATION:Barrio de Jalatlaco\, Oaxaca
 GEO:17.06747;-96.71608
 DESCRIPTION:Tips fra Stine: Gå gjennom bydelen – verdens fineste farger 
- og typisk Mexico-vibes!\nGå gjennom bydelen på vei tilbake til hotellet\
- , som ligger midt i den.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-jala
- tlaco
+ og typisk Mexico-vibes!\nBydelen ligger ca. 1 km øst for hotellet. Gå gj
+ ennom den på vei tilbake.\n\nhttps://b1lars1.github.io/mexico-tur/#ide-ja
+ latlaco
 URL:https://b1lars1.github.io/mexico-tur/#ide-jalatlaco
 END:VEVENT
 BEGIN:VEVENT
