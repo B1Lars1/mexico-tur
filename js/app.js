@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 54; // samme som ?v= i index.html
+  const ASSET_V = 55; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -143,6 +143,7 @@
     q: '', types: new Set(TYPE_KEYS),
     tab: 'plan', map: null, focusEl: null, nearPos: null,
     day: null, // valgt dag i dagvelgeren: tidslinjen viser bare den (nullstilles ved omlasting)
+    autoDay: null, // kalenderdagen appen sist valgte dag automatisk (v55), så det skjer én gang per dag
     open: new Set(), // kort som er åpnet
     plan: null, airports: {}, planText: '', // råplanen slik den ble lest (til lagring og sammenligning)
   };
@@ -715,6 +716,34 @@
       if (back) scrollToEl(back, false);
     }
     requestAnimationFrame(pickFocus);
+  }
+
+  // v55: under turen er dagens dag valgt automatisk: ved oppstart, og når appen kommer tilbake til forgrunnen
+  // en ny kalenderdag (hjemskjerm-appen står ofte åpen over natta). Bare én gang per dag, så «Hele turen»
+  // eller trykk på dagen igjen blir stående. Er man i en annen fane, settes dagen stille uten rulling.
+  function autoPickDay(startup) {
+    const td = today();
+    if (state.autoDay === td) return;
+    const prev = state.autoDay;
+    state.autoDay = td;
+    const m = state.model;
+    const quiet = state.tab !== 'plan' || document.body.classList.contains('map-full');
+    if (!m || !m.days.includes(td)) {
+      // Turen er over (eller ikke begynt): fjern bare et valg appen selv satte
+      if (!startup && prev && state.day === prev) {
+        if (quiet) { state.day = null; syncMapDay(); renderDayNav(); renderTimeline(); scrollPos.plan = 0; }
+        else setDay(null);
+      }
+      return;
+    }
+    if (state.day === td) return;
+    if (quiet) {
+      state.day = td; state.leftTop = false; state.focusEl = null;
+      syncMapDay(); renderDayNav(); renderTimeline();
+      scrollPos.plan = 0;
+      return;
+    }
+    setDay(td);
   }
 
   // ---------- Kart som følger rullingen ----------
@@ -2935,7 +2964,9 @@
       else setTab(h || 'plan', { noHash: true });
     });
     setInterval(() => { renderBigClocks(); renderNow(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNow(); refreshFromGitHub(false); resumePoll(); checkInbox(); } });
+    const onFront = () => { renderNow(); renderDayNav(); autoPickDay(false); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { onFront(); refreshFromGitHub(false); resumePoll(); checkInbox(); } });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) onFront(); });
   }
   function updateBadges() {
     const n = state.model.items.filter((it) => it.type === 'oppgave' && ['is-overdue', 'is-urgent'].includes(deadlineClass(it))).length;
@@ -2980,6 +3011,10 @@
     state.model = C.build(plan, airports);
     state.routes = (routes && routes.routes) || {};
     state.klima = (klima && klima.places) || {};
+    // v55: under turen er dagens dag valgt fra start (tidslinjen og kartet viser bare i dag)
+    const td = today();
+    state.autoDay = td;
+    if (state.model.days.includes(td)) state.day = td;
     renderHero();
     renderDayNav();
     renderTimeline();
@@ -2988,17 +3023,10 @@
     if (TABS.includes(hash)) setTab(hash, { noHash: true });
     else {
       setTab('plan', { noHash: true });
-      // Under turen: åpne på i dag. Lenke til en oppføring (#id): gå dit.
-      const td = today();
+      // Lenke til en oppføring (#id): gå dit (ligger den på en annen dag, vises hele turen). Ellers: dagens dag.
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       if (hash && state.model.byId.has(decodeURIComponent(hash))) requestAnimationFrame(() => gotoItem(decodeURIComponent(hash), true));
-      else if (state.model.days.includes(td)) requestAnimationFrame(() => {
-        // Neste avtale i dag hvis det er en, ellers toppen av dagen
-        const nx = nextItems().find((x) => C.wall(x.at, x.it.tz).date === td);
-        const card = nx && document.querySelector(`#timeline .card[data-id="${CSS.escape(nx.it.id)}"]`);
-        const sec = card || document.getElementById(`dag-${td}`);
-        if (sec) scrollToEl(sec, false);
-      });
+      else if (state.day) requestAnimationFrame(() => setDay(td));
     }
     // Kartet lastes etter at tidslinjen er tegnet
     const loadMap = () => initMap().then(() => setTimeout(pickFocus, 50));

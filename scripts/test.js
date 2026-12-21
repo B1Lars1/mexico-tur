@@ -787,6 +787,10 @@ const tests = {
       await page.goto(`http://127.0.0.1:${srv.address().port}/?n%C3%A5=2027-02-25T12:00-06:00`);
       await page.waitForSelector('#day-nav [data-jump="2027-02-25"]');
       const days = () => page.locator('#timeline section.day').count();
+      // v55: under turen er dagens dag valgt fra start. «Hele turen» viser alt.
+      assert.strictEqual(await days(), 1);
+      assert.strictEqual(await page.getAttribute('#day-nav [data-jump="2027-02-25"]', 'aria-pressed'), 'true');
+      await page.click('#day-nav [data-jump="top"]');
       const all = await days();
       assert.ok(all > 1);
       // Trykk på en dag: bare den dagen, valgt i dagvelgeren, og linja om filteret
@@ -824,11 +828,12 @@ const tests = {
       await page.click('#day-nav [data-jump="2027-02-26"]');
       await page.click('#day-nav [data-jump="top"]');
       assert.strictEqual(await days(), all);
-      // Omlasting: ikke lagret
+      // Omlasting: valget lagres ikke, men dagens dag velges igjen
       await page.click('#day-nav [data-jump="2027-02-26"]');
       await page.reload();
       await page.waitForSelector('#day-nav [data-jump="2027-02-26"]');
-      assert.strictEqual(await days(), all);
+      assert.strictEqual(await days(), 1);
+      assert.strictEqual(await page.getAttribute('#timeline section.day', 'data-day'), '2027-02-25');
       assert.deepStrictEqual(errs, []);
       await ctx.close();
       // Kartet følger dagen: MapLibre og reservekartet (uten WebGL)
@@ -839,7 +844,7 @@ const tests = {
         const pg = await c2.newPage();
         const e2 = [];
         pg.on('pageerror', (e) => e2.push(e.message));
-        await pg.goto(`http://127.0.0.1:${srv.address().port}/?n%C3%A5=2027-02-25T12:00-06:00`);
+        await pg.goto(`http://127.0.0.1:${srv.address().port}/?n%C3%A5=2027-02-10T12:00-06:00`); // før turen: ingen dag valgt
         const sel = lite ? '#map.map-lite .leaflet-marker-icon .mk' : '#map .mk-wrap:not(.is-off) .mk';
         await pg.waitForSelector(sel, { state: 'attached', timeout: 15000 });
         const shown = () => pg.locator(sel).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
@@ -878,6 +883,63 @@ const tests = {
         assert.deepStrictEqual(e2, []);
         await c2.close();
       }
+    } finally {
+      await browser.close();
+      srv.close();
+    }
+  },
+  'dagens dag velges automatisk under turen (nettleser, hoppes over uten Playwright)': async () => {
+    let pw;
+    try { pw = require('playwright'); } catch (e) { console.log('     (hoppet over: Playwright mangler)'); return; }
+    const http = require('http');
+    const root = path.join(__dirname, '..');
+    const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    const srv = http.createServer((req, res) => {
+      const f = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+      if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+      fs.createReadStream(f).pipe(res);
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const browser = await pw.chromium.launch();
+    const base = `http://127.0.0.1:${srv.address().port}/`;
+    try {
+      const ctx = await browser.newContext({ ...pw.devices['iPhone 13'], serviceWorkers: 'block' });
+      await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+      const page = await ctx.newPage();
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(e.message));
+      const picked = () => page.locator('#day-nav [aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.jump));
+      const open = async (q) => { await page.goto(base + q); await page.waitForSelector('#day-nav [data-jump="2027-02-26"]', { state: 'attached' }); await page.waitForTimeout(150); };
+      for (const [q, want] of [['?n%C3%A5=2027-02-25T09:00-06:00', ['2027-02-25']], ['?n%C3%A5=2027-02-26T09:00-06:00', ['2027-02-26']], ['?n%C3%A5=2027-02-10', []], ['?n%C3%A5=2027-03-20', []]]) {
+        await open(q);
+        assert.deepStrictEqual(await picked(), want, q);
+        assert.strictEqual(await page.locator('#timeline .day-filter').count(), want.length, q);
+        assert.ok((await page.textContent('#now')).trim().length > 0, `oversikten er ikke tom ${q}`);
+      }
+      // Annen fane i lenken: den blir stående, men Plan har dagen valgt når man går dit
+      await open('?n%C3%A5=2027-02-26T09:00-06:00#huskeliste');
+      assert.strictEqual(await page.evaluate(() => document.body.dataset.tab), 'huskeliste');
+      await page.click('[data-tab="plan"]');
+      assert.deepStrictEqual(await picked(), ['2027-02-26']);
+      // Dagskifte mens appen står åpen: én gang per kalenderdag
+      await open('?n%C3%A5=2027-02-25T23:50-06:00');
+      assert.deepStrictEqual(await picked(), ['2027-02-25']);
+      await page.click('#day-nav [data-jump="top"]'); // brukeren fjerner valget
+      const front = async (min) => {
+        await page.evaluate((ms) => { const n = Date.now; Date.now = () => n() + ms; }, min * 60000);
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await page.waitForTimeout(100);
+      };
+      await front(5); // samme dag: blir stående uten valg
+      assert.deepStrictEqual(await picked(), []);
+      await front(20); // over midnatt: 26. velges
+      assert.deepStrictEqual(await picked(), ['2027-02-26']);
+      await page.click('#day-nav [data-jump="2027-02-26"]'); // fjernet igjen
+      await front(60);
+      assert.deepStrictEqual(await picked(), [], 'ikke satt tilbake samme dag');
+      assert.deepStrictEqual(errs, []);
+      await ctx.close();
     } finally {
       await browser.close();
       srv.close();
