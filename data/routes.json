@@ -145,21 +145,21 @@
       "s": 907,
       "geom": "ucnuBxli|QjHiQNI?YfBoEpEc@v@UfCWp@@~Ag@vLmBLw@AsES}Cf@{At@e@tQyC}AeIY_DeAYo@qBa@m@kCqKwH__@WyB?ot@rCwwAb@eOGgDa@sDeD{PkGom@OgEAeQOcDaSe`BNgGy@wGd@kGX{@PqBxAcSC}@c@m@{d@oTmg@_Xa@e@So@Ci@Jm@pEmItB{C`AmB`@GZWN_AEU_@a@}@GgAq@q@u@}E}Be@Gg@N[b@Al@"
     },
-    "17.00082,-96.72190>17.06771,-96.71592": {
+    "17.00082,-96.72190>17.06342,-96.72516": {
       "from": "Aeropuerto Internacional de Oaxaca",
-      "to": "City Centro by Marriott Oaxaca",
+      "to": "Casa Levonka",
       "mode": "car",
-      "m": 9382,
-      "s": 771,
-      "geom": "knwfBp}imQv@MfAm@\\s@LkASOoE_A_@i@TqGa@aGa@wQQ_Am@yAmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
+      "m": 9330,
+      "s": 766,
+      "geom": "knwfBp}imQv@MfAm@\\s@LkASOoE_A_@i@TqGa@aGa@wQQ_Am@yAmCoCwv@eAeHYkXgDuu@}KeCM{AB{Cd@kD`B_i@r\\qb@xXaDfCec@xXwUtB{AwJ_c@aFoh@oHmDj^dHz@"
     },
-    "17.06771,-96.71592>17.05955,-96.72344": {
-      "from": "City Centro by Marriott Oaxaca",
+    "17.06342,-96.72516>17.05955,-96.72344": {
+      "from": "Casa Levonka",
       "to": "Memelas San Agustín",
       "mode": "foot",
-      "m": 1562,
-      "s": 1263,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xE`QjBt\\hEMdA"
+      "m": 604,
+      "s": 486,
+      "geom": "oucgB`tjmQjMvAj@_@LB@OTODa@RETL^g@JDl@_@~@yH"
     },
     "17.05955,-96.72344>17.06070,-96.72314": {
       "from": "Memelas San Agustín",
@@ -177,21 +177,21 @@
       "s": 1154,
       "geom": "_dcgBtfjmQJ}@a]gE{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIMA"
     },
-    "17.06747,-96.71608>17.06771,-96.71592": {
+    "17.06747,-96.71608>17.06342,-96.72516": {
       "from": "Barrio de Jalatlaco",
       "to": "Pitstop på hotellet",
       "mode": "foot",
-      "m": 28,
-      "s": 22,
-      "geom": "sndgB`zhmQs@C"
+      "m": 1430,
+      "s": 1147,
+      "geom": "sndgB`zhmQL@QhIb@fCW~DTD]fDp@HNb@_@xEzJbAKhBX|@e@`F|IhAi@fEhBT"
     },
-    "17.06771,-96.71592>17.06530,-96.72238": {
+    "17.06342,-96.72516>17.06530,-96.72238": {
       "from": "Pitstop på hotellet",
       "to": "Middag på Casa Oaxaca El Restaurante",
       "mode": "foot",
-      "m": 940,
-      "s": 755,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAEvB"
+      "m": 518,
+      "s": 414,
+      "geom": "oucgB`tjmQiBUh@gE}IiAd@aFSo@"
     },
     "17.06530,-96.72238>17.06594,-96.72539": {
       "from": "Middag på Casa Oaxaca El Restaurante",
@@ -201,13 +201,13 @@
       "s": 272,
       "geom": "{adgBfbjmQRn@e@`F[C}@~H"
     },
-    "17.06771,-96.71592>17.06337,-96.72634": {
-      "from": "City Centro by Marriott Oaxaca",
+    "17.06342,-96.72516>17.06337,-96.72634": {
+      "from": "Casa Levonka",
       "to": "Boulenc",
       "mode": "foot",
-      "m": 1594,
-      "s": 1281,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`F|IhAqAhK~C^"
+      "m": 169,
+      "s": 137,
+      "geom": "oucgB`tjmQrANi@`E[E"
     },
     "17.06337,-96.72634>17.05773,-96.72795": {
       "from": "Boulenc",
@@ -225,21 +225,21 @@
       "s": 878,
       "geom": "yqbgBtdkmQQhBvPnBU|EbGkArCw@pE]d@O\\Jn@G|BkBp@Ax@^`@h@~AxHLnA|A|@r@HbR}A~EqArL_EhDy@|XqCfDOrCFfUtApx@jFAWhDcBtM}E^_@~@oHWqCBgAlFgc@jCkFtCmO^_@TC|B\\\\c@\\iCRe@f@WpAIjAs@dAmBp@qHvEf@zDRfw@`A|A^~Az@`@d@z@fC\\lLJnJfj@nKp@^r@fApE`CbHhFdDNvbArO]`BL@Kn@_@~@aAO"
     },
-    "16.98042,-96.72672>17.06771,-96.71592": {
+    "16.98042,-96.72672>17.06342,-96.72516": {
       "from": "Lunsj på Alfonsina",
       "to": "Pitstop på hotellet",
       "mode": "car",
-      "m": 11574,
-      "s": 927,
-      "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KoAIqC?oALuCx@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJyh@iGuw@aLRiDc@gCPiIaAE"
+      "m": 11522,
+      "s": 922,
+      "geom": "gnsfBf{jmQ`AN^_AJo@MA\\aBwbAsOeDOcHiFqEaCeAyAsj@wKWyDYgOQ{Bu@mBmCoCwv@eAeHYkXgDuu@}KeCM{ABqBVsBn@aB~@_i@r\\qb@xXaDfCec@xXwUtB{AwJ_c@aFoh@oHmDj^dHz@"
     },
-    "17.06771,-96.71592>17.06501,-96.72409": {
+    "17.06342,-96.72516>17.06501,-96.72409": {
       "from": "Pitstop på hotellet",
       "to": "Middag på Los Danzantes Oaxaca",
       "mode": "foot",
-      "m": 1150,
-      "s": 924,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_@xEzJbAKhBX|@e@`FhBR"
+      "m": 307,
+      "s": 246,
+      "geom": "oucgB`tjmQiBUh@gEsFu@"
     },
     "17.06501,-96.72409>17.06585,-96.72442": {
       "from": "Middag på Los Danzantes Oaxaca",
@@ -249,13 +249,13 @@
       "s": 117,
       "geom": "c_dgBlkjmQeCWW`C"
     },
-    "17.06771,-96.71592>17.06013,-96.72068": {
-      "from": "City Centro by Marriott Oaxaca",
+    "17.06342,-96.72516>17.06013,-96.72068": {
+      "from": "Casa Levonka",
       "to": "Bodæga",
       "mode": "foot",
-      "m": 1227,
-      "s": 988,
-      "geom": "gpdgB|yhmQ`ADQhIb@fC`g@`Gi@jExDj@"
+      "m": 792,
+      "s": 642,
+      "geom": "oucgB`tjmQrANd@eExDh@|@sHxDf@`ByM"
     },
     "17.06013,-96.72068>17.05693,-96.73283": {
       "from": "Bodæga",
@@ -289,21 +289,21 @@
       "s": 1035,
       "geom": "y~agBtekmQoEs@qy@wJ]dD"
     },
-    "17.06531,-96.72679>17.06771,-96.71592": {
+    "17.06531,-96.72679>17.06342,-96.72516": {
       "from": "Kiyo Café",
       "to": "Pitstop på hotellet",
       "mode": "foot",
-      "m": 1485,
-      "s": 1194,
-      "geom": "y`dgBn}jmQdBwPyC]d@aFY}@JiB{JcA^yEOc@q@I\\gDUEV_Ec@gCPiIaAE"
+      "m": 359,
+      "s": 291,
+      "geom": "y`dgBn}jmQ\\eDxDb@f@aEhBT"
     },
-    "17.06771,-96.71592>17.06660,-96.72675": {
+    "17.06342,-96.72516>17.06660,-96.72675": {
       "from": "Pitstop på hotellet",
       "to": "Oaxaca Brewing Co",
       "mode": "foot",
-      "m": 1340,
-      "s": 1076,
-      "geom": "gpdgB|yhmQ`ADQhIb@fCW~DfAL]hDNb@_BzQjD^o@nKCbEtAN"
+      "m": 522,
+      "s": 420,
+      "geom": "oucgB`tjmQ_NaBgA~JkAM"
     },
     "17.06660,-96.72675>17.06434,-96.73388": {
       "from": "Oaxaca Brewing Co",
@@ -313,13 +313,13 @@
       "s": 779,
       "geom": "cidgBp|jmQjAL]rFn@x@BVY`CNdCj@xBAnEw@jC~@vAHEHPh@[~@`Cd@[rCxDEF"
     },
-    "17.06771,-96.71592>17.00082,-96.72190": {
-      "from": "City Centro by Marriott Oaxaca",
+    "17.06342,-96.72516>17.00082,-96.72190": {
+      "from": "Casa Levonka",
       "to": "Aeropuerto Internacional de Oaxaca",
       "mode": "car",
-      "m": 9188,
-      "s": 821,
-      "geom": "gpdgB|yhmQiHa@VeKzUbBjUs@dBSpNmElAOzJVRH`Kb@vAQzCC~D`@TExKr@nc@tD|AAjBm@hY{RpAi@fAA`BVrQxKlAb@|D|B^FvYaRdFqCrDaArDIbv@xKtZtD`Ob@`m@p@|A^~Az@`@d@t@lBLbAh@x\\SxCu@jEAh@f@l@v@NbA@"
+      "m": 8883,
+      "s": 748,
+      "geom": "oucgB`tjmQjGp@|CaWdV`DlVjCdMfAbBdMhAZtASdBkAfA]jn@s`@bQqLd_Awl@hEqBtBc@~AItCH`t@nKtZtD`Ob@`m@p@|A^~Az@`@d@t@lBLbAh@x\\SxCu@jEAh@f@l@v@NbA@"
     },
     "15.87631,-97.08862>15.84307,-97.04980": {
       "from": "Aeropuerto Internacional de Puerto Escondido",

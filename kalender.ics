@@ -146,17 +146,6 @@ DESCRIPTION:Alfonsina ligger ca. 10 km fra sentrum (San Juan Bautista la Ra
 URL:https://b1lars1.github.io/mexico-tur/#alfonsina-transport-0228
 END:VEVENT
 BEGIN:VEVENT
-UID:frist-avbestilling-city-centro@mexico-tur
-DTSTAMP:20261215T000000Z
-SUMMARY:Siste dag for gratis avbestilling av City Centro Oaxaca
-DTSTART;VALUE=DATE:20270223
-DTEND;VALUE=DATE:20270224
-TRANSP:TRANSPARENT
-DESCRIPTION:Etter dette trekkes MXN 15 418\,83 automatisk.\n\nhttps://b1lar
- s1.github.io/mexico-tur/#frist-avbestilling-city-centro
-URL:https://b1lars1.github.io/mexico-tur/#frist-avbestilling-city-centro
-END:VEVENT
-BEGIN:VEVENT
 UID:oppgave-sen-ankomst-casa-luciana@mexico-tur
 DTSTAMP:20261215T000000Z
 SUMMARY:Frist: Si fra til Casa Luciana om sen ankomst natt til 25. feb
@@ -247,19 +236,22 @@ DESCRIPTION:Flystatus: https://www.flightradar24.com/data/flights/am1048\n\
 URL:https://b1lars1.github.io/mexico-tur/#fly-am1048
 END:VEVENT
 BEGIN:VEVENT
-UID:hotell-city-centro-oaxaca@mexico-tur
+UID:hotell-casa-levonka@mexico-tur
 DTSTAMP:20261215T000000Z
-SUMMARY:City Centro by Marriott Oaxaca (hotell)
+SUMMARY:Casa Levonka (hotell)
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270302
 TRANSP:TRANSPARENT
-LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
-GEO:17.06771;-96.71592
-DESCRIPTION:Innsjekk 2027-02-27 kl. 15:00. Utsjekk 2027-03-02 kl. 13:00.\n\
- nRef. 5278315615\n\nBooking.com. Uten frokost. Gratis avbestilling til 23.
-  feb 2027.\n\nhttps://b1lars1.github.io/mexico-tur/#hotell-city-centro-oax
- aca
-URL:https://b1lars1.github.io/mexico-tur/#hotell-city-centro-oaxaca
+LOCATION:Calle de Manuel García Vigil 208\, Centro\, 68000 Oaxaca de Juár
+ ez
+GEO:17.06342;-96.72516
+DESCRIPTION:Innsjekk 2027-02-27 kl. 15:00. Utsjekk 2027-03-02 kl. 12:00.\n\
+ nRef. 6796151226\n\nBooking.com (erstatter City Centro by Marriott\, avbes
+ tilt uten kostnad 21. des). Ettromsleilighet over 2 plan\, uten måltider.
+  Ikke refunderbar.\nInnsjekk 15:00–23:00. Utsjekk 12:00–13:00 (dere re
+ iser uten frokost før kl. 07 uansett).\nIngen heis.\n\nhttps://b1lars1.gi
+ thub.io/mexico-tur/#hotell-casa-levonka
+URL:https://b1lars1.github.io/mexico-tur/#hotell-casa-levonka
 END:VEVENT
 BEGIN:VEVENT
 UID:middag-casa-oaxaca@mexico-tur
@@ -281,8 +273,9 @@ DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270227T181500
 DTEND;TZID=America/Mexico_City:20270227T194500
-LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
-GEO:17.06771;-96.71592
+LOCATION:Calle de Manuel García Vigil 208\, Centro\, 68000 Oaxaca de Juár
+ ez
+GEO:17.06342;-96.72516
 DESCRIPTION:Hvile og skifte før drink og middag på Casa Oaxaca kl. 20:15.
  \n\nhttps://b1lars1.github.io/mexico-tur/#pitstop-hotell-0227
 URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0227
@@ -321,8 +314,9 @@ DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270228T170000
 DTEND;TZID=America/Mexico_City:20270228T190000
-LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
-GEO:17.06771;-96.71592
+LOCATION:Calle de Manuel García Vigil 208\, Centro\, 68000 Oaxaca de Juár
+ ez
+GEO:17.06342;-96.72516
 DESCRIPTION:Hvile etter den lange lunsjen.\n\nhttps://b1lars1.github.io/mex
  ico-tur/#pitstop-hotell-0228
 URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0228
@@ -361,8 +355,9 @@ DTSTAMP:20261215T000000Z
 SUMMARY:Pitstop på hotellet
 DTSTART;TZID=America/Mexico_City:20270301T131500
 DTEND;TZID=America/Mexico_City:20270301T163000
-LOCATION:Calle Aldama 410\, Barrio de Jalatlaco\, 68080 Oaxaca
-GEO:17.06771;-96.71592
+LOCATION:Calle de Manuel García Vigil 208\, Centro\, 68000 Oaxaca de Juár
+ ez
+GEO:17.06342;-96.72516
 DESCRIPTION:Hvile og pakking. Flyet går kl. 07:00 tirsdag. Ta taxi og cash
  -avtalen nå.\n\nhttps://b1lars1.github.io/mexico-tur/#pitstop-hotell-0301
 URL:https://b1lars1.github.io/mexico-tur/#pitstop-hotell-0301
