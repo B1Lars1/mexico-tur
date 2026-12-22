@@ -820,6 +820,29 @@ const tests = {
         assert.strictEqual(c.replace('st-chip', '').trim(), want, id);
       });
       assert.strictEqual(await page.locator('#timeline .line .st-chip').count(), 0);
+      // v57: lukkede kort viser typen med ord på én linje, også på 360 px. Ikke på fly og oppgaver.
+      const vp = page.viewportSize();
+      await page.setViewportSize({ width: 360, height: vp.height });
+      await page.click('#day-nav [data-jump="top"]');
+      const tys = await page.locator('#timeline .card').evaluateAll((els) => els.map((e) => {
+        const ty = e.querySelector('.ty'), p = e.querySelector('.has-ty');
+        return { id: e.dataset.id, ty: ty && ty.textContent, h: p && p.offsetHeight, over: p && p.scrollWidth > p.clientWidth };
+      }));
+      tys.forEach((x) => {
+        const t = plan.items.find((i) => i.id === x.id).type;
+        assert.strictEqual(x.ty, ['fly', 'oppgave'].includes(t) ? null : core.TYPES[t], x.id);
+        if (x.ty) assert.ok(x.h < 32 && !x.over, `${x.id}: undertittelen holder seg på én linje`);
+      });
+      await page.setViewportSize(vp);
+      await page.click('#day-nav [data-jump="2027-02-25"]');
+      // Trykk på typen i et lukket kort åpner kortet (ikke tegnforklaringen), og da vises typen bare ett sted
+      const cT = page.locator('#timeline .card').filter({ has: page.locator('.ty') }).first();
+      await cT.locator('.ty').click();
+      assert.ok(await cT.locator('.kind').isVisible());
+      assert.ok(!(await cT.locator('.ty').isVisible()));
+      assert.ok(!(await page.locator('#sheet-body .legend').isVisible()));
+      await cT.locator('.more-btn').click();
+      assert.ok(await cT.locator('.ty').isVisible());
       // v56: åpent kort sier med ord hva det er, og trykk på det åpner tegnforklaringen uten å lukke kortet
       const c0 = page.locator('#timeline .card').first();
       assert.ok(!(await c0.locator('.kind').isVisible()));

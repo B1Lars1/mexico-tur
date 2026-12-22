@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 56; // samme som ?v= i index.html
+  const ASSET_V = 57; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -217,6 +217,8 @@
     : s === 'planlagt' ? '<span class="st-chip is-planned">Planlagt<span class="st-more"> – ikke booket</span></span>' : '');
   // Det samme merket som på kortene: H for hotell, ellers ikonet
   const typeMark = (t) => (t === 'hotell' ? 'H' : ico(t));
+  // Typen med ikon og ord, likt på lukkede (.ty) og åpne kort (.kind)
+  const typeLabel = (t, extra) => `${ico(t)}<span>${esc(TYPES[t])}${extra || ''}</span>`;
   // Vises i arket (trykk på typen i et åpent kort) og under Mer → Nyttig. Tekstene for typene står i TYPE_HELP i core.js.
   function legendHtml() {
     const row = (mark, name, text) => `<li><span class="lg-mark">${mark}</span><span>${name ? `<strong>${esc(name)}</strong> ` : ''}${esc(text)}</span></li>`;
@@ -318,8 +320,12 @@
     const chip = opt.idea || it.type === 'oppgave' ? '' : statusChip(it.status);
     if (opt.dist) short.push(esc(opt.dist));
     const edit = editActions(it, opt);
+    // Lukket kort: typen først i undertittelen, på én linje (stedet kuttes). Bare tekst, så trykk åpner kortet som ellers.
+    // Ikke på fly og oppgaver (sees av tittelen) eller i Idéer (der er det én fane per type). Skjules når kortet er åpent (.kind).
+    const ty = opt.idea || it.type === 'fly' || it.type === 'oppgave' ? '' : `<span class="ty">${typeLabel(it.type)}</span>`;
+    const sub = short.join('<span class="sep"> · </span>');
     // Åpent kort: hva dette er, med ord. Trykk åpner tegnforklaringen.
-    const kind = `<button type="button" class="kind" data-legend aria-haspopup="dialog">${ico(it.type)}<span>${esc(TYPES[it.type])}${opt.idea && it.status === 'ide' ? ' · Idé' : ''}</span><span class="kind-q" aria-hidden="true">?</span><span class="sr">Hva betyr fargene?</span></button>`;
+    const kind = `<button type="button" class="kind" data-legend aria-haspopup="dialog">${typeLabel(it.type, opt.idea && it.status === 'ide' ? ' · Idé' : '')}<span class="kind-q" aria-hidden="true">?</span><span class="sr">Hva betyr fargene?</span></button>`;
     const detail = [
       kind, meta, leg,
       home ? `<p class="meta muted">Klokka i Norge: ${esc(home.replace(' +1', ' (dagen etter)').replace(' −1', ' (dagen før)'))}</p>` : '',
@@ -342,7 +348,7 @@
           <h3>${esc(it.title)}</h3>
           <button type="button" class="more-btn" aria-expanded="${open}" aria-controls="${esc(did)}"><span class="sr">${open ? 'Skjul detaljer' : 'Vis detaljer'}</span>${ico('chevron')}</button>
         </div>
-        ${short.length || chip ? `<p class="place">${short.join('<span class="sep"> · </span>')}${short.length && chip ? ' ' : ''}${chip}</p>` : ''}
+        ${ty || sub || chip ? `<p class="place${ty ? ' has-ty' : ''}">${ty}${ty && sub ? `<span class="pl">${sub}</span>` : sub}${sub && chip ? ' ' : ''}${chip}</p>` : ''}
         <div class="more" id="${esc(did)}"${open ? '' : ' hidden'}>${detail}</div>
       </div>
     </article>`;
