@@ -135,7 +135,7 @@
   }
   const nok = (v) => `${Math.round(v).toLocaleString('nb-NO').replace(/ /g, ' ')} kr`;
 
-  const ASSET_V = 55; // samme som ?v= i index.html
+  const ASSET_V = 56; // samme som ?v= i index.html
 
   // ---------- Tilstand ----------
   const state = {
@@ -191,8 +191,8 @@
     const days = (due - now()) / 864e5;
     if (days < -1) return 'is-expired'; // gått ut for over et døgn siden: ikke lenger noe å gjøre med
     if (days < 0) return 'is-overdue';
-    if (days <= 3) return 'is-urgent';
-    if (days <= 14) return 'is-soon';
+    if (days <= C.DEADLINE_DAYS.urgent) return 'is-urgent';
+    if (days <= C.DEADLINE_DAYS.soon) return 'is-soon';
     return '';
   }
   function taskTz(it) {
@@ -209,6 +209,37 @@
     if (ms < 0) return `${when} · fristen er ute`;
     const d = Math.floor(ms / 864e5);
     return `${when} · ${d === 0 ? 'i dag' : d === 1 ? 'i morgen' : `om ${d} dager`}`;
+  }
+
+  // ---------- Tegnforklaring ----------
+  // Merket for booket/planlagt. «– ikke booket» vises bare i åpne kort og i tegnforklaringen (.st-more).
+  const statusChip = (s) => (s === 'booket' ? `<span class="st-chip is-booked">${ico('check')}Booket</span>`
+    : s === 'planlagt' ? '<span class="st-chip is-planned">Planlagt<span class="st-more"> – ikke booket</span></span>' : '');
+  // Det samme merket som på kortene: H for hotell, ellers ikonet
+  const typeMark = (t) => (t === 'hotell' ? 'H' : ico(t));
+  // Vises i arket (trykk på typen i et åpent kort) og under Mer → Nyttig. Tekstene for typene står i TYPE_HELP i core.js.
+  function legendHtml() {
+    const row = (mark, name, text) => `<li><span class="lg-mark">${mark}</span><span>${name ? `<strong>${esc(name)}</strong> ` : ''}${esc(text)}</span></li>`;
+    const D = C.DEADLINE_DAYS;
+    return `<div class="legend">
+      <ul>${C.TYPE_KEYS.map((t) => row(`<span class="node t-${t}">${typeMark(t)}</span>`, TYPES[t], C.TYPE_HELP[t])).join('')}</ul>
+      <h3>På kartet</h3>
+      <ul>
+        ${row('<span class="node t-annet">1</span>', 'Tall', 'Samme tall på kortet og på kartet, i den rekkefølgen dagen går.')}
+        ${row('<span class="node t-hotell">H</span>', 'H', 'Hotellet.')}
+        ${row('<span class="node lg-idea t-annet"></span>', 'Hult punkt', 'En idé uten dato. Fargen viser typen.')}
+      </ul>
+      <h3>Booket eller ikke</h3>
+      <ul class="lg-wide">
+        ${row(statusChip('booket'), '', 'Bestilt og bekreftet.')}
+        ${row(statusChip('planlagt'), '', 'Dagen er valgt, men ingenting er bestilt.')}
+      </ul>
+      <h3>Frister</h3>
+      <ul class="lg-wide">
+        ${row('<span class="lg-due is-soon">Oransje</span>', '', `${D.soon} dager eller mindre igjen.`)}
+        ${row('<span class="lg-due is-urgent">Rød</span>', '', `${D.urgent} dager eller mindre igjen, eller fristen er ute.`)}
+      </ul>
+    </div>`;
   }
 
   // ---------- Kort i tidslinjen ----------
@@ -235,7 +266,7 @@
     const tz = it.tz;
     const time = opt.time != null ? opt.time : it.time;
     const home = homeTime(opt.date || it.date, time, tz);
-    const marker = opt.num ? `<span class="node num t-${it.type}">${opt.num}</span>` : opt.atHotel ? '<span class="node t-hotell">H</span>' : `<span class="node t-${it.type}">${it.type === 'hotell' ? 'H' : ico(it.type)}</span>`;
+    const marker = opt.num ? `<span class="node num t-${it.type}">${opt.num}</span>` : opt.atHotel ? '<span class="node t-hotell">H</span>' : `<span class="node t-${it.type}">${typeMark(it.type)}</span>`;
     let meta = '';
     if (it.type === 'fly' && f) {
       const dur = !isNaN(it.endAt) ? fmtDur((it.endAt - it.startAt) / 60000) : '';
@@ -284,13 +315,13 @@
     if (it.type === 'fly' && f && f.from) short.push(esc(`${f.from} → ${f.to}${it.endTime ? ` · lander ${it.endTime}${it.arrDate !== it.date ? ' (+1)' : ''}` : ''}`));
     if (it.status === 'ide' && !opt.idea) short.push('<span class="st">Idé</span>');
     // Booket eller bare planlagt: lite merke på kortet (ikke på idéer, oppgaver eller avledede linjer som «Sover på»)
-    const chip = opt.idea || it.type === 'oppgave' ? ''
-      : it.status === 'booket' ? `<span class="st-chip is-booked">${ico('check')}Booket</span>`
-      : it.status === 'planlagt' ? '<span class="st-chip is-planned">Planlagt</span>' : '';
+    const chip = opt.idea || it.type === 'oppgave' ? '' : statusChip(it.status);
     if (opt.dist) short.push(esc(opt.dist));
     const edit = editActions(it, opt);
+    // Åpent kort: hva dette er, med ord. Trykk åpner tegnforklaringen.
+    const kind = `<button type="button" class="kind" data-legend aria-haspopup="dialog">${ico(it.type)}<span>${esc(TYPES[it.type])}${opt.idea && it.status === 'ide' ? ' · Idé' : ''}</span><span class="kind-q" aria-hidden="true">?</span><span class="sr">Hva betyr fargene?</span></button>`;
     const detail = [
-      meta, leg,
+      kind, meta, leg,
       home ? `<p class="meta muted">Klokka i Norge: ${esc(home.replace(' +1', ' (dagen etter)').replace(' −1', ' (dagen før)'))}</p>` : '',
       it.note ? `<p class="note">${esc(it.note)}</p>` : '',
       it.pack.length ? `<p class="packnote">${ico('bag')}<span>Husk: ${esc(it.pack.join(', '))}</span></p>` : '',
@@ -299,7 +330,6 @@
       actions.length ? `<div class="actions">${actions.join('')}</div>` : '',
       edit.more,
     ].join('');
-    const openable = !!detail || (it.place && it.type !== 'fly' && it.place.split(',')[0] !== it.place);
     const key = (opt.anchor === false ? 'n:' : '') + it.id + (opt.date ? '@' + opt.date : '');
     const open = state.open.has(key);
     if (open) cls.push('is-open');
@@ -310,10 +340,10 @@
         <div class="card-top">
           ${opt.showTime === false ? `<span class="t-ico t-${it.type}" title="${esc(TYPES[it.type])}">${ico(it.type)}</span>` : ''}
           <h3>${esc(it.title)}</h3>
-          ${openable ? `<button type="button" class="more-btn" aria-expanded="${open}" aria-controls="${esc(did)}"><span class="sr">${open ? 'Skjul detaljer' : 'Vis detaljer'}</span>${ico('chevron')}</button>` : ''}
+          <button type="button" class="more-btn" aria-expanded="${open}" aria-controls="${esc(did)}"><span class="sr">${open ? 'Skjul detaljer' : 'Vis detaljer'}</span>${ico('chevron')}</button>
         </div>
         ${short.length || chip ? `<p class="place">${short.join('<span class="sep"> · </span>')}${short.length && chip ? ' ' : ''}${chip}</p>` : ''}
-        ${openable ? `<div class="more" id="${esc(did)}"${open ? '' : ' hidden'}>${detail}</div>` : ''}
+        <div class="more" id="${esc(did)}"${open ? '' : ' hidden'}>${detail}</div>
       </div>
     </article>`;
   }
@@ -1877,6 +1907,10 @@
         <p class="hint">Mexico by, Oaxaca og Puerto Escondido er på UTC−6 hele året (ingen sommertid). Norge er UTC+1 til 28. mars, altså 7 timer foran.</p>
       </section>
       <details class="panel fold">
+        <summary><h2>Hva betyr fargene?</h2></summary>
+        ${legendHtml()}
+      </details>
+      <details class="panel fold">
         <summary><h2>Tips og driks</h2></summary>
         <ul class="plain">
           <li><strong>Restaurant:</strong> 10–15 % er vanlig. Sjekk om regningen allerede har «servicio» eller «propina».</li>
@@ -2763,6 +2797,7 @@
       }
       // Idéer og arket
       if (t.closest('[data-close-sheet]')) { closeSheet(); return; }
+      if (t.closest('[data-legend]')) { openSheet('Hva betyr fargene?', legendHtml()); return; }
       if (t.closest('[data-new-idea]')) { newIdea(); return; }
       const ie = t.closest('[data-idea-when]'); if (ie) { openWhen(ie.dataset.ideaWhen); return; }
       const ib = t.closest('[data-idea-back]'); if (ib) { moveBack(ib.dataset.ideaBack); return; }

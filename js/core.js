@@ -21,6 +21,21 @@
     oppgave: 'Oppgave',
   };
   const TYPE_KEYS = Object.keys(TYPES);
+  // Én setning per type til tegnforklaringen (legendHtml i js/app.js). Ny type: legg den inn her også (testen sjekker det).
+  const TYPE_HELP = {
+    fly: 'Flyreiser, med avgang og landing.',
+    hotell: 'Der dere sover.',
+    restaurant: 'Måltider: lunsj, middag og taco.',
+    kafe: 'Kaffe, bakeri og iskrem.',
+    bar: 'Barer, puber og mezcal.',
+    marked: 'Markeder og butikker.',
+    aktivitet: 'Museer, turer, severdigheter og kurs.',
+    transport: 'Leiebil, buss og annen skyss.',
+    annet: 'Alt som ikke passer i de andre.',
+    oppgave: 'Noe dere må huske, ofte med en frist.',
+  };
+  // Hvor mange dager før fristen en oppgave blir oransje (soon) og rød (urgent)
+  const DEADLINE_DAYS = { soon: 14, urgent: 3 };
   // Flertall, til kategorifanene i idélista
   const TYPES_PL = { fly: 'Fly', hotell: 'Hotell', restaurant: 'Restauranter', kafe: 'Kafeer', bar: 'Barer', marked: 'Markeder', aktivitet: 'Aktiviteter', transport: 'Transport', annet: 'Annet', oppgave: 'Oppgaver' };
   const MX_TZ = 'America/Mexico_City';
@@ -862,7 +877,7 @@
   }
 
   return {
-    TYPES, TYPE_KEYS, TYPES_PL, MX_TZ, HOME_TZ, WALK_MAX_KM, CAR_FACTOR, BUFFER,
+    TYPES, TYPE_KEYS, TYPES_PL, TYPE_HELP, DEADLINE_DAYS, MX_TZ, HOME_TZ, WALK_MAX_KM, CAR_FACTOR, BUFFER,
     utc, isDate, isTime, addDays, diffDays, pad, toMin, fromMin, wall, tzOffset, zoned,
     km, inMexico, tzForPoint, fold, normalize, normalizeCost, fmtMoney, parseFlight,
     build, routeKey, legTravel, roundTravel, decodePolyline, encodePolyline, greatCircle, sun, toNOK, conflicts,

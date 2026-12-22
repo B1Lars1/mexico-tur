@@ -764,6 +764,16 @@ const tests = {
     assert.strictEqual(core.hotelAt(m, it, core.addDays(h.end, 1)), null, 'ikke etter utsjekk');
     assert.strictEqual(core.hotelAt(m, { ...h }, h.date), null, 'hotellet selv');
   },
+  'tegnforklaringen dekker alle typer': () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'style.css'), 'utf8');
+    const app = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+    assert.deepStrictEqual(Object.keys(core.TYPE_HELP), core.TYPE_KEYS);
+    core.TYPE_KEYS.forEach((t) => {
+      assert.ok(core.TYPE_HELP[t].trim(), t);
+      assert.ok(css.includes(`.t-${t} { --c: var(--t-${t});`), `farge for ${t}`);
+      assert.match(app, new RegExp(`^    ${t}: '`, 'm'), `ikon for ${t}`);
+    });
+  },
   'dagvelgeren filtrerer tidslinjen (nettleser, hoppes over uten Playwright)': async () => {
     let pw;
     try { pw = require('playwright'); } catch (e) { console.log('     (hoppet over: Playwright mangler)'); return; }
@@ -810,6 +820,17 @@ const tests = {
         assert.strictEqual(c.replace('st-chip', '').trim(), want, id);
       });
       assert.strictEqual(await page.locator('#timeline .line .st-chip').count(), 0);
+      // v56: åpent kort sier med ord hva det er, og trykk på det åpner tegnforklaringen uten å lukke kortet
+      const c0 = page.locator('#timeline .card').first();
+      assert.ok(!(await c0.locator('.kind').isVisible()));
+      await c0.locator('.more-btn').click();
+      const t0 = plan.items.find((x) => x.id === chips[0][0]).type;
+      assert.ok((await c0.locator('.kind').innerText()).includes(core.TYPES[t0]));
+      await c0.locator('.kind').click();
+      assert.strictEqual(await page.locator('#sheet-body .legend ul').first().locator('li').count(), core.TYPE_KEYS.length);
+      await page.click('.sheet-close');
+      assert.ok(await c0.locator('.kind').isVisible());
+      await c0.locator('.more-btn').click();
       assert.match(await page.locator('#timeline .st-chip.is-booked').first().textContent(), /Booket/);
       // Annen dag: bytter filter. En fri dag får tom-melding og «Sover på».
       await page.click('#day-nav [data-jump="2027-03-05"]');

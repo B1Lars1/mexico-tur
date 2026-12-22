@@ -920,6 +920,26 @@ body[data-tab="ideer"] #hero, body[data-tab="ideer"] #view-plan > .list:not(.ide
 .st-chip .ico { width: 14px; height: 14px; margin-left: -2px; }
 .st-chip.is-booked { background: var(--ok-bg); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
 .st-chip.is-planned { color: var(--muted); border: 1px dashed color-mix(in srgb, var(--muted) 70%, transparent); background: transparent; }
+.st-more { display: none; }
+.card.is-open .st-more, .legend .st-more { display: inline; }
+/* Åpent kort: hva dette er (v56). Lav linje, men 44 px trykkflate (::after). */
+.kind { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 0; min-height: 24px; border: 0; background: none; font: inherit; font-size: .92rem; font-weight: 700; color: color-mix(in srgb, var(--c) 80%, var(--text)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kind::after { content: ""; position: absolute; inset: -10px -12px; }
+.kind .ico { width: 18px; height: 18px; }
+.kind-q { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: .74rem; line-height: 1; }
+.kind:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+/* Tegnforklaringen (legendHtml i js/app.js): samme .node og .st-chip som på kortene */
+.legend h3 { margin: 16px 0 4px; font-size: 1rem; font-weight: 700; }
+.legend ul { list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 10px; padding: 5px 0; font-size: .92rem; line-height: 1.35; }
+.legend .lg-wide li { grid-template-columns: 11.6em 1fr; }
+.lg-mark { display: flex; }
+.legend .node { position: static; transform: none; width: 26px; height: 26px; border: 0; box-shadow: none; }
+.legend .node .ico { width: 15px; height: 15px; }
+.legend .lg-idea { width: 16px; height: 16px; margin-left: 5px; background: var(--surface); border: 3px solid var(--c); }
+.lg-due { padding: 2px 10px; border-radius: 8px; font-size: .84rem; font-weight: 700; }
+.lg-due.is-soon { background: var(--warn-bg); color: var(--warn); }
+.lg-due.is-urgent { background: var(--danger-bg); color: var(--danger); }
 .card-body { box-shadow: none; border-color: var(--border); padding: 11px 13px; }
 .card:hover .card-body { box-shadow: none; }
 .card.is-focus .card-body { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 55%, transparent); border-color: transparent; }
