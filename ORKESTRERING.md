@@ -70,6 +70,7 @@ Orkestratoren selv kan ikke bytte sin egen modell. Det gjør Ben med `/model` i 
 | Mobil: kartet når ikke de siste kortene | `session_01DBhL5vAWAuYYCLt7ioEcj4` | Ferdig v52 | Rulling til bunnen gir fokus på kort 3 fra bunnen; de to siste får aldri fokus (Opus). |
 | Auto-velg dagens dag i Plan | `session_01DBhL5vz5dwizYcd4J26NRc` | Ferdig v55 | Åpnes appen en turdag, er den dagen valgt i dagvelgeren (Opus). |
 | Tegnforklaring og tydeligere kort | `session_01DBhL5yssAW2aDAkrpQhBcd` | Ferdig v56 | Type og status i klartekst i åpne kort, og en tegnforklaring for fargene (Opus). |
+| Typemerke på lukkede kort | `session_01DBhL5unEiT8EYaX9dCADqf` | Pågår | Vise typen uten å åpne kortet (Opus). |
 | PC: kartet følger ikke rulling når dag er valgt | `session_01DBhL5xFye5iy7M9DnymA3n` | Ferdig v50 | På PC med valgt dag endres kartet bare ved klikk på kort (Opus). |
 | Scroll og kart etter utvidet kort (dagvisning) | `session_01DBhL5vDnNXbC1La5bRC9sN` | Ferdig v49 | Retter scroll-hopp og kartflytting når et kort utvides, særlig med valgt dag (Opus). |
 | Mexico-tur: lunsj på Alfonsina | `session_01DBhL5uacUPpo7xbQSztV5R` | Ferdig | Legger inn lunsj på Alfonsina 28.2. (Sonnet). |
