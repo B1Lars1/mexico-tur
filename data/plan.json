@@ -560,7 +560,7 @@
     {
       "id": "fisketur-levi-0305",
       "type": "aktivitet",
-      "status": "planlagt",
+      "status": "booket",
       "title": "Fisketur med Captain Levi (SurfandFishing)",
       "date": "2027-03-05",
       "time": "07:00",
@@ -575,9 +575,9 @@
         "amount": 5000,
         "currency": "MXN",
         "paid": false,
-        "note": "Kort tur, 3 timer. Lang tur (5 timer, 07:00–12:00) er 7000 MXN."
+        "note": "Kort tur, 3 timer, bekreftet av Captain Levi/Levy (5000 MXN). Lang tur (5 timer) er 7000 MXN. Betales trolig kontant; bekreft med kapteinen."
       },
-      "note": "Forespørsel sendt til Captain Levi/Levy 18. des. Venter på svar og bekreftelse av dato.\nInkludert: kjøleboks, is, GoPro og Canon-kameraer, fiskeutstyr.\nTa med: solbriller, caps, solkrem og vann.\nOppmøte/henting kl. 07:00 (kort tur 07:00–10:00). Ifølge Google Maps holder de til ved «Puerto Fishing» på Playa Principal, ca. 3 km fra hotellet. Bekreft hentested med kapteinen; kartpunktet er omtrentlig."
+      "note": "Bekreftet av Captain Levi/Levy (Ben 22. des.): 5. mars, kort tur, 5000 MXN. Klokkeslett og hentested er ikke bekreftet skriftlig.\nInkludert: kjøleboks, is, GoPro og Canon-kameraer, fiskeutstyr.\nTa med: solbriller, caps, solkrem og vann.\nOppmøte/henting kl. 07:00 (kort tur 07:00–10:00). Ifølge Google Maps holder de til ved «Puerto Fishing» på Playa Principal, ca. 3 km fra hotellet. Bekreft hentested med kapteinen; kartpunktet er omtrentlig."
     },
     {
       "id": "fly-am1545",
@@ -1734,7 +1734,7 @@
       "id": "purr-levi-fisketur",
       "type": "oppgave",
       "status": "aktiv",
-      "title": "Purr på Captain Levi om fisketuren 5. mars",
+      "title": "Avtal hentested og betaling med Captain Levi (fisketur 5. mars)",
       "date": "2026-12-26",
       "time": "",
       "end": "",
@@ -1745,7 +1745,7 @@
       "ref": "",
       "url": "",
       "cost": "",
-      "note": "Forespørsel sendt 18. des. Har han ikke svart, purr og avtal hentested, betaling (kontanter?) og avbestilling.",
+      "note": "Turen er bekreftet. Avtal hentested og klokkeslett (07:00), betaling (kontanter?) og avbestilling.",
       "about": "fisketur-levi-0305"
     },
     {
